@@ -6,7 +6,7 @@
  -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
      xmlns:tools="http://schemas.android.com/tools"
-     package="com.google.android.apps.wallpaper">
+     package="com.android.wallpaper">
 
   <!-- Custom permission to enforce that only this app can notify the running live wallpaper that
              the rotating wallpaper image data changed. -->
