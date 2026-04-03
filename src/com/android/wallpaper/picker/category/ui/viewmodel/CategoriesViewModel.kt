@@ -324,41 +324,47 @@ constructor(
             }
 
     private val creativeSectionViewModel: Flow<SectionViewModel?> =
-        creativeCategoryInteractor.categories
-            .distinctUntilChanged { old, new -> categoryModelListDifferentiator(old, new) }
-            .map { categories ->
-                val tiles =
-                    categories.map { category ->
-                        TileViewModel(
-                            defaultDrawable = null,
-                            thumbnailAsset = category.collectionCategoryData?.thumbAsset,
-                            text = category.commonCategoryData.title,
-                            maxCategoriesInRow = SectionCardinality.Triple,
-                        ) {
-                            if (
-                                category.collectionCategoryData?.isSingleWallpaperCategory == true
-                            ) {
-                                navigateToPreviewScreen(
-                                    category.collectionCategoryData.wallpaperModels[0],
-                                    CategoryType.CreativeCategories,
-                                )
-                            } else {
-                                navigateToWallpaperCollection(
-                                    category,
-                                    CategoryType.CreativeCategories,
-                                )
-                            }
+        combine(
+            creativeCategoryInteractor.categories.distinctUntilChanged { old, new ->
+                categoryModelListDifferentiator(old, new)
+            },
+            creativeCategoryInteractor.standaloneCategories.distinctUntilChanged { old, new ->
+                categoryModelListDifferentiator(old, new)
+            },
+        ) { categories, standaloneCategories ->
+            val tiles =
+                categories.map { category ->
+                    TileViewModel(
+                        defaultDrawable = null,
+                        thumbnailAsset = category.collectionCategoryData?.thumbAsset,
+                        text = category.commonCategoryData.title,
+                        maxCategoriesInRow = SectionCardinality.Triple,
+                    ) {
+                        if (category.collectionCategoryData?.isSingleWallpaperCategory == true) {
+                            navigateToPreviewScreen(
+                                category.collectionCategoryData.wallpaperModels[0],
+                                CategoryType.CreativeCategories,
+                            )
+                        } else {
+                            navigateToWallpaperCollection(category, CategoryType.CreativeCategories)
                         }
                     }
-
-                if (tiles.isEmpty()) {
-                    return@map null
                 }
-                return@map SectionViewModel(
-                    tileViewModels = tiles,
-                    columnCount = context.resources.getInteger(R.integer.category_span_count),
-                )
+
+            if (tiles.isEmpty()) {
+                return@combine null
             }
+            return@combine SectionViewModel(
+                tileViewModels = tiles,
+                columnCount = context.resources.getInteger(R.integer.category_span_count),
+                sectionTitle =
+                    if (standaloneCategories.isEmpty()) {
+                        context.getString(R.string.wallpaper_studio_title)
+                    } else {
+                        null
+                    },
+            )
+        }
 
     private val myPhotosSectionViewModel: Flow<SectionViewModel> =
         curatedPhotosInteractor.category
