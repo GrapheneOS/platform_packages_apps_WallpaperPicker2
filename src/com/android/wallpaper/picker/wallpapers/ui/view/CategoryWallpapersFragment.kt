@@ -27,10 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.android.compose.theme.PlatformTheme
 import com.android.wallpaper.R
 import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFERENCE_WIFI_ONLY
@@ -41,7 +38,6 @@ import com.android.wallpaper.picker.wallpapers.ui.view.compose.LoadingSpinner
 import com.android.wallpaper.picker.wallpapers.ui.view.compose.WallpapersScreenContent
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 
 /** This fragment displays the collection of wallpapers for the selected category */
 @AndroidEntryPoint(AppbarFragment::class)
@@ -54,29 +50,6 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.dismissScreenEvent.collect {
-                    val fragmentManager: FragmentManager = parentFragmentManager
-                    fragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-
-                    // Ensure the root fragment is CUSTOMIZATION_PICKER_FRAGMENT_TAG
-                    if (
-                        fragmentManager.findFragmentByTag(CUSTOMIZATION_PICKER_FRAGMENT_TAG) == null
-                    ) {
-                        fragmentManager
-                            .beginTransaction()
-                            .replace(
-                                R.id.fragment_container,
-                                CustomizationPickerFragment(),
-                                CUSTOMIZATION_PICKER_FRAGMENT_TAG,
-                            )
-                            .commit()
-                    }
-                }
-            }
-        }
-
         return ComposeView(requireContext()).apply {
             setContent {
                 val categoryWallpapersContentViewModel by
@@ -103,6 +76,28 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
                                 isRotationDialogShowing = isRotationDialogShowing,
                                 networkPreference = networkPreference,
                                 isRotationLoading = startRotationInProgress,
+                                onPopBackFragmentStack = {
+                                    val fragmentManager: FragmentManager = parentFragmentManager
+                                    fragmentManager.popBackStack(
+                                        null,
+                                        FragmentManager.POP_BACK_STACK_INCLUSIVE,
+                                    )
+                                    // Ensure the root fragment is CUSTOMIZATION_PICKER_FRAGMENT_TAG
+                                    if (
+                                        fragmentManager.findFragmentByTag(
+                                            CUSTOMIZATION_PICKER_FRAGMENT_TAG
+                                        ) == null
+                                    ) {
+                                        fragmentManager
+                                            .beginTransaction()
+                                            .replace(
+                                                R.id.fragment_container,
+                                                CustomizationPickerFragment(),
+                                                CUSTOMIZATION_PICKER_FRAGMENT_TAG,
+                                            )
+                                            .commit()
+                                    }
+                                },
                             )
                         }
 
@@ -117,8 +112,6 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
     }
 
     companion object {
-        private const val TAG = "CategoryWallpapersFragment"
-
         fun newInstance(): CategoryWallpapersFragment {
             val fragment = CategoryWallpapersFragment()
             return fragment
