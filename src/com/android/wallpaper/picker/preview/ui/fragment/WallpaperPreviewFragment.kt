@@ -15,6 +15,7 @@
  */
 package com.android.wallpaper.picker.preview.ui.fragment
 
+import android.app.Activity.RESULT_OK
 import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
@@ -80,6 +81,7 @@ import com.android.wallpaper.picker.preview.ui.view.SmallWallpaperPreviewScene
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
+import com.android.wallpaper.picker.wallpapers.data.repository.CategoryWallpapersRepository
 import com.android.wallpaper.util.DisplayUtils
 import com.android.wallpaper.util.ExtendedWallpaperEffectsUtils
 import com.android.wallpaper.util.LaunchSourceUtils.LAUNCH_SOURCE_SETTINGS_HOMEPAGE
@@ -200,6 +202,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
     @Inject lateinit var displayUtils: DisplayUtils
     @Inject lateinit var liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils
     @Inject lateinit var logger: UserEventLogger
+    @Inject lateinit var categoryWallpapersRepository: CategoryWallpapersRepository
 
     private val wallpaperPreviewViewModel by activityViewModels<WallpaperPreviewViewModel>()
 
@@ -498,23 +501,37 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                             )
                             .show()
 
-                        activity?.let { activityReference ->
-                            activityReference.window?.exitTransition = Slide(Gravity.END)
-                            val launchSource =
-                                activityReference.intent.getStringExtra(WALLPAPER_LAUNCH_SOURCE)
-                                    ?: LAUNCH_SOURCE_SETTINGS_HOMEPAGE
-                            val intent =
-                                Intent(activityReference, CustomizationPickerActivity::class.java)
-                            intent.setFlags(
-                                Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+                        // should invalidate live wallpaper cache for any wallpaper that is set
+                        wallpaperPreviewViewModel.wallpaper.value?.let {
+                            categoryWallpapersRepository.invalidateCache(
+                                it.commonWallpaperData.id.collectionId
                             )
+                        }
 
-                            intent.putExtra(WALLPAPER_LAUNCH_SOURCE, launchSource)
-                            activityReference.startActivity(
-                                intent,
-                                ActivityOptions.makeSceneTransitionAnimation(activityReference)
-                                    .toBundle(),
-                            )
+                        activity?.let { activityReference ->
+                            if (wallpaperPreviewViewModel.isNewTask) {
+                                activityReference.window?.exitTransition = Slide(Gravity.END)
+                                val launchSource =
+                                    activityReference.intent.getStringExtra(WALLPAPER_LAUNCH_SOURCE)
+                                        ?: LAUNCH_SOURCE_SETTINGS_HOMEPAGE
+                                val intent =
+                                    Intent(
+                                        activityReference,
+                                        CustomizationPickerActivity::class.java,
+                                    )
+                                intent.setFlags(
+                                    Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+                                )
+
+                                intent.putExtra(WALLPAPER_LAUNCH_SOURCE, launchSource)
+                                activityReference.startActivity(
+                                    intent,
+                                    ActivityOptions.makeSceneTransitionAnimation(activityReference)
+                                        .toBundle(),
+                                )
+                            } else {
+                                activityReference.setResult(RESULT_OK)
+                            }
                             activityReference.finish()
                         }
                     },

@@ -245,26 +245,28 @@ class CustomizationPickerActivity :
         caller: ComponentCaller,
     ) {
         super.onActivityResult(requestCode, resultCode, data, caller)
-        if (
-            resultCode == RESULT_OK &&
-                (requestCode == PREVIEW_WALLPAPER_REQUEST_CODE ||
-                    requestCode == VIEW_ONLY_PREVIEW_WALLPAPER_REQUEST_CODE ||
-                    requestCode == PREVIEW_LIVE_WALLPAPER_REQUEST_CODE)
-        ) {
-            // Navigate back to the root fragment (CustomizationPickerFragment2)
-            val fragmentManager: FragmentManager = supportFragmentManager
-            // Pop all the fragments until the root fragment
-            fragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-            // Ensure the root fragment is CUSTOMIZATION_PICKER_FRAGMENT_TAG
-            if (fragmentManager.findFragmentByTag(CUSTOMIZATION_PICKER_FRAGMENT_TAG) == null) {
-                fragmentManager
-                    .beginTransaction()
-                    .replace(
-                        R.id.fragment_container, // containerViewId
-                        CustomizationPickerFragment(), // fragment
-                        CUSTOMIZATION_PICKER_FRAGMENT_TAG, // tag
-                    )
-                    .commit()
+        if (!BaseFlags.get(baseContext).isWallpapersFragmentEnabled()) {
+            if (
+                resultCode == RESULT_OK &&
+                    (requestCode == PREVIEW_WALLPAPER_REQUEST_CODE ||
+                        requestCode == VIEW_ONLY_PREVIEW_WALLPAPER_REQUEST_CODE ||
+                        requestCode == PREVIEW_LIVE_WALLPAPER_REQUEST_CODE)
+            ) {
+                // Navigate back to the root fragment (CustomizationPickerFragment2)
+                val fragmentManager: FragmentManager = supportFragmentManager
+                // Pop all the fragments until the root fragment
+                fragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                // Ensure the root fragment is CUSTOMIZATION_PICKER_FRAGMENT_TAG
+                if (fragmentManager.findFragmentByTag(CUSTOMIZATION_PICKER_FRAGMENT_TAG) == null) {
+                    fragmentManager
+                        .beginTransaction()
+                        .replace(
+                            R.id.fragment_container, // containerViewId
+                            CustomizationPickerFragment(), // fragment
+                            CUSTOMIZATION_PICKER_FRAGMENT_TAG, // tag
+                        )
+                        .commit()
+                }
             }
         }
     }

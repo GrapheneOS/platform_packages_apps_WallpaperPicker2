@@ -72,7 +72,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -107,7 +106,6 @@ import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpap
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersItemViewModel
 import com.android.wallpaper.util.ResourceUtils
 import com.android.wallpaper.util.SizeCalculator
-import kotlinx.coroutines.launch
 
 /** Scale factor used to calculate the height of template tiles */
 private const val TILE_HEIGHT_SCALE_FACTOR: Float = 1.2f
@@ -142,6 +140,7 @@ fun WallpapersScreenContent(
     isRotationDialogShowing: Boolean,
     isRotationLoading: Boolean,
     networkPreference: Int,
+    onPopBackFragmentStack: (() -> Unit),
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(true) }
@@ -193,6 +192,7 @@ fun WallpapersScreenContent(
                                 viewModel = viewModel,
                                 maxRows = 2,
                                 contentPadding = PaddingValues(horizontal = 0.dp),
+                                onPopBackFragmentStack = onPopBackFragmentStack,
                             )
                         }
                     }
@@ -215,6 +215,7 @@ fun WallpapersScreenContent(
                                         Modifier.padding(4.dp) // Spacing between items
                                             .aspectRatio(1f), // Force Square
                                     showLabel = false,
+                                    onPopBackFragmentStack = onPopBackFragmentStack,
                                 )
                             }
                         }
@@ -226,6 +227,7 @@ fun WallpapersScreenContent(
                                 item,
                                 viewModel = viewModel,
                                 modifier = Modifier.padding(4.dp).aspectRatio(1f),
+                                onPopBackFragmentStack = onPopBackFragmentStack,
                             )
                         }
                     }
@@ -259,7 +261,7 @@ fun WallpapersScreenContent(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Start,
-                        modifier = modifier.fillMaxWidth().offset(x = -24.dp),
+                        modifier = modifier.fillMaxWidth().offset(x = (-24).dp),
                     ) {
                         Checkbox(
                             checked = networkPreference != 0,
@@ -279,7 +281,12 @@ fun WallpapersScreenContent(
             },
             confirmButton = {
                 if (!isRotationLoading) {
-                    PlatformTextButton(onClick = { viewModel.onRotationStart?.invoke() }) {
+                    PlatformTextButton(
+                        onClick = {
+                            viewModel.startRotation?.invoke()
+                            onPopBackFragmentStack.invoke()
+                        }
+                    ) {
                         Text(stringResource(android.R.string.ok))
                     }
                 }
@@ -419,6 +426,7 @@ fun HorizontalGridSection(
     viewModel: CategoryWallpapersContentViewModel,
     maxRows: Int,
     contentPadding: PaddingValues,
+    onPopBackFragmentStack: (() -> Unit),
     modifier: Modifier = Modifier,
 ) {
     val density: Density = LocalDensity.current
@@ -447,6 +455,7 @@ fun HorizontalGridSection(
                 viewModel = viewModel,
                 modifier = modifier.size(width = widthDp, height = heightDp),
                 showLabel = true,
+                onPopBackFragmentStack = onPopBackFragmentStack,
             )
         }
     }
@@ -472,6 +481,7 @@ fun Point.toDpSize(): DpSize {
 fun ThumbnailCard(
     thumbnail: CategoryWallpapersItemViewModel.ThumbnailsViewModelCategory,
     viewModel: CategoryWallpapersContentViewModel,
+    onPopBackFragmentStack: () -> Unit,
     modifier: Modifier = Modifier,
     showLabel: Boolean = false,
 ) {
@@ -483,8 +493,8 @@ fun ThumbnailCard(
         Box(modifier = Modifier.fillMaxSize()) {
             AssetImageView(
                 thumbnail = thumbnail,
-                viewModel = viewModel,
                 modifier = Modifier.fillMaxSize(),
+                onPopBackFragmentStack = onPopBackFragmentStack,
             )
             if (showLabel) {
                 if (viewModel.isNewUIEnabled) {
@@ -564,19 +574,17 @@ fun LoadingSpinner(isLoading: Boolean, modifier: Modifier = Modifier) {
 @Composable
 fun AssetImageView(
     thumbnail: CategoryWallpapersItemViewModel.ThumbnailsViewModelCategory,
-    viewModel: CategoryWallpapersContentViewModel,
+    onPopBackFragmentStack: (() -> Unit),
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-
-    val coroutineScope = rememberCoroutineScope()
 
     val launcher =
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.StartActivityForResult(),
             onResult = { result ->
                 if (result.resultCode == Activity.RESULT_OK) {
-                    coroutineScope.launch { viewModel.dismissScreen() }
+                    onPopBackFragmentStack.invoke()
                 }
             },
         )

@@ -41,9 +41,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -250,13 +248,12 @@ constructor(
             return@combine CategoryWallpapersContentViewModel(
                 rotationEnabled = isRotationEnabled,
                 isNewUIEnabled = isNewUIEnabled,
-                onRotationStart = { startRotation() },
+                startRotation = { startRotation() },
                 onShowRotationDialog = { onRotationStartClick() },
                 onCancelRotationDialog = { onCancelRotationDialog() },
                 onNetworkPreferences = { isWifiOnly -> updateNetworkPreferences(isWifiOnly) },
                 title = title,
                 wallpaperItems = wallpaperItem,
-                dismissScreen = { _dismissScreenEvent.emit(Unit) },
             )
         }
 
@@ -314,7 +311,6 @@ constructor(
             _isRotationLoading.value = true
             try {
                 categoryWallpapersInteractor.startRotation(_networkPreference.value)
-                _dismissScreenEvent.emit(Unit)
             } catch (e: Throwable) {
                 Log.e(TAG, "Failure starting wallpaper rotation")
             } finally {
@@ -333,9 +329,6 @@ constructor(
         _showRotationDialog.value = false
         _networkPreference.value = NETWORK_PREFERENCE_WIFI_ONLY
     }
-
-    private val _dismissScreenEvent = MutableSharedFlow<Unit>() // one-time signal
-    val dismissScreenEvent: SharedFlow<Unit> = _dismissScreenEvent
 
     private fun updateNetworkPreferences(isWifi: Boolean) {
         _networkPreference.value =
