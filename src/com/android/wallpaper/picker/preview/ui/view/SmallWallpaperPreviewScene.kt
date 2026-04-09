@@ -276,6 +276,7 @@ fun ContentScope.SmallWallpaperPreviewScene(
             PreviewBottomSheet(
                 previewFloatingSheetViewModel = it,
                 logger = logger,
+                isDesktopUi = viewModel.isDesktopUi,
                 onBottomSheetCollapsed = {
                     viewModel.previewActionsViewModel.onFloatingSheetCollapsed()
                 },
