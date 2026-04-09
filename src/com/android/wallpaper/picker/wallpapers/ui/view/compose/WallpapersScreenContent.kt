@@ -18,6 +18,7 @@ package com.android.wallpaper.picker.wallpapers.ui.view.compose
 
 import android.app.Activity
 import android.graphics.Point
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.activity.ComponentActivity
@@ -89,6 +90,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
@@ -581,29 +583,35 @@ fun AssetImageView(
             },
         )
 
-    AndroidView(
-        factory = { ctx ->
-            ImageView(ctx).apply {
-                scaleType = ImageView.ScaleType.CENTER_CROP
-                layoutParams =
-                    ViewGroup.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                    )
-                contentDescription = thumbnail.contentDescription ?: ""
-            }
-        },
-        update = { imageView ->
-            thumbnail.thumbnailAsset.loadDrawable(
-                context,
-                imageView,
-                ResourceUtils.getColorAttr(context, android.R.attr.colorSecondary),
-            )
-        },
+    Box(
         modifier =
-            modifier.clickable {
-                val intent = thumbnail.getLaunchActivityIntent?.invoke()
-                intent?.let { launcher.launch(it) }
+            modifier
+                .clickable {
+                    val intent = thumbnail.getLaunchActivityIntent?.invoke()
+                    intent?.let { launcher.launch(it) }
+                }
+                .semantics { contentDescription = thumbnail.contentDescription ?: "" }
+    ) {
+        AndroidView(
+            factory = { ctx ->
+                ImageView(ctx).apply {
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    layoutParams =
+                        ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                        )
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }
             },
-    )
+            update = { imageView ->
+                thumbnail.thumbnailAsset.loadDrawable(
+                    context,
+                    imageView,
+                    ResourceUtils.getColorAttr(context, android.R.attr.colorSecondary),
+                )
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
