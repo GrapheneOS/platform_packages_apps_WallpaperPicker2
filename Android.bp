@@ -109,43 +109,21 @@ android_library {
     ],
 }
 
-// Production-only files that should be excluded in tests.
-filegroup {
-    name: "WallpaperPicker2_src_prod",
-    visibility: [":__subpackages__"],
-    srcs: ["src_override/com/android/wallpaper/picker/WallpapersApplication.java"],
-}
-
 java_library {
     name: "WallpaperPicker2OverridesLib",
     srcs: [
         "src_override/**/*.java",
         "src_override/**/*.kt",
     ],
-    exclude_srcs: [
-        ":WallpaperPicker2_src_prod",
-    ],
     libs: [
         "WallpaperPicker2Lib",
         "hilt_android",
     ],
 }
 
-java_library {
-    name: "WallpaperPicker2ApplicationLib",
-    srcs: [":WallpaperPicker2_src_prod"],
-    libs: [
-        "WallpaperPicker2Lib",
-        "WallpaperPicker2OverridesLib",
-        "hilt_android",
-    ],
-}
-
-filegroup {
+android_library {
     name: "WallpaperPicker2_Manifest",
-    srcs: [
-        "AndroidManifest.xml",
-    ],
+    manifest: "AndroidManifest.xml",
 }
 
 java_defaults {
@@ -186,9 +164,12 @@ android_app {
     package_name: "com.android.wallpaper",
 
     defaults: ["WallpaperPicker2_defaults_with_overrides"],
-    manifest: ":WallpaperPicker2_Manifest",
-
+    srcs: [
+        "src_app/**/*.java",
+        "src_app/**/*.kt",
+    ],
+    manifest: "AndroidManifest.xml",
+    resource_dirs: [],
     platform_apis: true,
     overrides: ["WallpaperPicker"],
-    static_libs: ["WallpaperPicker2ApplicationLib"],
 }

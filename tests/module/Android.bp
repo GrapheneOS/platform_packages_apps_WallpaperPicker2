@@ -17,7 +17,7 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
-android_library {
+java_library {
     name: "WallpaperPicker2TestModule",
     defaults: ["WallpaperPicker2_defaults_with_overrides"],
     srcs: ["src/com/android/wallpaper/WallpaperPicker2TestModule.kt"],
