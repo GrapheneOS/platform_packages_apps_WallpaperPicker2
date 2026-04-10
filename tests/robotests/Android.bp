@@ -6,9 +6,12 @@ package {
 android_app {
     name: "WallpaperPicker2Shell",
     defaults: ["WallpaperPicker2_defaults"],
+    srcs: [
+        "src_app/**/*.java",
+        "src_app/**/*.kt",
+    ],
     platform_apis: true,
     static_libs: [
-        "WallpaperPicker2ApplicationLib",
         "WallpaperPicker2RoboLib",
         "WallpaperPicker2TestLib",
         "WallpaperPicker2TestModule",
