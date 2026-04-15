@@ -51,6 +51,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 @ActivityRetainedScoped
 class WallpaperConnectionUtils
@@ -356,9 +357,12 @@ constructor(
             )
         latestConnectionMap[serviceKey]?.await()?.engineConnection?.get()?.engine?.let {
             try {
-                return it.javaClass
-                    .getMethod("onApplyWallpaper", Int::class.javaPrimitiveType)
-                    .invoke(it, destination.toSetWallpaperFlags()) as WallpaperDescription?
+                // Offload the blocking IPC call to the background dispatcher
+                return withContext(bgDispatcher) {
+                    it.javaClass
+                        .getMethod("onApplyWallpaper", Int::class.javaPrimitiveType)
+                        .invoke(it, destination.toSetWallpaperFlags()) as WallpaperDescription?
+                }
             } catch (e: RemoteException) {
                 // We catch this explicitly because it means that the method is defined, but the
                 // bound object is dead.
