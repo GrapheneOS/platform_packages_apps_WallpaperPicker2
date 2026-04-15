@@ -73,7 +73,9 @@ class CuratedPhotoHolder(
                         backgroundColorBinding = null
                     }
                 },
-                /* placeholderColor= */ context.getColor(R.color.system_surface_bright),
+                /* placeholderColor= */ context.getColor(
+                    com.android.systemui.dynamiccolors.R.color.materialColorSurfaceBright
+                ),
                 /* permissionErrorListener= */ { onInvalidPhoto },
             )
         }

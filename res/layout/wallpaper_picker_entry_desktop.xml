@@ -67,7 +67,7 @@
             android:gravity="center"
             android:text="@string/view_all_wallpapers"
             android:textAppearance="@style/TextAppearance.DeviceDefault.Small.LabelLargeEmphasized"
-            android:textColor="@color/system_primary"
+            android:textColor="@color/materialColorPrimary"
             android:textSize="@dimen/wallpaper_header_text_size"
             android:maxLines="2"
             android:ellipsize="end"
@@ -108,12 +108,12 @@
         android:drawablePadding="@dimen/wallpaper_picker_entry_button_drawable_padding"
         android:text="@string/wallpapers"
         android:textAppearance="@android:style/TextAppearance.DeviceDefault.Small"
-        android:textColor="@color/system_primary"
+        android:textColor="@color/materialColorPrimary"
         android:textSize="@dimen/wallpaper_header_text_size"
         android:alpha="0.0"
         android:visibility="invisible"
         app:drawableStartCompat="@drawable/ic_nav_wallpaper"
-        app:drawableTint="@color/system_primary"
+        app:drawableTint="@color/materialColorPrimary"
         android:clickable="true" />
 </FrameLayout>
 

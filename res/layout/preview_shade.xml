@@ -17,4 +17,4 @@
     android:id="@+id/preview_shade"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/system_surface_container" />
+    android:background="@color/materialColorSurfaceContainer" />

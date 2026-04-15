@@ -34,7 +34,7 @@
             <corners android:radius="@dimen/set_wallpaper_button_corner_radius" />
             <solid android:color="@android:color/transparent"/>
             <stroke
-                android:color="@color/system_primary"
+                android:color="@color/materialColorPrimary"
                 android:width="1dp" />
             <padding
                 android:left="@dimen/set_wallpaper_button_horizontal_padding"

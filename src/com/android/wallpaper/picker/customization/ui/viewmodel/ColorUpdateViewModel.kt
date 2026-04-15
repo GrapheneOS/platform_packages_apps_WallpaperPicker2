@@ -20,6 +20,7 @@ import android.annotation.ColorInt
 import android.content.Context
 import android.content.theming.ThemeStyle
 import com.android.customization.picker.mode.data.repository.DarkModeStateRepository
+import com.android.systemui.dynamiccolors.R.color as DColors
 import com.android.systemui.monet.ColorScheme
 import com.android.wallpaper.R
 import com.google.ux.material.libmonet.dynamiccolor.DynamicColor
@@ -108,65 +109,73 @@ constructor(
         return color.colorFlow
     }
 
-    val colorPrimary = createColorFlow(R.color.system_primary, MaterialDynamicColors().primary())
+    val colorPrimary =
+        createColorFlow(DColors.materialColorPrimary, MaterialDynamicColors().primary())
     val colorPrimaryContainer =
         createColorFlow(
-            R.color.system_primary_container,
+            DColors.materialColorPrimaryContainer,
             MaterialDynamicColors().primaryContainer(),
         )
     val colorPrimaryFixedDim =
-        createColorFlow(R.color.system_primary_fixed_dim, MaterialDynamicColors().primaryFixedDim())
+        createColorFlow(
+            DColors.materialColorPrimaryFixedDim,
+            MaterialDynamicColors().primaryFixedDim(),
+        )
     val colorOnPrimary =
-        createColorFlow(R.color.system_on_primary, MaterialDynamicColors().onPrimary())
+        createColorFlow(DColors.materialColorOnPrimary, MaterialDynamicColors().onPrimary())
     val colorOnPrimaryContainer =
         createColorFlow(
-            R.color.system_on_primary_container,
+            DColors.materialColorOnPrimaryContainer,
             MaterialDynamicColors().onPrimaryContainer(),
         )
     val colorOnPrimaryFixed =
-        createColorFlow(R.color.system_on_primary_fixed, MaterialDynamicColors().onPrimaryFixed())
+        createColorFlow(
+            DColors.materialColorOnPrimaryFixed,
+            MaterialDynamicColors().onPrimaryFixed(),
+        )
     val colorOnPrimaryFixedVariant =
         createColorFlow(
-            R.color.system_on_primary_fixed_variant,
+            DColors.materialColorOnPrimaryFixedVariant,
             MaterialDynamicColors().onPrimaryFixedVariant(),
         )
     val colorSecondary =
-        createColorFlow(R.color.system_secondary, MaterialDynamicColors().secondary())
+        createColorFlow(DColors.materialColorSecondary, MaterialDynamicColors().secondary())
     val colorSecondaryContainer =
         createColorFlow(
-            R.color.system_secondary_container,
+            DColors.materialColorSecondaryContainer,
             MaterialDynamicColors().secondaryContainer(),
         )
     val colorOnSecondaryContainer =
         createColorFlow(
-            R.color.system_on_secondary_container,
+            DColors.materialColorOnSecondaryContainer,
             MaterialDynamicColors().onSecondaryContainer(),
         )
     val colorSurfaceContainer =
         createColorFlow(
-            R.color.system_surface_container,
+            DColors.materialColorSurfaceContainer,
             MaterialDynamicColors().surfaceContainer(),
         )
     val colorOnSurface =
-        createColorFlow(R.color.system_on_surface, MaterialDynamicColors().onSurface())
+        createColorFlow(DColors.materialColorOnSurface, MaterialDynamicColors().onSurface())
     val colorOnSurfaceVariant =
         createColorFlow(
-            R.color.system_on_surface_variant,
+            DColors.materialColorOnSurfaceVariant,
             MaterialDynamicColors().onSurfaceVariant(),
         )
     val colorSurfaceContainerHigh =
         createColorFlow(
-            R.color.system_surface_container_high,
+            DColors.materialColorSurfaceContainerHigh,
             MaterialDynamicColors().surfaceContainerHigh(),
         )
     val colorSurfaceContainerHighest =
         createColorFlow(
-            R.color.system_surface_container_highest,
+            DColors.materialColorSurfaceContainerHighest,
             MaterialDynamicColors().surfaceContainerHighest(),
         )
     val colorSurfaceBright =
-        createColorFlow(R.color.system_surface_bright, MaterialDynamicColors().surfaceBright())
-    val colorOutline = createColorFlow(R.color.system_outline, MaterialDynamicColors().outline())
+        createColorFlow(DColors.materialColorSurfaceBright, MaterialDynamicColors().surfaceBright())
+    val colorOutline =
+        createColorFlow(DColors.materialColorOutline, MaterialDynamicColors().outline())
 
     // Custom day/night color pairing
     val floatingToolbarBackground =

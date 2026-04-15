@@ -40,7 +40,7 @@
             android:layout_width="@dimen/floating_tab_toolbar_tab_icon_size"
             android:layout_height="@dimen/floating_tab_toolbar_tab_icon_size"
             android:layout_marginEnd="@dimen/floating_tab_toolbar_tab_icon_margin_end"
-            app:tint="@color/system_on_surface"
+            app:tint="@color/materialColorOnSurface"
             android:src="@drawable/ic_delete"
             android:importantForAccessibility="no" />
 

@@ -362,7 +362,10 @@ class SmallPreviewFragment : Hilt_SmallPreviewFragment() {
     }
 
     override fun getToolbarTextColor(): Int {
-        return ContextCompat.getColor(requireContext(), R.color.system_on_surface)
+        return ContextCompat.getColor(
+            requireContext(),
+            com.android.systemui.dynamiccolors.R.color.materialColorOnSurface,
+        )
     }
 
     /**

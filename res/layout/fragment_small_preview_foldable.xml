@@ -47,7 +47,7 @@
         android:minWidth="@dimen/apply_button_width"
         android:minHeight="@dimen/touch_target_min_height"
         android:text="@string/next_page_content_description"
-        android:textColor="@color/system_on_primary"
+        android:textColor="@color/materialColorOnPrimary"
         android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/toolbar_container"

@@ -30,12 +30,12 @@
         android:contentDescription="@string/tab_effects"
         android:drawableLeft="@drawable/ic_effect"
         android:drawablePadding="@dimen/control_label_button_drawable_padding"
-        android:drawableTint="@color/system_primary"
+        android:drawableTint="@color/materialColorPrimary"
         android:gravity="center"
         android:paddingHorizontal="@dimen/control_label_button_padding_horizontal"
         android:paddingVertical="@dimen/control_label_button_padding_vertical"
         android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
-        android:textColor="@color/system_primary"
+        android:textColor="@color/materialColorPrimary"
         android:textOff="@string/tab_effects"
         android:textOn="@string/tab_effects" />
 

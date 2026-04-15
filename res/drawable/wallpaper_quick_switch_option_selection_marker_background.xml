@@ -31,7 +31,7 @@
     <item>
         <shape android:shape="rectangle">
             <stroke
-                android:color="@color/system_secondary"
+                android:color="@color/materialColorSecondary"
                 android:width="2dp" />
             <corners android:radius="12dp" />
         </shape>

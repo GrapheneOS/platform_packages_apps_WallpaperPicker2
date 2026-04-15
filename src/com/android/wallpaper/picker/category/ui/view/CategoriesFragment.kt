@@ -339,9 +339,17 @@ class CategoriesFragment : Hilt_CategoriesFragment() {
             layout.findViewById<View>(com.google.android.material.R.id.snackbar_text) as TextView
         layout.setBackgroundResource(R.drawable.snackbar_background)
 
-        textView.setTextColor(ContextCompat.getColor(requireContext(), R.color.system_on_primary))
+        textView.setTextColor(
+            ContextCompat.getColor(
+                requireContext(),
+                com.android.systemui.dynamiccolors.R.color.materialColorOnPrimary,
+            )
+        )
         snackbar.setActionTextColor(
-            ContextCompat.getColor(requireContext(), R.color.system_surface_container)
+            ContextCompat.getColor(
+                requireContext(),
+                com.android.systemui.dynamiccolors.R.color.materialColorSurfaceContainer,
+            )
         )
         snackbar.setAction(requireContext().getString(R.string.settings_snackbar_enable)) {
             startSettings(SETTINGS_APP_INFO_REQUEST_CODE)

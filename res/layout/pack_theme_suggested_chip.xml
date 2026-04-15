@@ -62,7 +62,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/system_primary"
+            android:textColor="@color/materialColorPrimary"
             android:textSize="@dimen/suggested_chip_text_size"
             app:layout_constrainedWidth="true"
             app:layout_constraintBottom_toBottomOf="parent"

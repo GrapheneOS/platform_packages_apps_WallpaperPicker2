@@ -30,8 +30,15 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
     View(context, attrs, defStyleAttr) {
 
     private var colorUnselected =
-        context.resources.getColor(R.color.system_surface_container_high, null)
-    private var colorSelected = context.resources.getColor(R.color.system_primary_fixed_dim, null)
+        context.resources.getColor(
+            com.android.systemui.dynamiccolors.R.color.materialColorSurfaceContainerHigh,
+            null,
+        )
+    private var colorSelected =
+        context.resources.getColor(
+            com.android.systemui.dynamiccolors.R.color.materialColorPrimaryFixedDim,
+            null,
+        )
     private val argbEvaluator = ArgbEvaluator()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 

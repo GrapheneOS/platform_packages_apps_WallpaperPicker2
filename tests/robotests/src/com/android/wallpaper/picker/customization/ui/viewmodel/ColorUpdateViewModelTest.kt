@@ -71,8 +71,8 @@ class ColorUpdateViewModelTest {
             overlayColors(
                 context,
                 SparseIntArray().apply {
-                    put(android.R.color.system_primary_light, 12345)
-                    put(android.R.color.system_primary_dark, 12345)
+                    put(com.android.internal.R.color.system_primary_light, 12345)
+                    put(com.android.internal.R.color.system_primary_dark, 12345)
                 },
             )
             underTest.updateColors()
@@ -104,8 +104,8 @@ class ColorUpdateViewModelTest {
             overlayColors(
                 context,
                 SparseIntArray().apply {
-                    put(android.R.color.system_primary_light, 12345)
-                    put(android.R.color.system_primary_dark, 12345)
+                    put(com.android.internal.R.color.system_primary_light, 12345)
+                    put(com.android.internal.R.color.system_primary_dark, 12345)
                 },
             )
             underTest.updateColors()
@@ -124,8 +124,8 @@ class ColorUpdateViewModelTest {
             overlayColors(
                 context,
                 SparseIntArray().apply {
-                    put(android.R.color.system_primary_light, 12345)
-                    put(android.R.color.system_primary_dark, 12345)
+                    put(com.android.internal.R.color.system_primary_light, 12345)
+                    put(com.android.internal.R.color.system_primary_dark, 12345)
                 },
             )
             underTest.updateColors()
@@ -144,8 +144,8 @@ class ColorUpdateViewModelTest {
             overlayColors(
                 context,
                 SparseIntArray().apply {
-                    put(android.R.color.system_primary_light, 12345)
-                    put(android.R.color.system_primary_dark, 12345)
+                    put(com.android.internal.R.color.system_primary_light, 12345)
+                    put(com.android.internal.R.color.system_primary_dark, 12345)
                 },
             )
             underTest.updateColors()

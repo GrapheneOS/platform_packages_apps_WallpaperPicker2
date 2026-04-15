@@ -27,14 +27,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textSize="20sp"
-        android:textColor="@color/system_on_surface"
+        android:textColor="@color/materialColorOnSurface"
         android:visibility="gone" />
 
     <TextView
         android:id="@+id/wallpaper_info_subtitle1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/system_on_surface_variant"
+        android:textColor="@color/materialColorOnSurfaceVariant"
         android:textSize="14sp"
         android:visibility="gone" />
 
@@ -42,7 +42,7 @@
         android:id="@+id/wallpaper_info_subtitle2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/system_on_surface_variant"
+        android:textColor="@color/materialColorOnSurfaceVariant"
         android:textSize="14sp"
         android:visibility="gone" />
 
