@@ -1013,6 +1013,18 @@ class CustomizationPickerFragment :
                 previewPager,
                 HOME_SCREEN,
             )
+
+            val toolbar: View = rootView.findViewById(R.id.toolbar)
+            val lockTabContainer: View =
+                previewPager.requireViewById(R.id.lock_preview_label_container)
+            val homeTabContainer: View =
+                previewPager.requireViewById(R.id.home_preview_label_container)
+
+            // Explicitly set the accessibility traversal order to ensure the tabs are focused
+            // before moving to the preview images.
+            lockTabContainer.accessibilityTraversalAfter = toolbar.id
+            homeTabContainer.accessibilityTraversalAfter = lockTabContainer.id
+            lockPreview.accessibilityTraversalAfter = homeTabContainer.id
         }
 
         return PreviewPagerViews(
