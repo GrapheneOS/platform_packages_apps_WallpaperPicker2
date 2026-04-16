@@ -29,6 +29,7 @@ import com.android.wallpaper.R
 import com.android.wallpaper.model.Screen
 import com.android.wallpaper.model.Screen.HOME_SCREEN
 import com.android.wallpaper.module.InjectorProvider
+import com.android.wallpaper.module.MultiPanesChecker
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2
 import com.android.wallpaper.testing.TestInjector
@@ -41,6 +42,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
 import org.junit.After
+import org.junit.Assume
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -52,6 +54,7 @@ import org.junit.runner.RunWith
 class CustomizationPickerActivityTest {
     @get:Rule var hiltRule = HiltAndroidRule(this)
 
+    @Inject lateinit var multiPanesChecker: MultiPanesChecker
     @Inject @ApplicationContext lateinit var context: Context
     @Inject lateinit var testInjector: TestInjector
 
@@ -59,6 +62,12 @@ class CustomizationPickerActivityTest {
     fun setUp() {
         hiltRule.inject()
         InjectorProvider.setInjector(testInjector)
+        // These tests fail on multi-pane devices because the activity re-launches itself to be
+        // displayed within Settings.
+        Assume.assumeFalse(
+            "Skipping test on multi-pane device",
+            multiPanesChecker.isMultiPanesEnabled(context),
+        )
     }
 
     @After
