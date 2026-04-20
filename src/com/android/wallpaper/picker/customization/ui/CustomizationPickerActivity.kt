@@ -17,6 +17,7 @@
 package com.android.wallpaper.picker.customization.ui
 
 import android.annotation.TargetApi
+import android.app.ActivityManager
 import android.app.ComponentCaller
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -134,6 +135,10 @@ class CustomizationPickerActivity :
         ColorUpdateBinder.bind(
             setColor = { color ->
                 requireViewById<FrameLayout>(R.id.fragment_container).setBackgroundColor(color)
+                // Updates the app header's color.
+                setTaskDescription(
+                    ActivityManager.TaskDescription.Builder().setBackgroundColor(color).build()
+                )
             },
             color = colorUpdateViewModel.colorSurfaceContainer,
             shouldAnimate = {
