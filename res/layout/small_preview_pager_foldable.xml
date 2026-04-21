@@ -111,7 +111,7 @@
         android:minWidth="@dimen/foldable_apply_wallpaper_preview_button_min_width"
         android:minHeight="@dimen/foldable_apply_wallpaper_preview_button_min_height"
         android:text="@string/apply_btn"
-        android:textColor="@color/system_on_primary"
+        android:textColor="@color/materialColorOnPrimary"
         android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
         android:visibility="gone" />
 
@@ -124,7 +124,7 @@
         android:minWidth="@dimen/foldable_apply_wallpaper_preview_button_min_width"
         android:minHeight="@dimen/foldable_apply_wallpaper_preview_button_min_height"
         android:text="@string/cancel"
-        android:textColor="@color/system_primary"
+        android:textColor="@color/materialColorPrimary"
         android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
         android:visibility="gone" />
 

@@ -27,7 +27,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/apply_btn"
-        android:textColor="@color/system_on_primary"
+        android:textColor="@color/materialColorOnPrimary"
         android:layout_gravity="center"
         android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps" />
 

@@ -30,7 +30,7 @@
             <corners android:radius="@dimen/set_wallpaper_dialog_preview_corner_radius" />
             <stroke
                 android:width="3dp"
-                android:color="@color/system_secondary" />
+                android:color="@color/materialColorSecondary" />
         </shape>
     </item>
 </layer-list>

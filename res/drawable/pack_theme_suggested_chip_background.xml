@@ -15,5 +15,5 @@
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <corners android:radius="360dp" />
-    <solid android:color="@color/system_secondary_container" />
+    <solid android:color="@color/materialColorSecondaryContainer" />
 </shape>

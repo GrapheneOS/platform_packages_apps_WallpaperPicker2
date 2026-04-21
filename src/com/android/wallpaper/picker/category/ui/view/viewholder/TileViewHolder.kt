@@ -103,7 +103,9 @@ class TileViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         if (item.thumbnailAsset != null) {
             val placeHolderColor =
                 ResourceUtilsKt.getColorAttr(context, android.R.attr.colorSecondary)
-                    ?: context.getColor(R.color.system_secondary)
+                    ?: context.getColor(
+                        com.android.systemui.dynamiccolors.R.color.materialColorSecondary
+                    )
             item.thumbnailAsset.loadDrawable(context, wallpaperCategoryImage, placeHolderColor)
         } else {
             item.defaultDrawable?.let {

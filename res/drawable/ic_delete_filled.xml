@@ -19,12 +19,12 @@
     android:viewportWidth="@dimen/wallpaper_control_icon_viewport_size"
     android:viewportHeight="@dimen/wallpaper_control_icon_viewport_size">
   <path
-      android:fillColor="@color/system_primary"
+      android:fillColor="@color/materialColorPrimary"
       android:pathData="M15,4V3H9v1H4v2h1v13c0,1.1 0.9,2 2,2h10c1.1,0 2,-0.9 2,-2V6h1V4H15zM17,19H7V6h10V19z"/>
   <path
-      android:fillColor="@color/system_primary"
+      android:fillColor="@color/materialColorPrimary"
       android:pathData="M9,8h2v9h-2z"/>
   <path
-      android:fillColor="@color/system_primary"
+      android:fillColor="@color/materialColorPrimary"
       android:pathData="M13,8h2v9h-2z"/>
 </vector>

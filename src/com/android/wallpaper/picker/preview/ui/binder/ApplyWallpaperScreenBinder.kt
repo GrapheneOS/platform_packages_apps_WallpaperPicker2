@@ -145,7 +145,8 @@ object ApplyWallpaperScreenBinder {
                             applyButton.setTextColor(
                                 ContextCompat.getColor(
                                     applyButton.context,
-                                    R.color.system_on_primary,
+                                    com.android.systemui.dynamiccolors.R.color
+                                        .materialColorOnPrimary,
                                 )
                             )
                             previewPager.addClickableViewId(applyButton.id)
@@ -155,7 +156,8 @@ object ApplyWallpaperScreenBinder {
                                 ColorUtils.setAlphaComponent(
                                     ContextCompat.getColor(
                                         applyButton.context,
-                                        R.color.system_on_surface,
+                                        com.android.systemui.dynamiccolors.R.color
+                                            .materialColorOnSurface,
                                     ),
                                     97, // 97 for 38% transparent
                                 )

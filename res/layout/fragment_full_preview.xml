@@ -53,7 +53,7 @@
             android:elevation="@dimen/wallpaper_preview_buttons_elevation"
             android:layout_marginEnd="@dimen/set_wallpaper_button_margin_end"
             android:contentDescription="@string/full_preview_check_button_description"
-            android:textColor="@color/system_on_primary"
+            android:textColor="@color/materialColorOnPrimary"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/toolbar_container"
             app:layout_constraintBottom_toBottomOf="@id/toolbar_container"/>

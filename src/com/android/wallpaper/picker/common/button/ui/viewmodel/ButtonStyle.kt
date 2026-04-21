@@ -19,7 +19,6 @@ package com.android.wallpaper.picker.common.button.ui.viewmodel
 
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
-import androidx.annotation.StyleRes
 import com.android.wallpaper.R
 
 sealed class ButtonStyle(
@@ -28,12 +27,13 @@ sealed class ButtonStyle(
 ) {
     data object Primary :
         ButtonStyle(
-            textColorRes = R.color.system_on_primary,
+            textColorRes = com.android.systemui.dynamiccolors.R.color.materialColorOnPrimary,
             backgroundDrawableRes = R.drawable.primary_dialog_button_background,
         )
+
     data object Secondary :
         ButtonStyle(
-            textColorRes = R.color.system_on_surface,
+            textColorRes = com.android.systemui.dynamiccolors.R.color.materialColorOnSurface,
             backgroundDrawableRes = R.drawable.secondary_dialog_button_background,
         )
 }

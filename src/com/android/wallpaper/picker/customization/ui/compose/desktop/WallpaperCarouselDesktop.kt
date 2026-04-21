@@ -148,7 +148,9 @@ fun WallpaperItem(
                             val timeMilliseconds = System.currentTimeMillis() - startTime
                             userEventLogger.logCuratedPhotosRendered(timeMilliseconds, true)
                         },
-                        /* placeholderColor= */ context.getColor(R.color.system_surface_bright),
+                        /* placeholderColor= */ context.getColor(
+                            com.android.systemui.dynamiccolors.R.color.materialColorSurfaceBright
+                        ),
                         /* permissionErrorListener= */ null,
                     )
                 }

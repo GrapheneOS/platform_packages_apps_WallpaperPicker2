@@ -17,5 +17,5 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="20dp" />
-    <solid android:color="@color/system_surface_container_highest" />
+    <solid android:color="@color/materialColorSurfaceContainerHighest" />
 </shape>

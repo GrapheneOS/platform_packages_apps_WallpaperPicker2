@@ -20,8 +20,8 @@
     android:id="@+id/app_bar"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:liftOnScrollColor="@color/system_surface_container_highest"
-    android:background="@color/system_surface_container"
+    app:liftOnScrollColor="@color/materialColorSurfaceContainerHighest"
+    android:background="@color/materialColorSurfaceContainer"
     android:fitsSystemWindows="true"
     app:liftOnScroll="true"
     app:elevation="0dp">

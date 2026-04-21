@@ -37,7 +37,7 @@
             android:background="@drawable/small_preview_tab_background_selected"
             android:layout_gravity="center"
             android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
-            android:textColor="@color/system_on_primary" />
+            android:textColor="@color/materialColorOnPrimary" />
     </FrameLayout>
 
     <FrameLayout
@@ -54,7 +54,7 @@
             android:background="@drawable/small_preview_tab_background_selected"
             android:layout_gravity="center"
             android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
-            android:textColor="@color/system_on_primary" />
+            android:textColor="@color/materialColorOnPrimary" />
     </FrameLayout>
 
     <androidx.constraintlayout.widget.Guideline

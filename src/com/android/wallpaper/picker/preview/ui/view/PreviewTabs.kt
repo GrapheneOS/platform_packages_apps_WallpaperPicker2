@@ -39,8 +39,16 @@ import kotlin.math.sqrt
 class PreviewTabs(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs) {
 
     private val argbEvaluator = ArgbEvaluator()
-    private val selectedTextColor = ContextCompat.getColor(context, R.color.system_on_primary)
-    private val unSelectedTextColor = ContextCompat.getColor(context, R.color.system_secondary)
+    private val selectedTextColor =
+        ContextCompat.getColor(
+            context,
+            com.android.systemui.dynamiccolors.R.color.materialColorOnPrimary,
+        )
+    private val unSelectedTextColor =
+        ContextCompat.getColor(
+            context,
+            com.android.systemui.dynamiccolors.R.color.materialColorSecondary,
+        )
     private val viewConfiguration = ViewConfiguration.get(context)
 
     private val motionLayout: MotionLayout

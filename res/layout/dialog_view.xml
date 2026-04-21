@@ -30,7 +30,7 @@
         android:id="@+id/icon"
         android:layout_width="32dp"
         android:layout_height="32dp"
-        android:tint="@color/system_primary"
+        android:tint="@color/materialColorPrimary"
         tools:ignore="UseAppTint" />
 
     <TextView
@@ -39,7 +39,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:textAppearance="@android:style/TextAppearance.DeviceDefault.Headline"
-        android:textColor="@color/system_on_surface"
+        android:textColor="@color/materialColorOnSurface"
         android:maxLines="2"
         android:ellipsize="end" />
 
@@ -49,7 +49,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
-        android:textColor="@color/system_on_surface_variant" />
+        android:textColor="@color/materialColorOnSurfaceVariant" />
 
     <TextView
         android:id="@+id/message"
@@ -57,7 +57,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:textSize="16sp"
-        android:textColor="@color/system_on_surface_variant" />
+        android:textColor="@color/materialColorOnSurfaceVariant" />
 
     <LinearLayout
         android:id="@+id/button_container"
