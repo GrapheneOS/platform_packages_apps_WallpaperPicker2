@@ -23,6 +23,7 @@ import android.view.RoundedCorner.POSITION_TOP_LEFT
 import android.view.ViewTreeObserver
 import androidx.cardview.widget.CardView
 import com.android.wallpaper.R
+import com.google.android.material.focus.FocusRingDrawable
 
 /**
  * This [CardView] displays wallpaper previews while respecting the shape if the device's window. It
@@ -68,6 +69,7 @@ class DeviceRadiusPreviewCardView(context: Context, attrs: AttributeSet?) :
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && screenHeight != 0) {
             val scale = measuredHeight.toFloat() / screenHeight.toFloat()
             radius = fullCornerRadius * scale
+            FocusRingDrawable.findAndMutate(this.foreground)?.focusRingRadius = radius
         }
     }
 }
