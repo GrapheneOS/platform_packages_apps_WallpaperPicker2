@@ -272,7 +272,7 @@ object PreviewBinder {
          * surface is destroyed before.
          *
          * [renderLiveWallpaperPreview] will connect to an external wallpaper. In the case of
-         * surface is destroyed and created again by device screen of and on, if connecting to the
+         * surface is destroyed and created again by device screen off and on, if connecting to the
          * external wallpaper too early before the surface is created, we will encounter a race
          * condition and a potential black screen throttles for 5 seconds.
          */
