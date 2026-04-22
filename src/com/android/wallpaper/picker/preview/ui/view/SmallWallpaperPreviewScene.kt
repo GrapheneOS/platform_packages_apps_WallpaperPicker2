@@ -67,8 +67,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
 import com.android.wallpaper.R
+import com.android.wallpaper.model.Screen
 import com.android.wallpaper.model.Screen.HOME_SCREEN
 import com.android.wallpaper.model.Screen.LOCK_SCREEN
+import com.android.wallpaper.model.wallpaper.DeviceDisplayType
 import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.Elements
@@ -86,6 +88,7 @@ import com.android.wallpaper.picker.preview.ui.viewmodel.DeleteConfirmationDialo
 import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewActionsViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
+import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
 import com.android.wallpaper.picker.preview.ui.viewmodel.floatingSheet.PreviewFloatingSheetViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -214,6 +217,14 @@ fun ContentScope.SmallWallpaperPreviewScene(
                     iconDrawableRes = R.drawable.ic_effect,
                     labelRes = R.string.tab_effects,
                     onClick = {
+                        Screen.entries.forEach { screen ->
+                            DeviceDisplayType.entries.forEach { deviceDisplayType ->
+                                viewModel.setPreviewReady2(
+                                    PreviewTarget(screen, deviceDisplayType),
+                                    false,
+                                )
+                            }
+                        }
                         onEffectsButtonClicked?.invoke(extendedWallpaperEffectActivityLauncher)
                     },
                 )

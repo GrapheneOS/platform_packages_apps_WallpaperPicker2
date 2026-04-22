@@ -81,7 +81,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -92,6 +91,8 @@ object PreviewBinder {
 
     interface PreviewBinding {
         fun releasePreview()
+
+        fun cleanWallpaperPreview()
     }
 
     fun bindSinglePreviews(
@@ -285,12 +286,19 @@ object PreviewBinder {
             workspaceSurfaceControl.value = null
         }
 
-        fun releasePreview() {
-            cleanupWorkspacePreview()
+        fun cleanWallpaperPreview() {
             wallpaperSurfaceControl.value?.release()
             wallpaperSurfaceControl.value = null
             surfaceViewCallback?.let { preview.holder.removeCallback(it) }
             surfaceViewCallback = null
+            // Reset the surfaceDestroyed to make sure it does not block live wallpaper connection
+            // generation.
+            surfaceDestroyed.value = false
+        }
+
+        fun releasePreview() {
+            cleanupWorkspacePreview()
+            cleanWallpaperPreview()
         }
 
         // Set fixed size as the size of the correspondent display, which is the largest size a
@@ -398,45 +406,57 @@ object PreviewBinder {
 
                 launch {
                     combine(
-                            wallpaperSurfaceControl.filterNotNull(),
-                            if (wallpaperPreviewOnly) flowOf(null)
-                            else workspaceSurfaceControl.filterNotNull(),
+                            wallpaperSurfaceControl,
+                            if (wallpaperPreviewOnly) flowOf(null) else workspaceSurfaceControl,
                             ::Pair,
                         )
                         .collect { (wallpaperSurfaceControl, workspaceSurfaceControl) ->
-                            surfaceViewCallback?.let { preview.holder.removeCallback(it) }
-                            preview.holder.addCallback(
-                                object : SurfaceViewUtils.SurfaceCallback {
-                                        override fun surfaceCreated(holder: SurfaceHolder) {
-                                            surfaceDestroyed.value = false
-                                            preview.reparentWallpaper(wallpaperSurfaceControl)
-                                            if (workspaceSurfaceControl != null) {
-                                                preview.reparentWorkspace(workspaceSurfaceControl)
-                                            }
-                                            viewModel.setPreviewReady2(
-                                                previewTarget = previewTarget,
-                                                isReady = true,
-                                            )
-                                        }
-
-                                        override fun surfaceDestroyed(holder: SurfaceHolder) {
-                                            surfaceDestroyed.value = true
-                                        }
-                                    }
-                                    .also { surfaceViewCallback = it }
-                            )
-                            if (!preview.isVisible) {
-                                // When SurfaceView turns from not visible to visible,
-                                // it will trigger surfaceCreated.
-                                preview.isVisible = true
+                            if (
+                                wallpaperSurfaceControl == null ||
+                                    (!wallpaperPreviewOnly && workspaceSurfaceControl == null)
+                            ) {
+                                // Do nothing if wallpaper or workspace is not ready.
+                                viewModel.setPreviewReady2(
+                                    previewTarget = previewTarget,
+                                    isReady = false,
+                                )
                             } else {
-                                // This is a workaround to force trigger a surfaceCreated from the
-                                // SurfaceView, where the reparent transactions can work the most
-                                // reliably.
-                                val parentView: ViewGroup? = preview.parent as? ViewGroup
-                                parentView?.let {
-                                    it.removeView(preview)
-                                    it.addView(preview)
+                                surfaceViewCallback?.let { preview.holder.removeCallback(it) }
+                                preview.holder.addCallback(
+                                    object : SurfaceViewUtils.SurfaceCallback {
+                                            override fun surfaceCreated(holder: SurfaceHolder) {
+                                                surfaceDestroyed.value = false
+                                                preview.reparentWallpaper(wallpaperSurfaceControl)
+                                                if (workspaceSurfaceControl != null) {
+                                                    preview.reparentWorkspace(
+                                                        workspaceSurfaceControl
+                                                    )
+                                                }
+                                                viewModel.setPreviewReady2(
+                                                    previewTarget = previewTarget,
+                                                    isReady = true,
+                                                )
+                                            }
+
+                                            override fun surfaceDestroyed(holder: SurfaceHolder) {
+                                                surfaceDestroyed.value = true
+                                            }
+                                        }
+                                        .also { surfaceViewCallback = it }
+                                )
+                                if (!preview.isVisible) {
+                                    // When SurfaceView turns from not visible to visible,
+                                    // it will trigger surfaceCreated.
+                                    preview.isVisible = true
+                                } else {
+                                    // This is a workaround to force trigger a surfaceCreated from
+                                    // the SurfaceView, where the reparent transactions can work the
+                                    // most reliably.
+                                    val parentView: ViewGroup? = preview.parent as? ViewGroup
+                                    parentView?.let {
+                                        it.removeView(preview)
+                                        it.addView(preview)
+                                    }
                                 }
                             }
                         }
@@ -448,6 +468,10 @@ object PreviewBinder {
         return object : PreviewBinding {
             override fun releasePreview() {
                 releasePreview()
+            }
+
+            override fun cleanWallpaperPreview() {
+                cleanWallpaperPreview()
             }
         }
     }

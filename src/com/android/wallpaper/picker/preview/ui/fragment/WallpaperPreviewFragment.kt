@@ -344,12 +344,14 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         }
 
         val extendedWallpaperEffectActivityLauncher: ActivityResultLauncher<Intent> =
-            ExtendedWallpaperEffectsUtils.registerExtendedWallpaperEffectsActivityLauncher(
+            ExtendedWallpaperEffectsUtils.registerExtendedWallpaperEffectsActivityLauncher2(
                 activity = requireActivity(),
+                getApplicationContext = { context?.applicationContext },
                 lifecycleOwner = viewLifecycleOwner,
                 wallpaperPreviewViewModel = wallpaperPreviewViewModel,
-                context = requireContext(),
                 exitActivityOnCancel = wallpaperPreviewViewModel.launchedForWallpaperEffects,
+                liveWallpaperConnectionUtils = liveWallpaperConnectionUtils,
+                cleanWallpaperPreview = { previewBindings?.forEach { it.cleanWallpaperPreview() } },
             )
 
         return ComposeView(requireContext()).apply {

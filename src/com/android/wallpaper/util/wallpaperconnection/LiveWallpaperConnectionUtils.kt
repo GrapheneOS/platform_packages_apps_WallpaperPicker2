@@ -198,6 +198,17 @@ constructor(
         )
     }
 
+    /** Disconnect all connections with the specified package name. */
+    suspend fun disconnect(packageName: String) {
+        mutex.withLock {
+            connectionMap.apply {
+                filterKeys { key -> key.packageName == packageName }
+                    .keys
+                    .forEach { engineKey -> remove(engineKey)?.await()?.disconnect(context) }
+            }
+        }
+    }
+
     /**
      * Generates a unique key for a [LiveWallpaperConnection] instance.
      *
