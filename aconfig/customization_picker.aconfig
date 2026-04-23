@@ -139,3 +139,10 @@ flag {
     description: "Suggested actions for selected wallpapers"
     bug: "450082207"
 }
+
+flag {
+    name: "enable_focus_rings"
+    namespace: "customization_picker"
+    description: "Enables showing focus rings around UI elements in picker."
+    bug: "505031368"
+}
