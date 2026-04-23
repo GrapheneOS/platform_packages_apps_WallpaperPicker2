@@ -319,7 +319,6 @@ object PreviewBinder {
                             val forceSingleEngine = wallpaper.shouldEnforceSingleEngine()
                             val liveWallpaperSurfaceControl: WallpaperSurfaceControl.Live? =
                                 renderLiveWallpaperPreview(
-                                    context = applicationContext,
                                     wallpaperModel = wallpaper,
                                     forceSingleEngine = forceSingleEngine,
                                     displaySize = displaySize,
@@ -454,7 +453,6 @@ object PreviewBinder {
     }
 
     private suspend fun renderLiveWallpaperPreview(
-        context: Context,
         wallpaperModel: LiveWallpaperModel,
         forceSingleEngine: Boolean,
         displaySize: Point,
@@ -470,7 +468,6 @@ object PreviewBinder {
     ): WallpaperSurfaceControl.Live? {
         val connection: LiveWallpaperConnection =
             liveWallpaperConnectionUtils.connect(
-                context = context,
                 wallpaperModel = wallpaperModel,
                 forceSingleEngine = forceSingleEngine,
                 destinationFlag = destinationFlag,

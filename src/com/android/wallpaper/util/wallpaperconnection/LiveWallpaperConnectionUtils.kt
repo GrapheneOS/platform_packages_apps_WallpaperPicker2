@@ -86,7 +86,6 @@ constructor(
      * @return A [LiveWallpaperConnection] representing the active binding and engine.
      */
     suspend fun connect(
-        context: Context,
         wallpaperModel: LiveWallpaperModel,
         forceSingleEngine: Boolean,
         destinationFlag: Int,
