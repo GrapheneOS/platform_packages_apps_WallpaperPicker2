@@ -23,7 +23,6 @@ import android.graphics.Point
 import android.graphics.Rect
 import android.graphics.RectF
 import android.os.IBinder
-import android.os.ParcelFileDescriptor
 import android.os.RemoteException
 import android.service.wallpaper.IWallpaperConnection
 import android.service.wallpaper.IWallpaperEngine
@@ -87,11 +86,6 @@ object LiveWallpaperEngineCreator {
                             engine.dispatchWallpaperPreviewInfo(whichPreview)
                             c.resumeWith(Result.success(engine))
                         }
-                    }
-
-                    override fun setWallpaper(p0: String?): ParcelFileDescriptor? {
-                        // Do nothing intended.
-                        return null
                     }
 
                     override fun onWallpaperColorsChanged(

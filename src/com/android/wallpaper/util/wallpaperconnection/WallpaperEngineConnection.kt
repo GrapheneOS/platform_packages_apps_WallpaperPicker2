@@ -8,7 +8,6 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Bundle
 import android.os.IBinder
-import android.os.ParcelFileDescriptor
 import android.os.RemoteException
 import android.service.wallpaper.IWallpaperConnection
 import android.service.wallpaper.IWallpaperEngine
@@ -100,10 +99,6 @@ class WallpaperEngineConnection(
         persistedColors: WallpaperColors?,
     ) {
         listener?.onWallpaperColorsChanged(colors, displayId)
-    }
-
-    override fun setWallpaper(name: String?): ParcelFileDescriptor {
-        TODO("Not yet implemented")
     }
 
     fun setListener(listener: WallpaperEngineConnectionListener) {
