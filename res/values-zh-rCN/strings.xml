@@ -153,7 +153,7 @@
     <string name="wallpapers" msgid="7133442512006469886">"壁纸"</string>
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"%1$s、%2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"壁纸"</string>
-    <string name="small_preview_tooltip" msgid="1920430079013352071">"点按即可修改照片"</string>
+    <string name="small_preview_tooltip" msgid="1920430079013352071">"点按即可编辑照片"</string>
     <string name="full_preview_tooltip" msgid="4648994028015322759">"调整照片的位置、缩放比和角度"</string>
     <string name="discard_changes_dialog_message" msgid="8462485277292103457">"要舍弃更改吗？"</string>
     <string name="discard_changes_dialog_button_keep_editing" msgid="9118931326834547216">"继续修改"</string>
