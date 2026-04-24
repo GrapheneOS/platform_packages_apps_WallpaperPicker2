@@ -21,7 +21,10 @@ import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.drawable.Drawable
 import android.util.TypedValue
 import android.widget.ImageView
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -30,7 +33,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalRippleThemeConfiguration
+import androidx.compose.material3.RippleDefaults.InsetFocusRingRippleThemeConfiguration
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.android.wallpaper.R
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
 import com.android.wallpaper.util.CuratedPhotosTimeUtil
@@ -90,8 +98,8 @@ fun WallpaperCarouselDesktop(
             items.take(itemsCount).forEachIndexed { index, item ->
                 val itemWeight =
                     if (useSpecialItemWidths) {
-                        // If `useSpecialItemWidths` is true, the first item takes double horizontal
-                        // space than others.
+                        // If `useSpecialItemWidths` is true, the first item takes double
+                        // horizontal space than others.
                         if (index == 0) 2f else 1f
                     } else {
                         1f
@@ -119,81 +127,101 @@ fun WallpaperItem(
 ) {
     val context = LocalContext.current
     val cornerRadius = remember { getDialogCornerRadius(context) }
+    val isFocusRingsEnabled = remember { BaseFlags.get(context).isFocusRingsEnabled() }
 
-    Box(
-        modifier =
-            modifier
-                .height(dimensionResource(id = R.dimen.curated_photo_desktop_height))
-                .clickable(onClick = onClick)
-                .semantics { contentDescription = item.contentDescription ?: "" }
+    val interactionSource = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(cornerRadius)
+
+    CompositionLocalProvider(
+        LocalRippleThemeConfiguration provides InsetFocusRingRippleThemeConfiguration
     ) {
-        AndroidView(
-            factory = {
-                ImageView(it).apply {
-                    scaleType = ImageView.ScaleType.CENTER_CROP
-                    importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                }
-            },
-            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(cornerRadius)),
-            update = { imageView ->
-                item.thumbnailAsset?.let { asset ->
-                    asset.loadDrawableWithTransition(
-                        /* context= */ context,
-                        /* imageView= */ imageView,
-                        /* transitionDurationMillis= */ context.resources.getInteger(
-                            android.R.integer.config_mediumAnimTime
-                        ),
-                        /* drawableLoadedListener= */ {
-                            val startTime = curatedPhotosTimeUtil.getStartTime()
-                            val timeMilliseconds = System.currentTimeMillis() - startTime
-                            userEventLogger.logCuratedPhotosRendered(timeMilliseconds, true)
-                        },
-                        /* placeholderColor= */ context.getColor(
-                            com.android.systemui.dynamiccolors.R.color.materialColorSurfaceBright
-                        ),
-                        /* permissionErrorListener= */ null,
-                    )
-                }
-                    ?: run {
-                        Glide.with(context)
-                            .load(item.defaultDrawable)
-                            .addListener(
-                                object : RequestListener<Drawable> {
-                                    override fun onResourceReady(
-                                        resource: Drawable,
-                                        model: Any,
-                                        target: Target<Drawable>,
-                                        dataSource: DataSource,
-                                        isFirstResource: Boolean,
-                                    ): Boolean {
-                                        if (resource is AnimatedImageDrawable) {
-                                            resource.repeatCount = 0
-                                            resource.start()
-                                        }
-                                        val startTime = curatedPhotosTimeUtil.getStartTime()
-                                        val timeMilliseconds =
-                                            System.currentTimeMillis() - startTime
-                                        userEventLogger.logCuratedPhotosRendered(
-                                            timeMilliseconds,
-                                            false,
-                                        )
-                                        return false
-                                    }
+        val customIndication =
+            if (isFocusRingsEnabled) {
+                ripple(focusRingShape = shape, enableFocusIndication = true)
+            } else {
+                LocalIndication.current
+            }
 
-                                    override fun onLoadFailed(
-                                        e: GlideException?,
-                                        model: Any?,
-                                        target: Target<Drawable>,
-                                        isFirstResource: Boolean,
-                                    ): Boolean {
-                                        return false
-                                    }
-                                }
-                            )
-                            .into(imageView)
+        Box(
+            modifier =
+                modifier
+                    .height(dimensionResource(id = R.dimen.curated_photo_desktop_height))
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = customIndication,
+                        onClick = onClick,
+                    )
+                    .semantics { contentDescription = item.contentDescription ?: "" }
+        ) {
+            AndroidView(
+                factory = {
+                    ImageView(it).apply {
+                        scaleType = ImageView.ScaleType.CENTER_CROP
+                        importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     }
-            },
-        )
+                },
+                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(cornerRadius)),
+                update = { imageView ->
+                    item.thumbnailAsset?.let { asset ->
+                        asset.loadDrawableWithTransition(
+                            /* context= */ context,
+                            /* imageView= */ imageView,
+                            /* transitionDurationMillis= */ context.resources.getInteger(
+                                android.R.integer.config_mediumAnimTime
+                            ),
+                            /* drawableLoadedListener= */ {
+                                val startTime = curatedPhotosTimeUtil.getStartTime()
+                                val timeMilliseconds = System.currentTimeMillis() - startTime
+                                userEventLogger.logCuratedPhotosRendered(timeMilliseconds, true)
+                            },
+                            /* placeholderColor= */ context.getColor(
+                                com.android.systemui.dynamiccolors.R.color
+                                    .materialColorSurfaceBright
+                            ),
+                            /* permissionErrorListener= */ null,
+                        )
+                    }
+                        ?: run {
+                            Glide.with(context)
+                                .load(item.defaultDrawable)
+                                .addListener(
+                                    object : RequestListener<Drawable> {
+                                        override fun onResourceReady(
+                                            resource: Drawable,
+                                            model: Any,
+                                            target: Target<Drawable>,
+                                            dataSource: DataSource,
+                                            isFirstResource: Boolean,
+                                        ): Boolean {
+                                            if (resource is AnimatedImageDrawable) {
+                                                resource.repeatCount = 0
+                                                resource.start()
+                                            }
+                                            val startTime = curatedPhotosTimeUtil.getStartTime()
+                                            val timeMilliseconds =
+                                                System.currentTimeMillis() - startTime
+                                            userEventLogger.logCuratedPhotosRendered(
+                                                timeMilliseconds,
+                                                false,
+                                            )
+                                            return false
+                                        }
+
+                                        override fun onLoadFailed(
+                                            e: GlideException?,
+                                            model: Any?,
+                                            target: Target<Drawable>,
+                                            isFirstResource: Boolean,
+                                        ): Boolean {
+                                            return false
+                                        }
+                                    }
+                                )
+                                .into(imageView)
+                        }
+                },
+            )
+        }
     }
 }
 

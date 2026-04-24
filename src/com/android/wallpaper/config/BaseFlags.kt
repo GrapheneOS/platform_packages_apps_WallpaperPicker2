@@ -30,6 +30,7 @@ import com.android.wallpaper.Flags.composeRefactorFlag
 import com.android.wallpaper.Flags.creativeWallpaperFieldCollectionWallpaper
 import com.android.wallpaper.Flags.enableAiClocks
 import com.android.wallpaper.Flags.enableAndroidPhotopicker
+import com.android.wallpaper.Flags.enableFocusRings
 import com.android.wallpaper.Flags.enablePackThemeEntry
 import com.android.wallpaper.Flags.enableRecentWallpaperDeletion
 import com.android.wallpaper.Flags.enableRecentsDeletionViaProvider
@@ -100,6 +101,8 @@ abstract class BaseFlags {
     open fun isRefactorWallpaperInfoFlag() = refactorWallpaperInfoFlag()
 
     open fun isEnableAndroidPhotoPicker() = enableAndroidPhotopicker()
+
+    open fun isFocusRingsEnabled() = enableFocusRings()
 
     // This is just a local flag in order to ensure right behaviour in case
     // something goes wrong with PhotoPicker integration.
