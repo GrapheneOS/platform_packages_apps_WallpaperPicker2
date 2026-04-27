@@ -89,7 +89,10 @@ android_library {
         "res",
     ],
     // Required to be able to reference flags in XML files.
-    flags_packages: ["com_android_wallpaper_flags"],
+    flags_packages: [
+        "com_android_wallpaper_flags",
+        "com.android.window.flags.window-aconfig",
+    ],
 
     srcs: [
         "src/**/*.java",
@@ -127,7 +130,10 @@ android_library {
     name: "WallpaperPicker2_Manifest",
     manifest: "AndroidManifest.xml",
     // Required to be able to reference flags in XML files.
-    flags_packages: ["com_android_wallpaper_flags"],
+    flags_packages: [
+        "com_android_wallpaper_flags",
+        "com.android.window.flags.window-aconfig",
+    ],
 }
 
 java_defaults {
