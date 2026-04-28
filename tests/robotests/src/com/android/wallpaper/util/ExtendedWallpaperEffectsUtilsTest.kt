@@ -24,14 +24,11 @@ import android.content.pm.ActivityInfo
 import android.graphics.Point
 import android.graphics.Rect
 import android.net.Uri
-import android.platform.test.annotations.DisableFlags
-import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.core.app.ActivityOptionsCompat
 import androidx.test.core.app.ActivityScenario
-import com.android.systemui.shared.Flags.FLAG_PAN_AND_ZOOM_IN_EXTENDED_WALLPAPER_EFFECTS
 import com.android.wallpaper.module.InjectorProvider
 import com.android.wallpaper.picker.data.Destination
 import com.android.wallpaper.picker.preview.PreviewTestActivity
@@ -112,35 +109,6 @@ class ExtendedWallpaperEffectsUtilsTest {
         fun wallpaperConnectionUtils(): WallpaperConnectionUtils
     }
 
-    @DisableFlags(FLAG_PAN_AND_ZOOM_IN_EXTENDED_WALLPAPER_EFFECTS)
-    @Test
-    fun startEffects_recentsFromSystem_noPanAndZoom_notApplied_addsPhotoUri() =
-        testScope.runTest {
-            val photoUri = Uri.parse("content://bogus")
-            val model =
-                WallpaperModelTestUtils.getStaticWallpaperModel(
-                    wallpaperId = "id",
-                    collectionId = "collection",
-                    destination = Destination.NOT_APPLIED,
-                    imageWallpaperUri = photoUri,
-                )
-
-            ExtendedWallpaperEffectsUtils.startExtendedWallpaperEffects(
-                model,
-                launcher,
-                context,
-                wallpaperConnectionUtils,
-            )
-
-            assertThat(launcher.lastIntent).isNotNull()
-            val intent = launcher.lastIntent!!
-            assertThat(intent).isNotNull()
-            assertThat(intent.hasExtra(PHOTO_URI)).isTrue()
-            assertThat(intent.getParcelableExtra(PHOTO_URI, Uri::class.java)).isEqualTo(photoUri)
-            assertThat(intent.hasExtra(SOURCE_BITMAP_SCREEN)).isFalse()
-        }
-
-    @EnableFlags(FLAG_PAN_AND_ZOOM_IN_EXTENDED_WALLPAPER_EFFECTS)
     @Test
     fun startEffects_notApplied_addsPhotoUriAndCrops() =
         testScope.runTest {

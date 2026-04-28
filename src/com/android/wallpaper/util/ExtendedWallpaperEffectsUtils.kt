@@ -32,7 +32,6 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.android.systemui.shared.Flags.panAndZoomInExtendedWallpaperEffects
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.WallpaperInfoContract.WALLPAPER_DESCRIPTION_CONTENT_HANDLING
 import com.android.wallpaper.module.ExtendedEffectsHelper
@@ -269,13 +268,11 @@ object ExtendedWallpaperEffectsUtils {
                             Intent.FLAG_GRANT_READ_URI_PERMISSION,
                         )
                         extendedWallpaperIntent.putExtra(PHOTO_URI, photoUri)
-                        if (panAndZoomInExtendedWallpaperEffects()) {
-                            val parcelableMap =
-                                HashMap<Point, Rect>(
-                                    wallpaper.staticWallpaperData.cropHints ?: emptyMap()
-                                )
-                            extendedWallpaperIntent.putExtra(PHOTO_CROPS, parcelableMap)
-                        }
+                        val parcelableMap =
+                            HashMap<Point, Rect>(
+                                wallpaper.staticWallpaperData.cropHints ?: emptyMap()
+                            )
+                        extendedWallpaperIntent.putExtra(PHOTO_CROPS, parcelableMap)
                     }
                 }
 
