@@ -19,14 +19,16 @@
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="@color/ripple_material">
     <item>
-        <shape android:shape="rectangle">
-            <solid android:color="@color/color_surface"/>
-            <corners
-                android:topLeftRadius="@dimen/customization_option_entry_corner_radius_large"
-                android:topRightRadius="@dimen/customization_option_entry_corner_radius_large"
-                android:bottomLeftRadius="@dimen/customization_option_entry_corner_radius_large"
-                android:bottomRightRadius="@dimen/customization_option_entry_corner_radius_large" />
-        </shape>
+        <com.google.android.material.focus.FocusRingDrawable>
+            <shape android:shape="rectangle">
+                <solid android:color="@color/color_surface"/>
+                <corners
+                    android:topLeftRadius="@dimen/customization_option_entry_corner_radius_large"
+                    android:topRightRadius="@dimen/customization_option_entry_corner_radius_large"
+                    android:bottomLeftRadius="@dimen/customization_option_entry_corner_radius_large"
+                    android:bottomRightRadius="@dimen/customization_option_entry_corner_radius_large" />
+            </shape>
+        </com.google.android.material.focus.FocusRingDrawable>
     </item>
 </ripple>
 

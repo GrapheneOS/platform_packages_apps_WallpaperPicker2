@@ -34,6 +34,7 @@ import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewMo
 import com.android.wallpaper.util.ResourceUtilsKt
 import com.android.wallpaper.util.SizeCalculator
 import com.bumptech.glide.Glide
+import com.google.android.material.focus.FocusRingDrawable
 
 /** Binds [TileViewModel] to the category tile view. */
 class TileViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -99,6 +100,8 @@ class TileViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
         wallpaperCategoryImage.getLayoutParams().height = tileSize.y
         categoryCardView.radius = tileRadius.toFloat()
+        FocusRingDrawable.findAndMutate(categoryCardView.foreground)?.focusRingRadius =
+            categoryCardView.radius
 
         if (item.thumbnailAsset != null) {
             val placeHolderColor =

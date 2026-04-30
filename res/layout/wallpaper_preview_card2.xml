@@ -33,6 +33,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipChildren="true"
+            android:foreground="?attr/selectableItemBackground"
             android:contentDescription="@string/wallpaper_preview_card_content_description">
 
             <com.android.wallpaper.picker.common.preview.ui.view.CustomizationSurfaceView

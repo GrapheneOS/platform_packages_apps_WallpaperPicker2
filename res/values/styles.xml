@@ -17,7 +17,7 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Main themes -->
-    <style name="WallpaperTheme" parent="@android:style/Theme.DeviceDefault.Settings">
+    <style name="WallpaperTheme" parent="WallpaperThemeBase">
         <item name="colorPrimary">?android:colorPrimary</item>
         <item name="colorControlActivated">?attr/colorPrimary</item>
         <item name="android:statusBarColor">?attr/colorPrimary</item>
@@ -43,7 +43,7 @@
     </style>
 
     <!-- Main themes for the new customization picker UI -->
-    <style name="WallpaperTheme2" parent="@android:style/Theme.DeviceDefault.Settings">
+    <style name="WallpaperTheme2" parent="WallpaperThemeBase">
         <item name="colorPrimary">?android:colorPrimary</item>
         <item name="colorControlActivated">?attr/colorPrimary</item>
         <item name="android:statusBarColor">?attr/colorPrimary</item>
@@ -91,7 +91,7 @@
         <item name="android:windowDisablePreview">true</item>
     </style>
 
-    <style name="WallpaperTheme.Preview" parent="@android:style/Theme.DeviceDefault.Settings">
+    <style name="WallpaperTheme.Preview" parent="WallpaperThemeBase">
         <item name="android:colorPrimary">@color/material_white_100</item>
         <item name="colorPrimary">@color/material_white_100</item>
         <item name="colorControlActivated">?attr/colorPrimary</item>
