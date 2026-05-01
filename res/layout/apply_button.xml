@@ -29,7 +29,8 @@
         android:text="@string/apply_btn"
         android:textColor="@color/materialColorOnPrimary"
         android:layout_gravity="center"
-        android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps" />
+        android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
+        android:importantForAccessibility="no" />
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/apply_button_progress_indicator"

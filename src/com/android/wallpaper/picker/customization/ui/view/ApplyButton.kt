@@ -18,6 +18,8 @@ package com.android.wallpaper.picker.customization.ui.view
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.graphics.drawable.DrawableCompat
@@ -42,6 +44,14 @@ class ApplyButton(context: Context, attrs: AttributeSet?) : FrameLayout(context,
         applyButtonBackground = requireViewById(R.id.apply_button_background)
         text = requireViewById(R.id.apply_button_text)
         progressIndicator = requireViewById(R.id.apply_button_progress_indicator)
+    }
+
+    // Delegates the text and sets the Button role to the parent node so TalkBack announces it
+    // correctly.
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.className = Button::class.java.name
+        info.text = text.text
     }
 
     fun setApplyButtonState(state: ApplyButtonState) {
