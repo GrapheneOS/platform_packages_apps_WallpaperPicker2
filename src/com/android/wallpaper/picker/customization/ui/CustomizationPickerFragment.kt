@@ -49,8 +49,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.transition.Transition
 import com.android.customization.picker.clock.ui.view.ClockViewFactory
@@ -139,7 +139,10 @@ class CustomizationPickerFragment :
     @Inject lateinit var iconStyleViewUtil: IconStyleViewUtil
     @Inject lateinit var categoryWallpapersRepository: CategoryWallpapersRepository
 
-    private val customizationPickerViewModel: CustomizationPickerViewModel2 by viewModels()
+    // ViewModels usually survive config changes, but we are programmatically recreating the
+    // fragment on config change in the activity, destroying this view model and its state
+    // (b/503617481). Scope the viewModel to the activity to retain state through config change
+    private val customizationPickerViewModel: CustomizationPickerViewModel2 by activityViewModels()
 
     private val isOnMainScreen = {
         customizationPickerViewModel.customizationOptionsViewModel.selectedOption.value == null
