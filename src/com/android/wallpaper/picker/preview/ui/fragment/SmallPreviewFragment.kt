@@ -374,7 +374,6 @@ class SmallPreviewFragment : Hilt_SmallPreviewFragment() {
      */
     private fun setUpPreviewCardFocusListener(view: View, screen: Screen) {
         val previewCard = view.requireViewById<View>(R.id.preview)
-        previewCard.isFocusable = true
         previewCard.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
 
         previewCard.setOnFocusChangeListener { _, hasFocus ->
