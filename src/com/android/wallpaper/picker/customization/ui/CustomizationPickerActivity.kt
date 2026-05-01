@@ -237,6 +237,9 @@ class CustomizationPickerActivity :
                             CUSTOMIZATION_PICKER_FRAGMENT_TAG,
                         )
                         .commitNow()
+                    colorUpdateViewModel.setPreviewEnabled(
+                        !displayUtils.isLargeScreenOrUnfoldedDisplay(this)
+                    )
                 }
             }
         }
