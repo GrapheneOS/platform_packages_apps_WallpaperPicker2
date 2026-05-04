@@ -67,6 +67,7 @@ import com.android.wallpaper.picker.preview.ui.viewmodel.floatingSheet.Informati
 import com.android.wallpaper.picker.preview.ui.viewmodel.floatingSheet.PreviewFloatingSheetViewModel
 import com.android.wallpaper.picker.wallpapers.domain.interactor.CategoryWallpapersInteractor
 import com.android.wallpaper.util.ExtendedWallpaperEffectsUtils
+import com.android.wallpaper.util.wallpaperconnection.LiveWallpaperConnectionUtils
 import com.android.wallpaper.util.wallpaperconnection.WallpaperConnectionUtils
 import com.android.wallpaper.widget.floatingsheetcontent.WallpaperEffectsView2.EffectDownloadClickListener
 import com.android.wallpaper.widget.floatingsheetcontent.WallpaperEffectsView2.EffectSwitchListener
@@ -98,7 +99,8 @@ class PreviewActionsViewModel
 @Inject
 constructor(
     private val previewActionsInteractor: PreviewActionsInteractor,
-    private val wallpaperConnectionUtils: WallpaperConnectionUtils,
+    private val wallpaperConnectionUtils: dagger.Lazy<WallpaperConnectionUtils>,
+    private val liveWallpaperConnectionUtils: dagger.Lazy<LiveWallpaperConnectionUtils>,
     private val wallpaperPreferences: WallpaperPreferences,
     private val packageStatusNotifier: PackageStatusNotifier,
     private val wallpaperPreviewInteractor: WallpaperPreviewInteractor,
@@ -571,7 +573,40 @@ constructor(
                                 wallpaper,
                                 launcher,
                                 context,
-                                wallpaperConnectionUtils,
+                                wallpaperConnectionUtils.get(),
+                            )
+                        }
+                    }
+                } else {
+                    fun(_: ActivityResultLauncher<Intent>) {
+                        if (!isChecked) {
+                            uncheckAllOthersExcept(EFFECTS)
+                        }
+                        _isEffectsChecked.value = !isChecked
+                    }
+                }
+            } else {
+                null
+            }
+        }
+
+    val onEffectsClicked2: Flow<((ActivityResultLauncher<Intent>) -> Unit)?> =
+        combine(
+            isEffectsVisible,
+            isEffectsChecked,
+            isExtendedEffectAvailable,
+            previewActionsInteractor.wallpaperModel.filterNotNull(),
+        ) { isVisible, isChecked, extendedEffectAvailable, wallpaper ->
+            if (isVisible) {
+                if (extendedEffectAvailable) {
+                    // Could be static wallpaper with uri or actual extended effect wallpaper
+                    { launcher ->
+                        mainScope.launch {
+                            ExtendedWallpaperEffectsUtils.startExtendedWallpaperEffects2(
+                                wallpaper,
+                                launcher,
+                                context,
+                                liveWallpaperConnectionUtils.get(),
                             )
                         }
                     }

@@ -51,6 +51,7 @@ import com.android.wallpaper.testing.TestPackageStatusNotifier
 import com.android.wallpaper.testing.TestWallpaperPreferences
 import com.android.wallpaper.testing.WallpaperModelTestUtils
 import com.android.wallpaper.testing.collectLastValue
+import com.android.wallpaper.util.wallpaperconnection.LiveWallpaperConnectionUtils
 import com.android.wallpaper.util.wallpaperconnection.WallpaperConnectionUtils
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.EntryPoint
@@ -125,11 +126,18 @@ class PreviewActionsViewModelTest {
         fun interactor(): WallpaperPreviewInteractor
 
         fun wallpaperConnectionUtils(): WallpaperConnectionUtils
+
+        fun liveWallpaperConnectionUtils(): LiveWallpaperConnectionUtils
     }
 
     private fun setEverything(activity: PreviewTestActivity) {
         val activityScopeEntryPoint =
             EntryPointAccessors.fromActivity(activity, ActivityScopeEntryPoint::class.java)
+
+        val wallpaperConnectionUtilsLazy: dagger.Lazy<WallpaperConnectionUtils> =
+            dagger.Lazy { activityScopeEntryPoint.wallpaperConnectionUtils() }
+        val liveWallpaperConnectionUtilsLazy: dagger.Lazy<LiveWallpaperConnectionUtils> =
+            dagger.Lazy { activityScopeEntryPoint.liveWallpaperConnectionUtils() }
 
         wallpaperPreviewRepository = WallpaperPreviewRepository(wallpaperPreferences)
         underTest =
@@ -145,7 +153,8 @@ class PreviewActionsViewModelTest {
                             categoryWallpapersRepository = categoryWallpapersRepository,
                         ),
                     ),
-                wallpaperConnectionUtils = activityScopeEntryPoint.wallpaperConnectionUtils(),
+                wallpaperConnectionUtils = wallpaperConnectionUtilsLazy,
+                liveWallpaperConnectionUtils = liveWallpaperConnectionUtilsLazy,
                 wallpaperPreferences = wallpaperPreferences,
                 packageStatusNotifier = packageStatusNotifier,
                 wallpaperPreviewInteractor = activityScopeEntryPoint.interactor(),
