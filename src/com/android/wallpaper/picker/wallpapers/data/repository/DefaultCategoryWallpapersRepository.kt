@@ -35,7 +35,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onEach
@@ -100,12 +99,6 @@ constructor(
                     return@flatMapLatest flow { emit(emptyList()) }
                 }
                 fetchWallpapersFlow(category.commonCategoryData.collectionId, category)
-            }
-            .distinctUntilChanged { oldList, newList ->
-                val oldIds = oldList.map { it.commonWallpaperData.id.uniqueId }
-                val newIds = newList.map { it.commonWallpaperData.id.uniqueId }
-
-                return@distinctUntilChanged oldIds == newIds
             }
             .onEach { _isWallpapersFetching.value = false }
             .stateIn(
