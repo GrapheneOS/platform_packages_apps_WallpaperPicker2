@@ -107,6 +107,7 @@ import com.android.wallpaper.util.LaunchSourceUtils.WALLPAPER_LAUNCH_SOURCE
 import com.android.wallpaper.util.WallpaperConnection
 import com.android.wallpaper.util.converter.WallpaperModelFactory
 import com.android.wallpaper.util.wallpaperconnection.WallpaperConnectionUtils
+import com.google.android.material.button.MaterialButton
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.CompletableDeferred
@@ -926,7 +927,7 @@ class CustomizationPickerFragment :
 
     private fun setupToolbar(toolbarContainer: LinearLayout) {
         val toolbar: Toolbar = toolbarContainer.requireViewById(R.id.toolbar)
-        val navButton: FrameLayout = toolbarContainer.requireViewById(R.id.nav_button)
+        val navButton: MaterialButton = toolbarContainer.requireViewById(R.id.nav_button)
         toolbar.title = getString(R.string.app_name)
         toolbar.setBackgroundColor(Color.TRANSPARENT)
         DarkModeUpdateBinder.bind(

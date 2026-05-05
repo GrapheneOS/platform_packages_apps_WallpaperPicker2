@@ -14,27 +14,23 @@
     limitations under the License.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/toolbar_container"
     android:layout_height="wrap_content"
     android:layout_width="match_parent"
     android:orientation="horizontal"
     android:paddingVertical="@dimen/customization_toolbar_vertical_padding"
     android:gravity="center_vertical">
-    <FrameLayout
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/nav_button"
-        android:layout_width="@dimen/nav_button_width"
-        android:layout_height="@dimen/nav_button_height"
+        style="@style/Widget.Material3.Button.IconButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/nav_button_start_margin"
-        android:contentDescription="@string/bottom_action_bar_back">
-        <View
-            android:id="@+id/nav_button_icon"
-            android:layout_height="@dimen/nav_button_background_size"
-            android:layout_width="@dimen/nav_button_background_size"
-            android:layout_gravity="center"
-            android:background="@drawable/nav_button_background"
-            android:foregroundGravity="center"
-            android:foreground="@drawable/ic_close_24dp"/>
-    </FrameLayout>
+        android:contentDescription="@string/bottom_action_bar_back"
+        android:theme="@style/Theme.Material3.DynamicColors.DayNight.FocusRings"
+        app:icon="@drawable/ic_close_24dp" />
 
     <Toolbar
         android:id="@+id/toolbar"
@@ -50,5 +46,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/touch_target_min_height"
-        android:layout_marginEnd="@dimen/apply_button_end_margin" />
+        android:layout_marginEnd="@dimen/apply_button_end_margin"
+        android:foreground="?attr/selectableItemBackground"
+        android:background="@drawable/apply_button_background"
+        android:clipToOutline="true" />
 </LinearLayout>
