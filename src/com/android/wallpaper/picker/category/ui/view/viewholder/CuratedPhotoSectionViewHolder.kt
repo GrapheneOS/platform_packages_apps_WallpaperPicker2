@@ -19,7 +19,6 @@ package com.android.wallpaper.picker.category.ui.view.viewholder
 import android.app.ActivityOptions
 import android.app.PendingIntent
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.Rect
 import android.util.Log
 import android.view.View
@@ -27,6 +26,7 @@ import android.view.ViewStub
 import android.widget.Button
 import android.widget.RelativeLayout
 import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.graphics.drawable.DrawableCompat
@@ -169,12 +169,28 @@ class CuratedPhotoSectionViewHolder(
                     val index = categoryHeader.indexOfChild(viewStub)
                     categoryHeader.removeView(viewStub)
                     signInBannerView?.layoutParams = viewStubLayoutParams
+
+                    dismissButton?.background =
+                        AppCompatResources.getDrawable(
+                            itemView.context,
+                            R.drawable.button_rounded_corners_transparent,
+                        )
+
+                    signInButton?.background =
+                        AppCompatResources.getDrawable(
+                            itemView.context,
+                            R.drawable.button_rounded_corners,
+                        )
+
                     categoryHeader.addView(signInBannerView, index)
 
                     val bannerTitle = bannerProvider?.getBannerTitle(signInBannerView)
                     val bannerDescription = bannerProvider?.getBannerDescription(signInBannerView)
                     val photoIcon = bannerProvider?.getIcon(signInBannerView)
-                    dismissButton?.setBackgroundColor(Color.TRANSPARENT)
+
+                    // Make the photo icon non-focusable
+                    photoIcon?.isFocusable = false
+                    photoIcon?.isClickable = false
 
                     // This is needed in order to allow activity starts using pending intent
                     // Ref:
