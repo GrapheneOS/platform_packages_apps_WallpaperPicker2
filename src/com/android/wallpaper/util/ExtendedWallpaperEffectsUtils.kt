@@ -90,12 +90,18 @@ object ExtendedWallpaperEffectsUtils {
             PREVIEW_RESULT_REGISTRY,
             lifecycleOwner,
             object : ActivityResultContract<Intent, Int>() {
+                // Locally keep the reference of exitActivityOnCancel, because when the user
+                // confirms an effect and navigates back to the preview screen, we no longer have
+                // to exit activity when cancelling.
+                var exitActivityOnCancel = exitActivityOnCancel
+
                 override fun createIntent(context: Context, input: Intent): Intent {
                     return input
                 }
 
                 override fun parseResult(resultCode: Int, intent: Intent?): Int {
                     if (resultCode == RESULT_OK) {
+                        this.exitActivityOnCancel = false
                         context?.let { unpackedContext ->
                             val updateModel = { model: LiveWallpaperModel ->
                                 wallpaperPreviewViewModel.setShouldUpdateSelectedPreviewTab(true)
@@ -132,7 +138,7 @@ object ExtendedWallpaperEffectsUtils {
                             }
                         }
                     } else {
-                        if (exitActivityOnCancel) activity.finishAfterTransition()
+                        if (this.exitActivityOnCancel) activity.finishAfterTransition()
                     }
                     return resultCode
                 }
@@ -153,12 +159,18 @@ object ExtendedWallpaperEffectsUtils {
             PREVIEW_RESULT_REGISTRY,
             lifecycleOwner,
             object : ActivityResultContract<Intent, Int>() {
+                // Locally keep the reference of exitActivityOnCancel, because when the user
+                // confirms an effect and navigates back to the preview screen, we no longer have
+                // to exit activity when cancelling.
+                var exitActivityOnCancel = exitActivityOnCancel
+
                 override fun createIntent(context: Context, input: Intent): Intent {
                     return input
                 }
 
                 override fun parseResult(resultCode: Int, intent: Intent?): Int {
                     if (resultCode == RESULT_OK) {
+                        this.exitActivityOnCancel = false
                         // RESULT_OK means we are updating the preview. We should clean wallpaper
                         // preview since the old wallpaper can no longer show.
                         cleanWallpaperPreview()
@@ -204,7 +216,7 @@ object ExtendedWallpaperEffectsUtils {
                             }
                         }
                     } else {
-                        if (exitActivityOnCancel) activity.finishAfterTransition()
+                        if (this.exitActivityOnCancel) activity.finishAfterTransition()
                     }
                     return resultCode
                 }
@@ -232,6 +244,26 @@ object ExtendedWallpaperEffectsUtils {
         if (isExtendedEffect) {
             // Disconnect engine if it's live extended effect wallpaper
             wallpaperConnectionUtils.disconnect(
+                (wallpaper as LiveWallpaperModel)
+                    .liveWallpaperData
+                    .systemWallpaperInfo
+                    .component
+                    .packageName
+            )
+        }
+    }
+
+    suspend fun startExtendedWallpaperEffects2(
+        wallpaper: WallpaperModel,
+        launcher: ActivityResultLauncher<Intent>,
+        context: Context,
+        liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils,
+    ) {
+        val isExtendedEffect = isExtendedEffectWallpaperModel(wallpaper, context)
+        launchExtendedWallpaperEffects(wallpaper, launcher, isExtendedEffect, context)
+        if (isExtendedEffect) {
+            // Disconnect engine if it's live extended effect wallpaper
+            liveWallpaperConnectionUtils.disconnect(
                 (wallpaper as LiveWallpaperModel)
                     .liveWallpaperData
                     .systemWallpaperInfo

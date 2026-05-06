@@ -130,7 +130,7 @@ fun ContentScope.SmallWallpaperPreviewScene(
     val isEffectsButtonVisible: Boolean by
         actionsViewModel.isEffectsVisible.collectAsStateWithLifecycle(false)
     val onEffectsButtonClicked: ((ActivityResultLauncher<Intent>) -> Unit)? by
-        actionsViewModel.onEffectsClicked.collectAsStateWithLifecycle(null)
+        actionsViewModel.onEffectsClicked2.collectAsStateWithLifecycle(null)
     /** [INFORMATION] */
     val isInformationButtonVisible: Boolean by
         actionsViewModel.isInformationVisible.collectAsStateWithLifecycle(false)

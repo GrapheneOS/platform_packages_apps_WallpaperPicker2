@@ -74,6 +74,7 @@ import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.AppbarFragment
 import com.android.wallpaper.picker.common.preview.ui.binder.PreviewBinder
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
+import com.android.wallpaper.picker.di.modules.MainDispatcher
 import com.android.wallpaper.picker.preview.ui.util.AnimationUtil
 import com.android.wallpaper.picker.preview.ui.view.ApplyWallpaperScene
 import com.android.wallpaper.picker.preview.ui.view.FullWallpaperPreviewScene
@@ -89,7 +90,10 @@ import com.android.wallpaper.util.LaunchSourceUtils.WALLPAPER_LAUNCH_SOURCE
 import com.android.wallpaper.util.wallpaperconnection.LiveWallpaperConnectionUtils
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
 /**
  * This fragment hosts the wallpaper preview screen. The screen has two major functions:
@@ -203,6 +207,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
     @Inject lateinit var liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils
     @Inject lateinit var logger: UserEventLogger
     @Inject lateinit var categoryWallpapersRepository: CategoryWallpapersRepository
+    @Inject @MainDispatcher lateinit var mainScope: CoroutineScope
 
     private val wallpaperPreviewViewModel by activityViewModels<WallpaperPreviewViewModel>()
 
@@ -223,6 +228,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
     private val fullHomeUnfoldedPreviewOnDispatchTouchEventFlow:
         MutableStateFlow<((event: MotionEvent) -> Unit)?> =
         MutableStateFlow(null)
+    private var launchExtendedEffectWallpaperJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -354,6 +360,20 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 cleanWallpaperPreview = { previewBindings?.forEach { it.cleanWallpaperPreview() } },
             )
 
+        if (wallpaperPreviewViewModel.launchedForWallpaperEffects) {
+            wallpaperPreviewViewModel.wallpaper.value?.let { wallpaper ->
+                launchExtendedEffectWallpaperJob =
+                    mainScope.launch {
+                        ExtendedWallpaperEffectsUtils.startExtendedWallpaperEffects2(
+                            wallpaper,
+                            extendedWallpaperEffectActivityLauncher,
+                            requireActivity().applicationContext,
+                            liveWallpaperConnectionUtils,
+                        )
+                    }
+            }
+        }
+
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
@@ -384,6 +404,8 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 )
             }
         }
+        launchExtendedEffectWallpaperJob?.cancel()
+        launchExtendedEffectWallpaperJob = null
         super.onDestroyView()
     }
 
