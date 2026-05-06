@@ -19,8 +19,7 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:paddingHorizontal="@dimen/apply_button_horizontal_padding"
-    android:minHeight="@dimen/touch_target_min_height"
-    android:background="@drawable/apply_button_background">
+    android:minHeight="@dimen/touch_target_min_height">
 
     <TextView
         android:id="@+id/apply_button_text"
