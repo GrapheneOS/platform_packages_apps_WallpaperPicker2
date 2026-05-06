@@ -35,7 +35,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.LocalRippleThemeConfiguration
+import androidx.compose.material3.RippleDefaults.InsetFocusRingRippleThemeConfiguration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -378,16 +381,31 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 PlatformTheme {
-                    WallpaperPreviewRootContent(
-                        isFoldable = isFoldable,
-                        lockScreenPreview = lockScreenPreview,
-                        lockScreenUnfoldedPreview = lockScreenUnfoldedPreview,
-                        homeScreenPreview = homeScreenPreview,
-                        homeScreenUnfoldedPreview = homeScreenUnfoldedPreview,
-                        displaySizes = displaySizes,
-                        extendedWallpaperEffectActivityLauncher =
-                            extendedWallpaperEffectActivityLauncher,
-                    )
+                    val isFocusRingsEnabled = remember {
+                        BaseFlags.get(requireContext()).isFocusRingsEnabled()
+                    }
+
+                    val rippleConfiguration =
+                        if (isFocusRingsEnabled) {
+                            InsetFocusRingRippleThemeConfiguration
+                        } else {
+                            LocalRippleThemeConfiguration.current
+                        }
+
+                    CompositionLocalProvider(
+                        LocalRippleThemeConfiguration provides rippleConfiguration
+                    ) {
+                        WallpaperPreviewRootContent(
+                            isFoldable = isFoldable,
+                            lockScreenPreview = lockScreenPreview,
+                            lockScreenUnfoldedPreview = lockScreenUnfoldedPreview,
+                            homeScreenPreview = homeScreenPreview,
+                            homeScreenUnfoldedPreview = homeScreenUnfoldedPreview,
+                            displaySizes = displaySizes,
+                            extendedWallpaperEffectActivityLauncher =
+                                extendedWallpaperEffectActivityLauncher,
+                        )
+                    }
                 }
             }
         }

@@ -18,16 +18,20 @@ package com.android.wallpaper.picker.preview.ui.view.previewpager
 
 import android.view.SurfaceView
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,8 +47,10 @@ import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.Companion.toFront
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.Scenes
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.SharedElements
+import com.android.wallpaper.picker.preview.ui.view.DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT
 import com.android.wallpaper.picker.preview.ui.view.PreviewScreen
 import com.android.wallpaper.picker.preview.ui.view.SmallWallpaperPreviewScene
+import com.android.wallpaper.picker.preview.ui.view.rememberPreviewIndication
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
@@ -70,6 +76,7 @@ fun ContentScope.SinglePreviewPager(
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
+    val customIndication = rememberPreviewIndication()
 
     val previewRatio: Float = displaySizes.single.x.toFloat() / displaySizes.single.y.toFloat()
 
@@ -123,17 +130,30 @@ fun ContentScope.SinglePreviewPager(
 
             MovableElement(key = elementKey, modifier = Modifier.size(pageWidth, pageHeight)) {
                 content {
+                    val interactionSource = remember { MutableInteractionSource() }
                     PreviewScreen(
                         preview = preview,
                         viewModel = viewModel,
                         previewTarget = previewTarget,
                         modifier =
-                            Modifier.fillMaxSize().clickable {
-                                if (pagerState.currentPage != page) {
-                                    coroutineScope.launch { pagerState.animateScrollToPage(page) }
-                                }
-                                onClick?.invoke()
-                            },
+                            Modifier.fillMaxSize()
+                                .clip(
+                                    RoundedCornerShape(
+                                        percent = DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT
+                                    )
+                                )
+                                .clickable(
+                                    interactionSource = interactionSource,
+                                    indication = customIndication,
+                                    onClick = {
+                                        if (pagerState.currentPage != page) {
+                                            coroutineScope.launch {
+                                                pagerState.animateScrollToPage(page)
+                                            }
+                                        }
+                                        onClick?.invoke()
+                                    },
+                                ),
                     )
                 }
             }
