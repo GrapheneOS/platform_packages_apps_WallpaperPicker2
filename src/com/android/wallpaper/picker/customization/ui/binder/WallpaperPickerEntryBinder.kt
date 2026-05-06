@@ -81,6 +81,7 @@ object WallpaperPickerEntryBinder {
         viewModel: CustomizationPickerViewModel2,
         colorUpdateViewModel: ColorUpdateViewModel,
         lifecycleOwner: LifecycleOwner,
+        expandPrimaryHeader: () -> Unit,
         navigateToWallpaperCategoriesScreen: (screen: Screen) -> Unit,
         navigateToPreviewScreen:
             ((wallpaperModel: WallpaperModel, setWallpaperEntryPoint: Int) -> Unit)?,
@@ -90,6 +91,7 @@ object WallpaperPickerEntryBinder {
         curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
         userEventLogger: UserEventLogger,
     ) {
+        val isPromoUi = BaseFlags.get(view.context).isPromoUi()
         val isOnMainScreen = {
             viewModel.customizationOptionsViewModel.selectedOption.value == null
         }
@@ -139,8 +141,12 @@ object WallpaperPickerEntryBinder {
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.selectedPreviewScreen.collect { previewScreen ->
-                    view.collapsedButton.setOnClickListener {
-                        navigateToWallpaperCategoriesScreen.invoke(previewScreen)
+                    if (isPromoUi) {
+                        view.collapsedButton.setOnClickListener { expandPrimaryHeader.invoke() }
+                    } else {
+                        view.collapsedButton.setOnClickListener {
+                            navigateToWallpaperCategoriesScreen.invoke(previewScreen)
+                        }
                     }
                     view.moreWallpapersButton.setOnClickListener {
                         navigateToWallpaperCategoriesScreen.invoke(previewScreen)

@@ -588,6 +588,13 @@
     <string name="wallpapers">Wallpapers</string>
 
     <!--
+    Label for the button to expand the promotional carousel showing the new picker features.
+
+    [CHAR LIMIT=128].
+    -->
+    <string name="featured">Featured</string>
+
+    <!--
      Accessibility label for recent wallpaper collection items
 
     [CHAR LIMIT=128].

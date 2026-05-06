@@ -24,6 +24,14 @@ import javax.inject.Singleton
 @Singleton
 class DefaultCustomizationOptionUtil @Inject constructor() : CustomizationOptionUtil {
 
+    enum class DefaultLockCustomizationOption : CustomizationOption {
+        WALLPAPERS
+    }
+
+    enum class DefaultHomeCustomizationOption : CustomizationOption {
+        WALLPAPERS
+    }
+
     override fun getCustomizationOptionFromDestination(destination: String): CustomizationOption? {
         return null
     }

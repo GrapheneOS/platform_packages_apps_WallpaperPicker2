@@ -758,9 +758,14 @@ class CustomizationPickerFragment :
             colorUpdateViewModel = colorUpdateViewModel,
             customizationOptionsBinder = customizationOptionsBinder,
             lifecycleOwner = viewLifecycleOwner,
+            expandPrimaryHeader = {
+                if (pickerMotionContainer.currentState == R.id.collapsed_header_primary) {
+                    pickerMotionContainer.transitionToState(R.id.expanded_header_primary)
+                }
+            },
             navigateToPrimary = {
                 if (pickerMotionContainer.currentState == R.id.secondary) {
-                    // For some reasons, for transitioning to R.id.collapsed_header_primary or
+                    // For some reason, for transitioning to R.id.collapsed_header_primary or
                     // R.id.expanded_header_primary we need to use different methods; otherwise
                     // there will be unexpected expand or collapse of the preview after the
                     // transition completes.
