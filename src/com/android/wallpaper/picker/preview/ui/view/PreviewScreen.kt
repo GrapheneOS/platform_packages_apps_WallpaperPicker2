@@ -20,24 +20,31 @@ import android.graphics.Bitmap
 import android.view.View
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Indication
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
 
@@ -95,5 +102,22 @@ fun PreviewShade(
                 contentScale = ContentScale.Crop,
             )
         }
+    }
+}
+
+internal const val DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT = 10
+
+/** Remembers the indication for wallpaper preview with focus rings if enabled. */
+@Composable
+fun rememberPreviewIndication(
+    shape: Shape = RoundedCornerShape(percent = DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT)
+): Indication {
+    val context = LocalContext.current
+    val isFocusRingsEnabled = remember { BaseFlags.get(context).isFocusRingsEnabled() }
+
+    return if (isFocusRingsEnabled) {
+        ripple(focusRingShape = shape, enableFocusIndication = true)
+    } else {
+        LocalIndication.current
     }
 }

@@ -18,6 +18,7 @@ package com.android.wallpaper.picker.preview.ui.view.previewpager
 
 import android.view.SurfaceView
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -34,11 +35,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,9 +63,11 @@ import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.Scenes
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.SharedElements
 import com.android.wallpaper.picker.preview.ui.view.ApplyWallpaperScene
+import com.android.wallpaper.picker.preview.ui.view.DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT
 import com.android.wallpaper.picker.preview.ui.view.LabelCheckbox
 import com.android.wallpaper.picker.preview.ui.view.PreviewScreen
 import com.android.wallpaper.picker.preview.ui.view.SmallWallpaperPreviewScene
+import com.android.wallpaper.picker.preview.ui.view.rememberPreviewIndication
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
@@ -103,6 +109,7 @@ fun ContentScope.FoldablePreviewPager(
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
+    val customIndication = rememberPreviewIndication()
 
     val foldedRatio: Float = displaySizes.folded.x.toFloat() / displaySizes.folded.y.toFloat()
     val unfoldedRatio: Float = displaySizes.unfolded.x.toFloat() / displaySizes.unfolded.y.toFloat()
@@ -225,6 +232,7 @@ fun ContentScope.FoldablePreviewPager(
                         modifier = Modifier.fillMaxHeight().aspectRatio(foldedRatio),
                     ) {
                         content {
+                            val interactionSource = remember { MutableInteractionSource() }
                             PreviewScreen(
                                 preview =
                                     when (screen) {
@@ -234,14 +242,24 @@ fun ContentScope.FoldablePreviewPager(
                                 viewModel = viewModel,
                                 previewTarget = previewTarget,
                                 modifier =
-                                    Modifier.fillMaxSize().clickable {
-                                        if (pagerState.currentPage != page) {
-                                            coroutineScope.launch {
-                                                pagerState.animateScrollToPage(page)
-                                            }
-                                        }
-                                        onClick?.invoke()
-                                    },
+                                    Modifier.fillMaxSize()
+                                        .clip(
+                                            RoundedCornerShape(
+                                                percent = DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT
+                                            )
+                                        )
+                                        .clickable(
+                                            interactionSource = interactionSource,
+                                            indication = customIndication,
+                                            onClick = {
+                                                if (pagerState.currentPage != page) {
+                                                    coroutineScope.launch {
+                                                        pagerState.animateScrollToPage(page)
+                                                    }
+                                                }
+                                                onClick?.invoke()
+                                            },
+                                        ),
                             )
                         }
                     }
@@ -255,6 +273,7 @@ fun ContentScope.FoldablePreviewPager(
                         modifier = Modifier.fillMaxHeight().aspectRatio(unfoldedRatio),
                     ) {
                         content {
+                            val interactionSourceUnfolded = remember { MutableInteractionSource() }
                             PreviewScreen(
                                 preview =
                                     when (screen) {
@@ -264,14 +283,24 @@ fun ContentScope.FoldablePreviewPager(
                                 viewModel = viewModel,
                                 previewTarget = previewTargetUnfolded,
                                 modifier =
-                                    Modifier.fillMaxSize().clickable {
-                                        if (pagerState.currentPage != page) {
-                                            coroutineScope.launch {
-                                                pagerState.animateScrollToPage(page)
-                                            }
-                                        }
-                                        onClickUnfolded?.invoke()
-                                    },
+                                    Modifier.fillMaxSize()
+                                        .clip(
+                                            RoundedCornerShape(
+                                                percent = DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT
+                                            )
+                                        )
+                                        .clickable(
+                                            interactionSource = interactionSourceUnfolded,
+                                            indication = customIndication,
+                                            onClick = {
+                                                if (pagerState.currentPage != page) {
+                                                    coroutineScope.launch {
+                                                        pagerState.animateScrollToPage(page)
+                                                    }
+                                                }
+                                                onClickUnfolded?.invoke()
+                                            },
+                                        ),
                             )
                         }
                     }
