@@ -35,14 +35,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -63,10 +61,10 @@ import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.Scenes
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.SharedElements
 import com.android.wallpaper.picker.preview.ui.view.ApplyWallpaperScene
-import com.android.wallpaper.picker.preview.ui.view.DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT
 import com.android.wallpaper.picker.preview.ui.view.LabelCheckbox
 import com.android.wallpaper.picker.preview.ui.view.PreviewScreen
 import com.android.wallpaper.picker.preview.ui.view.SmallWallpaperPreviewScene
+import com.android.wallpaper.picker.preview.ui.view.getRoundedCornerShape
 import com.android.wallpaper.picker.preview.ui.view.rememberPreviewIndication
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
@@ -109,7 +107,9 @@ fun ContentScope.FoldablePreviewPager(
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
-    val customIndication = rememberPreviewIndication()
+    val customIndication = rememberPreviewIndication(shape = FOLDED.getRoundedCornerShape())
+    val customIndicationUnfolded =
+        rememberPreviewIndication(shape = UNFOLDED.getRoundedCornerShape())
 
     val foldedRatio: Float = displaySizes.folded.x.toFloat() / displaySizes.folded.y.toFloat()
     val unfoldedRatio: Float = displaySizes.unfolded.x.toFloat() / displaySizes.unfolded.y.toFloat()
@@ -243,11 +243,6 @@ fun ContentScope.FoldablePreviewPager(
                                 previewTarget = previewTarget,
                                 modifier =
                                     Modifier.fillMaxSize()
-                                        .clip(
-                                            RoundedCornerShape(
-                                                percent = DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT
-                                            )
-                                        )
                                         .clickable(
                                             interactionSource = interactionSource,
                                             indication = customIndication,
@@ -284,14 +279,9 @@ fun ContentScope.FoldablePreviewPager(
                                 previewTarget = previewTargetUnfolded,
                                 modifier =
                                     Modifier.fillMaxSize()
-                                        .clip(
-                                            RoundedCornerShape(
-                                                percent = DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT
-                                            )
-                                        )
                                         .clickable(
                                             interactionSource = interactionSourceUnfolded,
-                                            indication = customIndication,
+                                            indication = customIndicationUnfolded,
                                             onClick = {
                                                 if (pagerState.currentPage != page) {
                                                     coroutineScope.launch {
