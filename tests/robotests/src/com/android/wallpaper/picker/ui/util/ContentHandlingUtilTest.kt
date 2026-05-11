@@ -89,6 +89,28 @@ class ContentHandlingUtilTest {
     }
 
     @Test
+    fun updatePreview_changeComponent_succeeds() {
+        val originalComponent = ComponentName("package", "class")
+        val model =
+            WallpaperModelTestUtils.getLiveWallpaperModel(
+                wallpaperId = "id",
+                collectionId = "",
+                systemWallpaperInfo = createWallpaperInfo(context, originalComponent),
+                supportsMultipleEngines = true,
+            )
+        val updatedComponent = ComponentName("package2", "class2")
+        createWallpaperInfo(context, updatedComponent)
+        val description =
+            WallpaperDescription.Builder().setId("id").setComponent(updatedComponent).build()
+
+        ContentHandlingUtil.updatePreview(context, model, description) { updatedModel ->
+            assertThat(updatedModel.liveWallpaperData.description).isEqualTo(description)
+            assertThat(updatedModel.liveWallpaperData.systemWallpaperInfo.component)
+                .isEqualTo(updatedComponent)
+        }
+    }
+
+    @Test
     fun updatePreview_staticWallpaper_validComponent_succeeds() {
         val component = ComponentName("package", "class")
         createWallpaperInfo(context, component)
