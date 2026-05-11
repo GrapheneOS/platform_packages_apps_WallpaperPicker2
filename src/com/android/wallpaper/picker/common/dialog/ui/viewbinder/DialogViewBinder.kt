@@ -51,40 +51,24 @@ object DialogViewBinder {
         val buttonContainer: ViewGroup = view.requireViewById(R.id.button_container)
 
         viewModel.icon?.let {
-            IconViewBinder.bind(
-                view = icon,
-                viewModel = it,
-            )
+            IconViewBinder.bind(view = icon, viewModel = it)
             icon.isVisible = true
-        }
-            ?: run { icon.isVisible = false }
+        } ?: run { icon.isVisible = false }
 
         viewModel.headline?.let {
-            TextViewBinder.bind(
-                view = headline,
-                viewModel = it,
-            )
+            TextViewBinder.bind(view = headline, viewModel = it)
             headline.isVisible = true
-        }
-            ?: run { headline.isVisible = false }
+        } ?: run { headline.isVisible = false }
 
         viewModel.supportingText?.let {
-            TextViewBinder.bind(
-                view = supportingText,
-                viewModel = it,
-            )
+            TextViewBinder.bind(view = supportingText, viewModel = it)
             supportingText.isVisible = true
-        }
-            ?: run { supportingText.isVisible = false }
+        } ?: run { supportingText.isVisible = false }
 
         viewModel.message?.let {
-            TextViewBinder.bind(
-                view = message,
-                viewModel = it,
-            )
+            TextViewBinder.bind(view = message, viewModel = it)
             message.isVisible = true
-        }
-            ?: run { message.isVisible = false }
+        } ?: run { message.isVisible = false }
 
         val dialog =
             AlertDialog.Builder(context, dialogStyleResourceId)
@@ -95,6 +79,9 @@ object DialogViewBinder {
                             onDismissed?.invoke()
                             viewModel.onDismissed?.invoke()
                         }
+                    }
+                    if (viewModel.onCanceled != null) {
+                        setOnCancelListener { viewModel.onCanceled.invoke() }
                     }
                 }
                 .create()
@@ -110,7 +97,7 @@ object DialogViewBinder {
                             onClicked = {
                                 buttonViewModel.onClicked?.invoke()
                                 dialog.dismiss()
-                            },
+                            }
                         ),
                     buttonLayoutResourceId = buttonLayoutResourceId,
                 )
