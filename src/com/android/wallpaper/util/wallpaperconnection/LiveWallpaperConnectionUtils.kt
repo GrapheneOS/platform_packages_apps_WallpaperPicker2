@@ -25,6 +25,7 @@ import android.service.wallpaper.IWallpaperEngine
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.effects.EffectsController
 import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
+import com.android.wallpaper.picker.di.modules.BackgroundDispatcher
 import com.android.wallpaper.util.ExtendedWallpaperEffectsUtils.isExtendedEffectWallpaper
 import com.android.wallpaper.util.WallpaperConnection.WhichPreview
 import com.android.wallpaper.util.toDescription
@@ -32,11 +33,13 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ActivityRetainedScoped
 import java.lang.ref.WeakReference
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 private data class ConnectionKey(
     val packageName: String,
@@ -57,6 +60,7 @@ class LiveWallpaperConnectionUtils
 constructor(
     @ApplicationContext private val context: Context,
     private val effectsController: EffectsController,
+    @BackgroundDispatcher private val bgDispatcher: CoroutineDispatcher,
 ) {
 
     private val connectionMap: MutableMap<ConnectionKey, Deferred<LiveWallpaperConnection>> =
@@ -148,12 +152,15 @@ constructor(
      * be called during teardown (e.g., in `onDestroy`) to prevent memory leaks and ensure that
      * external wallpaper service bindings are released.
      */
-    suspend fun disconnectAll() {
-        mutex.withLock {
-            connectionMap.values.forEach { connection -> connection.await().disconnect(context) }
-            connectionMap.clear()
+    suspend fun disconnectAll() =
+        withContext(bgDispatcher) {
+            mutex.withLock {
+                connectionMap.values.forEach { connection ->
+                    connection.await().disconnect(context)
+                }
+                connectionMap.clear()
+            }
         }
-    }
 
     private suspend fun createConnection(
         context: Context,
