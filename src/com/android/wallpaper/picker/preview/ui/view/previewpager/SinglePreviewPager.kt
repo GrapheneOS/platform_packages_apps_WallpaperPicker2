@@ -25,13 +25,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,9 +45,9 @@ import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.Companion.toFront
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.Scenes
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.SharedElements
-import com.android.wallpaper.picker.preview.ui.view.DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT
 import com.android.wallpaper.picker.preview.ui.view.PreviewScreen
 import com.android.wallpaper.picker.preview.ui.view.SmallWallpaperPreviewScene
+import com.android.wallpaper.picker.preview.ui.view.getRoundedCornerShape
 import com.android.wallpaper.picker.preview.ui.view.rememberPreviewIndication
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
@@ -76,7 +74,7 @@ fun ContentScope.SinglePreviewPager(
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
-    val customIndication = rememberPreviewIndication()
+    val customIndication = rememberPreviewIndication(shape = SINGLE.getRoundedCornerShape())
 
     val previewRatio: Float = displaySizes.single.x.toFloat() / displaySizes.single.y.toFloat()
 
@@ -137,11 +135,6 @@ fun ContentScope.SinglePreviewPager(
                         previewTarget = previewTarget,
                         modifier =
                             Modifier.fillMaxSize()
-                                .clip(
-                                    RoundedCornerShape(
-                                        percent = DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT
-                                    )
-                                )
                                 .clickable(
                                     interactionSource = interactionSource,
                                     indication = customIndication,

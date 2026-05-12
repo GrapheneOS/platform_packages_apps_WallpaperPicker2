@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.wallpaper.config.BaseFlags
+import com.android.wallpaper.model.wallpaper.DeviceDisplayType
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
 
@@ -57,11 +58,10 @@ fun PreviewScreen(
     modifier: Modifier,
     applyRoundedCorner: Boolean = true,
 ) {
-    // TODO (b/465178380): Use the real corner radius according to DeviceDisplayType
     Box(
         modifier =
             if (applyRoundedCorner) {
-                modifier.clip(RoundedCornerShape(percent = 10))
+                modifier.clip(previewTarget.deviceDisplayType.getRoundedCornerShape())
             } else {
                 modifier
             }
@@ -105,13 +105,9 @@ fun PreviewShade(
     }
 }
 
-internal const val DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT = 10
-
 /** Remembers the indication for wallpaper preview with focus rings if enabled. */
 @Composable
-fun rememberPreviewIndication(
-    shape: Shape = RoundedCornerShape(percent = DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT)
-): Indication {
+fun rememberPreviewIndication(shape: Shape): Indication {
     val context = LocalContext.current
     val isFocusRingsEnabled = remember { BaseFlags.get(context).isFocusRingsEnabled() }
 
@@ -121,3 +117,17 @@ fun rememberPreviewIndication(
         LocalIndication.current
     }
 }
+
+fun DeviceDisplayType.getRoundedCornerShape(): Shape {
+    return RoundedCornerShape(
+        percent =
+            when (this) {
+                DeviceDisplayType.SINGLE,
+                DeviceDisplayType.FOLDED -> DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT
+                DeviceDisplayType.UNFOLDED -> DEFAULT_PREVIEW_CORNER_RADIUS_UNFOLDED_PERCENT
+            }
+    )
+}
+
+internal const val DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT = 10
+internal const val DEFAULT_PREVIEW_CORNER_RADIUS_UNFOLDED_PERCENT = 5
