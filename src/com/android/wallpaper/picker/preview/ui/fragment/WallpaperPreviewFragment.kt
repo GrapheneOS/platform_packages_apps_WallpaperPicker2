@@ -575,7 +575,14 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                             } else {
                                 activityReference.setResult(RESULT_OK)
                             }
-                            activityReference.finish()
+                            if (
+                                BaseFlags.get(activityReference.applicationContext)
+                                    .enableMagicFlow() && wallpaperPreviewViewModel.isNewTask
+                            ) {
+                                activityReference.finishAndRemoveTask()
+                            } else {
+                                activityReference.finish()
+                            }
                         }
                     },
                 )

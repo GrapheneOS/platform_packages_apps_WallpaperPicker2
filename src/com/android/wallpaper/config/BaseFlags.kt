@@ -191,6 +191,10 @@ abstract class BaseFlags {
 
     open fun isPromoUi(): Boolean = enablePickerMainScreenPromoUi()
 
+    open fun enableMagicFlow(): Boolean {
+        return false
+    }
+
     @EntryPoint
     @InstallIn(SingletonComponent::class)
     interface BaseFlagsEntryPointInjector {

@@ -36,6 +36,7 @@ import android.widget.photopicker.EmbeddedPhotoPickerProvider
 import android.widget.photopicker.EmbeddedPhotoPickerProviderFactory
 import android.widget.photopicker.EmbeddedPhotoPickerSession
 import com.android.wallpaper.R
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.ImageWallpaperInfo
 import com.android.wallpaper.module.MultiPanesChecker
 import com.android.wallpaper.picker.AppbarFragment
@@ -235,6 +236,14 @@ class PhotoPickerFragment : Hilt_PhotoPickerFragment() {
                 .navigateToExtendedEffects(navigateToExtendedWallpaperEffects ?: false)
                 .wallpaperLaunchSource(arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "")
                 .build()
+                .also {
+                    if (BaseFlags.get(appContext).enableMagicFlow()) {
+                        it.putExtra(
+                            CustomizationPickerActivity.CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID,
+                            activity.taskId,
+                        )
+                    }
+                }
         ActivityUtils.startActivityForResultSafely(
             activity,
             previewIntent,
