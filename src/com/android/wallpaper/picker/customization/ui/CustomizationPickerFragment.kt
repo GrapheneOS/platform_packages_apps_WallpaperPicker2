@@ -76,6 +76,7 @@ import com.android.wallpaper.picker.common.preview.ui.binder.BasePreviewBinder
 import com.android.wallpaper.picker.common.preview.ui.binder.PreviewAlphaAnimationBinder
 import com.android.wallpaper.picker.common.preview.ui.binder.WorkspaceBinder
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity.ActivityEnterAnimationCallback
+import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity.Companion.CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID
 import com.android.wallpaper.picker.customization.ui.binder.ColorUpdateBinder
 import com.android.wallpaper.picker.customization.ui.binder.CustomizationOptionsBinder
 import com.android.wallpaper.picker.customization.ui.binder.CustomizationPickerBinder2
@@ -1160,6 +1161,11 @@ class CustomizationPickerFragment :
                         .hideInfoSheet(true)
                         .wallpaperLaunchSource(arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "")
                         .build()
+                        .also {
+                            if (BaseFlags.get(appContext).enableMagicFlow()) {
+                                it.putExtra(CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID, activity.taskId)
+                            }
+                        }
                 )
             },
             onTransitionToScreen = { toScreen -> previewPager.transitionToScreen(toScreen) },

@@ -44,6 +44,7 @@ import com.android.wallpaper.Flags.refactorWallpaperPreviewScreenFlag
 import com.android.wallpaper.Flags.wallpaperRestorerFlag
 import com.android.wallpaper.R
 import com.android.wm.shell.shared.desktopmode.DesktopState
+import com.google.android.apps.magicportrait.Flags.enableCatSmile
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
@@ -188,6 +189,10 @@ abstract class BaseFlags {
     open fun isProactiveSuggestionsEnabled(): Boolean = proactiveSuggestions()
 
     open fun isPromoUi(): Boolean = enablePickerMainScreenPromoUi()
+
+    open fun enableMagicFlow(): Boolean {
+        return enableCatSmile()
+    }
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)
