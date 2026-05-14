@@ -207,19 +207,20 @@ constructor(
         }
     }
 
-    suspend fun disconnectAll() {
-        if (debug) Log.d(TAG, "${toHex(this)}: disconnectAll()")
-        surfaceControlMap.keys.map { key ->
-            mutex.withLock {
-                surfaceControlMap[key]?.let { surfaceControls ->
-                    surfaceControls.forEach { it.release() }
-                    surfaceControls.clear()
+    suspend fun disconnectAll() =
+        withContext(bgDispatcher) {
+            if (debug) Log.d(TAG, "${toHex(this)}: disconnectAll()")
+            surfaceControlMap.keys.map { key ->
+                mutex.withLock {
+                    surfaceControlMap[key]?.let { surfaceControls ->
+                        surfaceControls.forEach { it.release() }
+                        surfaceControls.clear()
+                    }
                 }
             }
+            surfaceControlMap.clear()
+            disconnectAllServices()
         }
-        surfaceControlMap.clear()
-        disconnectAllServices()
-    }
 
     suspend fun disconnect(packageName: String) {
         mutex.withLock {
@@ -285,15 +286,16 @@ constructor(
      * clear the surface controls yet, because we will need them to render the live wallpapers again
      * when switching from static to live wallpapers again.
      */
-    suspend fun disconnectAllServices() {
-        if (debug) Log.d(TAG, "${toHex(this)}: disconnectAllServices()")
-        wallpaperConnectionMap.keys.map { key ->
-            mutex.withLock { wallpaperConnectionMap.remove(key)?.await()?.disconnect(context) }
-        }
+    suspend fun disconnectAllServices() =
+        withContext(bgDispatcher) {
+            if (debug) Log.d(TAG, "${toHex(this)}: disconnectAllServices()")
+            wallpaperConnectionMap.keys.map { key ->
+                mutex.withLock { wallpaperConnectionMap.remove(key)?.await()?.disconnect(context) }
+            }
 
-        creativeWallpaperConfigPreviewUriMap.clear()
-        latestConnectionMap.clear()
-    }
+            creativeWallpaperConfigPreviewUriMap.clear()
+            latestConnectionMap.clear()
+        }
 
     suspend fun dispatchTouchEvent(
         wallpaperModel: LiveWallpaperModel,
