@@ -93,6 +93,7 @@ android_test {
     manifest: "AndroidManifestScreenshot.xml",
     test_config: "AndroidTestScreenshot.xml",
     asset_dirs: ["screenshottests/goldens"],
+    certificate: "platform",
     static_libs: [
         "androidx.compose.runtime_runtime",
         "WallpaperPicker2TestLib",
