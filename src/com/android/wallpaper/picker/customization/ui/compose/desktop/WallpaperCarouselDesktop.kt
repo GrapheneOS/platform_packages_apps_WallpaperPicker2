@@ -66,6 +66,7 @@ fun WallpaperCarouselDesktop(
     curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
     userEventLogger: UserEventLogger,
     modifier: Modifier = Modifier,
+    isFocusRingsEnabled: Boolean = BaseFlags.get(LocalContext.current).isFocusRingsEnabled(),
 ) {
     val itemWidthThreshold = 80.dp
     val itemSpacing = dimensionResource(id = R.dimen.curated_photo_horizontal_margin)
@@ -110,6 +111,7 @@ fun WallpaperCarouselDesktop(
                     curatedPhotosTimeUtil = curatedPhotosTimeUtil,
                     userEventLogger = userEventLogger,
                     modifier = Modifier.weight(itemWeight),
+                    isFocusRingsEnabled = isFocusRingsEnabled,
                     onClick = { item.onClicked?.invoke() },
                 )
             }
@@ -123,11 +125,11 @@ fun WallpaperItem(
     curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
     userEventLogger: UserEventLogger,
     modifier: Modifier,
+    isFocusRingsEnabled: Boolean = BaseFlags.get(LocalContext.current).isFocusRingsEnabled(),
     onClick: () -> Unit,
 ) {
     val context = LocalContext.current
     val cornerRadius = remember { getDialogCornerRadius(context) }
-    val isFocusRingsEnabled = remember { BaseFlags.get(context).isFocusRingsEnabled() }
 
     val interactionSource = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(cornerRadius)

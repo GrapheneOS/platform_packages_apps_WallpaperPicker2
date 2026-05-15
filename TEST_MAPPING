@@ -8,6 +8,15 @@
           "exclude-annotation": "org.junit.Ignore"
         }
       ]
+    },
+    {
+      "name": "WallpaperPicker2ScreenshotTests",
+      "keywords": ["internal"],
+      "options": [
+        {
+          "exclude-annotation": "org.junit.Ignore"
+        }
+      ]
     }
   ],
   "desktop-postsubmit": [
