@@ -21,6 +21,11 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
+filegroup {
+    name: "WallpaperPicker2_proguard_flags",
+    srcs: ["proguard.flags"],
+}
+
 android_library {
     name: "WallpaperPicker2Lib",
     platform_apis: true,
@@ -100,7 +105,7 @@ android_library {
     ],
 
     optimize: {
-        enabled: false,
+        proguard_flags_files: [":WallpaperPicker2_proguard_flags"],
     },
 
     kotlincflags: ["-Xjvm-default=all"],
@@ -141,10 +146,6 @@ java_defaults {
 
     certificate: "",
 
-    optimize: {
-        enabled: false,
-    },
-
     kotlincflags: ["-Xjvm-default=all"],
     privileged: true,
     system_ext_specific: true,
@@ -182,4 +183,9 @@ android_app {
     resource_dirs: [],
     platform_apis: true,
     overrides: ["WallpaperPicker"],
+    optimize: {
+        enabled: true,
+        optimize: true,
+        shrink_resources: true,
+    },
 }
