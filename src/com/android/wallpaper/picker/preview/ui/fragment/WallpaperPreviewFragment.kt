@@ -63,6 +63,7 @@ import com.android.compose.animation.scene.SceneTransitions
 import com.android.compose.animation.scene.TransitionBuilder
 import com.android.compose.animation.scene.rememberMutableSceneTransitionLayoutState
 import com.android.compose.animation.scene.transitions
+import com.android.compose.animation.scene.util.ImmutableArraySet.Companion.immutableArraySetOf
 import com.android.compose.theme.PlatformTheme
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
@@ -158,7 +159,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 contentPicker =
                     DefaultElementContentPicker(
                         contents =
-                            setOf(
+                            immutableArraySetOf(
                                 Scenes.SmallPreview,
                                 Scenes.FullLockPreview,
                                 Scenes.ApplyWallpaper,
@@ -171,7 +172,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 contentPicker =
                     DefaultElementContentPicker(
                         contents =
-                            setOf(
+                            immutableArraySetOf(
                                 Scenes.SmallPreview,
                                 Scenes.FullLockUnfoldedPreview,
                                 Scenes.ApplyWallpaper,
@@ -184,7 +185,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 contentPicker =
                     DefaultElementContentPicker(
                         contents =
-                            setOf(
+                            immutableArraySetOf(
                                 Scenes.SmallPreview,
                                 Scenes.FullHomePreview,
                                 Scenes.ApplyWallpaper,
@@ -197,7 +198,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 contentPicker =
                     DefaultElementContentPicker(
                         contents =
-                            setOf(
+                            immutableArraySetOf(
                                 Scenes.SmallPreview,
                                 Scenes.FullHomeUnfoldedPreview,
                                 Scenes.ApplyWallpaper,
