@@ -492,6 +492,7 @@ constructor(
             .combine(_wallpaperConnectionColors) { _, wallpaperConnectionColors ->
                 wallpaperConnectionColors
             }
+            .filter { it is WallpaperColorsModel.Loaded }
             .distinctUntilChanged()
     val wallpaperColorsModel: Flow<WallpaperColorsModel> =
         merge(liveWallpaperColors, staticWallpaperPreviewViewModel.wallpaperColors).combine(

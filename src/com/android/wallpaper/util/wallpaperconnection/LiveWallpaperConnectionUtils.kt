@@ -98,8 +98,7 @@ constructor(
         displayId: Int,
         whichPreview: WhichPreview,
         onEngineCreated: (engine: IWallpaperEngine) -> Unit,
-        onWallpaperColorsChanged:
-            (colors: WallpaperColors?, displayId: Int, persistedColors: WallpaperColors?) -> Unit,
+        onWallpaperColorsChanged: (colors: WallpaperColors) -> Unit,
     ): LiveWallpaperConnection {
         val connectionKey: ConnectionKey =
             getConnectionKey(
@@ -171,8 +170,7 @@ constructor(
         displayId: Int,
         whichPreview: WhichPreview,
         onEngineCreated: (engine: IWallpaperEngine) -> Unit,
-        onWallpaperColorsChanged:
-            (colors: WallpaperColors?, displayId: Int, persistedColors: WallpaperColors?) -> Unit,
+        onWallpaperColorsChanged: (colors: WallpaperColors) -> Unit,
     ): LiveWallpaperConnection {
         // Bind wallpaper service
         val (serviceConnection, wallpaperService) =
