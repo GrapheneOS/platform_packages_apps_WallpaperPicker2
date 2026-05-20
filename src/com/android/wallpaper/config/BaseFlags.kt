@@ -184,6 +184,8 @@ abstract class BaseFlags {
 
     open fun isDesktopSpecificWallpaperCollectionsEnabled() = false
 
+    open fun isDesktopStreamlineEnabled() = false
+
     open fun isHideAppLabelEnabled(): Boolean = workspaceItemsLabelHidden()
 
     open fun isProactiveSuggestionsEnabled(): Boolean = proactiveSuggestions()
