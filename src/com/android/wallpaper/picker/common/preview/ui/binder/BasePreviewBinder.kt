@@ -20,12 +20,15 @@ import android.content.Context
 import android.graphics.Point
 import android.view.SurfaceView
 import android.view.View
+import androidx.compose.ui.platform.ComposeView
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.android.customization.picker.clock.ui.view.ClockViewFactory
 import com.android.wallpaper.R
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.Screen
 import com.android.wallpaper.model.Screen.HOME_SCREEN
 import com.android.wallpaper.model.Screen.LOCK_SCREEN
@@ -33,6 +36,7 @@ import com.android.wallpaper.model.wallpaper.DeviceDisplayType
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2
 import com.android.wallpaper.picker.data.WallpaperModel
+import com.android.wallpaper.picker.preview.ui.view.EditTooltip
 import com.android.wallpaper.util.wallpaperconnection.WallpaperConnectionUtils
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -74,6 +78,11 @@ object BasePreviewBinder {
     ) {
         val wallpaperSurface: SurfaceView = view.requireViewById(R.id.wallpaper_surface)
         val workspaceSurface: SurfaceView = view.requireViewById(R.id.workspace_surface)
+
+        val editTooltip = (view.parent as? View)?.findViewById<ComposeView>(R.id.edit_tooltip)
+        editTooltip?.setContent {
+            EditTooltip(iconRes = R.drawable.ic_edit, textRes = R.string.desktop_preview_tooltip)
+        }
 
         view.contentDescription =
             view.context.getString(
@@ -131,6 +140,14 @@ object BasePreviewBinder {
                                 view.isClickable = false
                                 view.isSelected = false
                             }
+
+                            val flags = BaseFlags.get(applicationContext)
+                            val isEditTooltipVisible =
+                                flags.isDesktopStreamlineEnabled() &&
+                                    flags.shouldShowDesktopUi(applicationContext) &&
+                                    isPreviewClickable &&
+                                    selectedPreviewScreen == screen
+                            editTooltip?.isVisible = isEditTooltipVisible
                         }
                 }
             }

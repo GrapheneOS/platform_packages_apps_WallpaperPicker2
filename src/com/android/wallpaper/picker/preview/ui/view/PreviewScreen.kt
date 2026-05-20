@@ -31,7 +31,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.wallpaper.DeviceDisplayType
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
@@ -58,6 +59,14 @@ fun PreviewScreen(
     modifier: Modifier,
     applyRoundedCorner: Boolean = true,
 ) {
+    val context = LocalContext.current
+    val isDesktopMode = remember {
+        val flags = BaseFlags.get(context)
+        flags.isDesktopStreamlineEnabled() && flags.shouldShowDesktopUi(context)
+    }
+    val shouldShowTooltip by
+        viewModel.smallTooltipViewModel.shouldShowTooltip.collectAsStateWithLifecycle(false)
+
     Box(
         modifier =
             if (applyRoundedCorner) {
@@ -73,6 +82,18 @@ fun PreviewScreen(
             previewTarget = previewTarget,
             modifier = Modifier.fillMaxSize(),
         )
+
+        if (shouldShowTooltip) {
+            val iconRes = if (isDesktopMode) R.drawable.ic_edit else R.drawable.ic_tap_screen
+            val textRes =
+                if (isDesktopMode) R.string.desktop_preview_tooltip
+                else R.string.small_preview_tooltip
+            EditTooltip(
+                iconRes = iconRes,
+                textRes = textRes,
+                modifier = Modifier.align(Alignment.Center),
+            )
+        }
     }
 }
 

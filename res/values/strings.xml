@@ -617,6 +617,13 @@
     <string name="small_preview_tooltip">Tap to edit your photo</string>
 
     <!--
+     Tooltip label that appears over the wallpaper preview in desktop streamline mode.
+
+    [CHAR LIMIT=128].
+    -->
+    <string name="desktop_preview_tooltip">Select to edit</string>
+
+    <!--
      Tooltip label that appears over the full wallpaper preview, where a user can adjust the
      wallpaper crop
 
