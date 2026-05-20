@@ -151,8 +151,7 @@
     <string name="more_wallpapers" msgid="8116268433411881705">"Још позадина"</string>
     <string name="view_all_wallpapers" msgid="4480657694212439906">"Прикажи све"</string>
     <string name="wallpapers" msgid="7133442512006469886">"Позадине"</string>
-    <!-- no translation found for featured (4849103753187453107) -->
-    <skip />
+    <string name="featured" msgid="4849103753187453107">"Истакнуто"</string>
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"%1$s, %2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"Позадина"</string>
     <string name="small_preview_tooltip" msgid="1920430079013352071">"Додирните да бисте изменили слику"</string>
