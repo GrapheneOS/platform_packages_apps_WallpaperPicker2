@@ -17,8 +17,8 @@
 package com.android.wallpaper.picker.customization.ui.binder
 
 import android.content.res.ColorStateList
-import android.widget.LinearLayout
 import android.widget.Toolbar
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
 class DefaultToolbarBinder @Inject constructor() : ToolbarBinder {
 
     override fun bind(
-        toolbarContainer: LinearLayout,
+        toolbarContainer: ConstraintLayout,
         viewModel: CustomizationOptionsViewModel,
         colorUpdateViewModel: ColorUpdateViewModel,
         lifecycleOwner: LifecycleOwner,
