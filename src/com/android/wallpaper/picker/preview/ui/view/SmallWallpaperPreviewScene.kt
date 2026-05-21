@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
@@ -66,6 +67,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
+import com.android.compose.modifiers.height
 import com.android.wallpaper.R
 import com.android.wallpaper.model.Screen
 import com.android.wallpaper.model.Screen.HOME_SCREEN
@@ -392,7 +394,7 @@ private fun SmallPreviewTopToolbar(
             Box(modifier = Modifier.padding(vertical = 4.dp)) {
                 Button(
                     modifier =
-                        Modifier.height(40.dp)
+                        Modifier.heightIn(min = 40.dp)
                             .semantics { testTagsAsResourceId = true }
                             .testTag(NEXT_BUTTON_TEST_RES_ID),
                     onClick = {
