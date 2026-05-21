@@ -16,15 +16,12 @@
 
 package com.android.wallpaper.picker.wallpapers.ui.view.compose
 
-import android.app.Activity
 import android.graphics.Point
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.animation.AnimatedVisibility
@@ -234,7 +231,6 @@ private fun WallpapersScreenMainContent(
                                 viewModel = viewModel,
                                 maxRows = 2,
                                 contentPadding = PaddingValues(horizontal = 0.dp),
-                                onPopBackFragmentStack = onPopBackFragmentStack,
                             )
                         }
                     }
@@ -257,7 +253,6 @@ private fun WallpapersScreenMainContent(
                                         Modifier.padding(4.dp) // Spacing between items
                                             .aspectRatio(1f), // Force Square
                                     showLabel = false,
-                                    onPopBackFragmentStack = onPopBackFragmentStack,
                                 )
                             }
                         }
@@ -269,7 +264,6 @@ private fun WallpapersScreenMainContent(
                                 item,
                                 viewModel = viewModel,
                                 modifier = Modifier.padding(4.dp).aspectRatio(1f),
-                                onPopBackFragmentStack = onPopBackFragmentStack,
                             )
                         }
                     }
@@ -473,7 +467,6 @@ fun HorizontalGridSection(
     viewModel: CategoryWallpapersContentViewModel,
     maxRows: Int,
     contentPadding: PaddingValues,
-    onPopBackFragmentStack: (() -> Unit),
     modifier: Modifier = Modifier,
 ) {
     val density: Density = LocalDensity.current
@@ -502,7 +495,6 @@ fun HorizontalGridSection(
                 viewModel = viewModel,
                 modifier = modifier.size(width = widthDp, height = heightDp),
                 showLabel = true,
-                onPopBackFragmentStack = onPopBackFragmentStack,
             )
         }
     }
@@ -528,25 +520,11 @@ fun Point.toDpSize(): DpSize {
 fun ThumbnailCard(
     thumbnail: CategoryWallpapersItemViewModel.ThumbnailsViewModelCategory,
     viewModel: CategoryWallpapersContentViewModel,
-    onPopBackFragmentStack: () -> Unit,
     modifier: Modifier = Modifier,
     showLabel: Boolean = false,
 ) {
-    val launcher =
-        rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.StartActivityForResult(),
-            onResult = { result ->
-                if (result.resultCode == Activity.RESULT_OK) {
-                    onPopBackFragmentStack.invoke()
-                }
-            },
-        )
-
     Card(
-        onClick = {
-            val intent = thumbnail.getLaunchActivityIntent?.invoke()
-            intent?.let { launcher.launch(it) }
-        },
+        onClick = { thumbnail.onClick?.invoke() },
         modifier = modifier.testTag(THUMBNAIL_TEST_TAG),
         shape = RoundedCornerShape(dimensionResource(id = R.dimen.grid_item_all_radius_small)),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
