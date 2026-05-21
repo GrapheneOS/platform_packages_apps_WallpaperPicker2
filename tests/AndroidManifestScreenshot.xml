@@ -27,6 +27,10 @@
             android:theme="@style/WallpaperTheme.NoBackground" />
 
         <uses-library android:name="android.test.runner" />
+
+        <!-- Force the use of FreeType regardless of the feature flag state.
+             Once the feature is fully released, update the Goldens and remove this metadata. -->
+        <meta-data android:name="android.graphics.text_renderer" android:value="1" />
     </application>
 
     <instrumentation
