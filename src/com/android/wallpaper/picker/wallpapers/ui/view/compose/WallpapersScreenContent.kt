@@ -108,7 +108,6 @@ import com.android.compose.PlatformTextButton
 import com.android.compose.ui.graphics.painter.rememberDrawablePainter
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
-import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersContentViewModel
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersItemViewModel
 import com.android.wallpaper.util.ResourceUtils
@@ -542,20 +541,10 @@ fun ThumbnailCard(
                 }
             },
         )
-    val context = LocalContext.current
-    val activity = LocalActivity.current
 
     Card(
         onClick = {
             val intent = thumbnail.getLaunchActivityIntent?.invoke()
-            if (BaseFlags.get(context).enableMagicFlow()) {
-                activity?.taskId?.let {
-                    intent?.putExtra(
-                        CustomizationPickerActivity.CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID,
-                        it,
-                    )
-                }
-            }
             intent?.let { launcher.launch(it) }
         },
         modifier = modifier.testTag(THUMBNAIL_TEST_TAG),
