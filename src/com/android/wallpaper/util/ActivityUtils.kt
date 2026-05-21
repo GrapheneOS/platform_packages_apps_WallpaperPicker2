@@ -25,9 +25,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import com.android.wallpaper.R
-import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.module.logging.UserEventLogger
-import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity
 import com.android.wallpaper.util.LaunchSourceUtils.LAUNCH_SOURCE_SETTINGS
 import com.android.wallpaper.util.LaunchSourceUtils.LAUNCH_SOURCE_SETTINGS_HOMEPAGE
@@ -129,14 +127,6 @@ object ActivityUtils {
                 .entryPoint(setWallpaperEntryPoint)
                 .wallpaperLaunchSource(wallpaperLaunchSource)
                 .build()
-                .also {
-                    if (BaseFlags.get(context).enableMagicFlow()) {
-                        it.putExtra(
-                            CustomizationPickerActivity.CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID,
-                            activity.taskId,
-                        )
-                    }
-                }
 
         startActivityForResultSafely(activity, previewIntent, requestCode)
     }

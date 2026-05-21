@@ -43,7 +43,6 @@ android_library {
         "androidx.navigation_navigation-fragment-ktx",
         "com.google.android.material_material",
         "com_android_wallpaper_flags_lib",
-        "com_android_magic_portrait_flags_lib",
         "glide-prebuilt",
         "glide-gifdecoder-prebuilt",
         "glide-disklrucache-prebuilt",

@@ -15,7 +15,6 @@
  */
 package com.android.wallpaper.picker.preview.ui
 
-import android.app.ActivityManager
 import android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM
 import android.content.Context
 import android.content.Intent
@@ -42,7 +41,6 @@ import com.android.wallpaper.picker.AppbarFragment
 import com.android.wallpaper.picker.BasePreviewActivity
 import com.android.wallpaper.picker.category.ui.viewmodel.CategoriesViewModel
 import com.android.wallpaper.picker.common.preview.data.repository.PersistentWallpaperModelRepository
-import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.di.modules.MainDispatcher
 import com.android.wallpaper.picker.preview.data.repository.CreativeEffectsRepository
@@ -100,20 +98,8 @@ class WallpaperPreviewActivity :
 
         window.requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS)
         super.onCreate(savedInstanceState)
-
-        wallpaperPreviewViewModel.isNewTask = intent.getBooleanExtra(IS_NEW_TASK, false)
-        val baseFlags = BaseFlags.get(this)
-        if (wallpaperPreviewViewModel.isNewTask && !baseFlags.enableMagicFlow()) {
-            // Only exclude activity from recents when the activity is started as a new task and
-            // when enable cat smile is false.
-            val activityManager = getSystemService(ActivityManager::class.java)
-            val currentTask =
-                activityManager?.appTasks?.firstOrNull { it.taskInfo?.taskId == taskId }
-            currentTask?.setExcludeFromRecents(true)
-        }
-
         isRefactorWallpaperPreviewScreenEnabled =
-            baseFlags.isRefactorWallpaperPreviewScreenEnabled()
+            BaseFlags.get(this).isRefactorWallpaperPreviewScreenEnabled()
         enforcePortraitForHandheldAndFoldedDisplay()
         wallpaperPreviewViewModel.updateDisplayConfiguration()
         wallpaperPreviewViewModel.setIsWallpaperColorPreviewEnabled(
@@ -188,42 +174,7 @@ class WallpaperPreviewActivity :
         // Fits screen to navbar and statusbar
         WindowCompat.setDecorFitsSystemWindows(window, ActivityUtils.isSUWMode(this))
         val isAssetIdPresent = intent.getBooleanExtra(IS_ASSET_ID_PRESENT, false)
-
-        if (baseFlags.enableMagicFlow()) {
-            val sourceTaskId =
-                intent.getIntExtra(
-                    CustomizationPickerActivity.CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID,
-                    -1,
-                )
-            if (wallpaperPreviewViewModel.isNewTask && sourceTaskId != -1) {
-                onBackPressedDispatcher.addCallback(
-                    this,
-                    object : androidx.activity.OnBackPressedCallback(true) {
-                        override fun handleOnBackPressed() {
-                            val activityManager =
-                                getSystemService(Context.ACTIVITY_SERVICE)
-                                    as android.app.ActivityManager
-                            // Get the top 2 tasks
-                            val runningTasks = activityManager.getRunningTasks(2)
-                            val shouldMoveTaskToFront =
-                                if (runningTasks.size >= 2) {
-                                    // index 0 is the current task, index 1 is the task immediately
-                                    // below it
-                                    val taskBelow = runningTasks[1]
-                                    taskBelow.taskId != sourceTaskId
-                                } else {
-                                    true
-                                }
-                            if (shouldMoveTaskToFront) {
-                                activityManager.moveTaskToFront(sourceTaskId, 0)
-                            }
-                            finishAndRemoveTask()
-                        }
-                    },
-                )
-            }
-        }
-
+        wallpaperPreviewViewModel.isNewTask = intent.getBooleanExtra(IS_NEW_TASK, false)
         wallpaperPreviewViewModel.setWallpaperEntryPointValue(
             intent.getIntExtra(
                 WALLPAPER_ENTRYPOINT,
@@ -273,6 +224,7 @@ class WallpaperPreviewActivity :
             }
         }
 
+        val baseFlags = BaseFlags.get(this)
         if (baseFlags.isFullscreenPreviewFlowFixEnabled(this)) {
             if (baseFlags.isRefactorWallpaperPreviewScreenEnabled()) {
                 lifecycleScope.launch {

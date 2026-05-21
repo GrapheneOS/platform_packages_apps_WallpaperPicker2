@@ -29,8 +29,6 @@
   <uses-permission android:name="android.permission.UPDATE_THEME_SETTINGS" />
   <uses-permission android:name="android.permission.REQUEST_FULLSCREEN_MODE"
         android:featureFlag="com.android.window.flags.request_fullscreen_api_permission"/>
-  <uses-permission android:name="android.permission.REORDER_TASKS" />
-  <uses-permission android:name="android.permission.GET_TASKS" />
 
   <queries>
       <!-- Specific intents Wallpaper picker query for -->
@@ -127,6 +125,7 @@
 
       <activity
           android:name="com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity"
+          android:excludeFromRecents="true"
           android:taskAffinity="@string/multi_crop_task_affinity"
           android:resizeableActivity="true"
           android:screenOrientation="locked"
