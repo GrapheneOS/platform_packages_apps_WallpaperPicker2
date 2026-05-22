@@ -16,7 +16,7 @@
 
 package com.android.wallpaper.picker.customization.ui.binder
 
-import android.widget.LinearLayout
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.lifecycle.LifecycleOwner
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationOptionsViewModel
@@ -24,7 +24,7 @@ import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationOpti
 interface ToolbarBinder {
 
     fun bind(
-        toolbarContainer: LinearLayout,
+        toolbarContainer: ConstraintLayout,
         viewModel: CustomizationOptionsViewModel,
         colorUpdateViewModel: ColorUpdateViewModel,
         lifecycleOwner: LifecycleOwner,

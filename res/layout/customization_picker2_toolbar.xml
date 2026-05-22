@@ -13,15 +13,12 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/toolbar_container"
-    android:layout_height="wrap_content"
     android:layout_width="match_parent"
-    android:orientation="horizontal"
-    android:paddingVertical="@dimen/customization_toolbar_vertical_padding"
-    android:gravity="center_vertical">
-
+    android:layout_height="wrap_content"
+    android:paddingVertical="@dimen/customization_toolbar_vertical_padding">
     <com.google.android.material.button.MaterialButton
         android:id="@+id/nav_button"
         style="@style/Widget.Material3.Button.IconButton"
@@ -30,7 +27,10 @@
         android:layout_marginStart="@dimen/nav_button_start_margin"
         android:contentDescription="@string/bottom_action_bar_back"
         android:theme="@style/Theme.Material3.DynamicColors.DayNight.FocusRings"
-        app:icon="@drawable/ic_close_24dp" />
+        app:icon="@drawable/ic_close_24dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
     <Toolbar
         android:id="@+id/toolbar"
@@ -38,8 +38,9 @@
         android:layout_height="?android:attr/actionBarSize"
         style="@style/ToolbarTheme"
         android:importantForAccessibility="yes"
-        android:layout_gravity="top"
-        android:layout_weight="1"/>
+        app:layout_constraintStart_toEndOf="@id/nav_button"
+        app:layout_constraintEnd_toStartOf="@id/apply_button"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <com.android.wallpaper.picker.customization.ui.view.ApplyButton
         android:id="@+id/apply_button"
@@ -49,5 +50,8 @@
         android:layout_marginEnd="@dimen/apply_button_end_margin"
         android:foreground="?attr/selectableItemBackground"
         android:background="@drawable/apply_button_background"
-        android:clipToOutline="true" />
-</LinearLayout>
+        android:clipToOutline="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

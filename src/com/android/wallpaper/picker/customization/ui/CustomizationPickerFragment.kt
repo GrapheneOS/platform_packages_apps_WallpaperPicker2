@@ -256,7 +256,7 @@ class CustomizationPickerFragment :
             }
         val view = inflater.inflate(layoutResId, container, false)
 
-        val toolbarContainer: LinearLayout = view.requireViewById(R.id.toolbar_container)
+        val toolbarContainer: ConstraintLayout = view.requireViewById(R.id.toolbar_container)
         setupToolbar(toolbarContainer)
 
         val showSuggestedChip =
@@ -561,7 +561,7 @@ class CustomizationPickerFragment :
     }
 
     private fun applySystemBarInsets(
-        toolbarContainer: LinearLayout,
+        toolbarContainer: ConstraintLayout,
         optionContainer: ConstraintLayout,
         customizationFloatingSheetContainer: FrameLayout,
         statusBarHeight: Int,
@@ -930,7 +930,7 @@ class CustomizationPickerFragment :
         onBackPressedCallback?.remove()
     }
 
-    private fun setupToolbar(toolbarContainer: LinearLayout) {
+    private fun setupToolbar(toolbarContainer: ConstraintLayout) {
         val toolbar: Toolbar = toolbarContainer.requireViewById(R.id.toolbar)
         val navButton: MaterialButton = toolbarContainer.requireViewById(R.id.nav_button)
         toolbar.title = getString(R.string.app_name)
