@@ -352,9 +352,10 @@ object PreviewBinder {
                                             )
                                         }
                                     },
-                                    onWallpaperColorsChanged = { colors, displayId, persistedColors
-                                        ->
-                                        // TODO(b/423956081): Handle color updates.
+                                    onWallpaperColorsChanged = { colors ->
+                                        viewModel.setWallpaperConnectionColors(
+                                            WallpaperColorsModel.Loaded(colors)
+                                        )
                                     },
                                     onDispatchTouchEventReady =
                                         if (wallpaperPreviewOnly) null
@@ -486,8 +487,7 @@ object PreviewBinder {
         destinationFlag: Int,
         liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils,
         onEngineCreated: (engine: IWallpaperEngine) -> Unit,
-        onWallpaperColorsChanged:
-            (colors: WallpaperColors?, displayId: Int, persistedColors: WallpaperColors?) -> Unit,
+        onWallpaperColorsChanged: (colors: WallpaperColors) -> Unit,
         onDispatchTouchEventReady: ((onDispatchTouchEvent: (event: MotionEvent) -> Unit) -> Unit)?,
     ): WallpaperSurfaceControl.Live? {
         val connection: LiveWallpaperConnection =

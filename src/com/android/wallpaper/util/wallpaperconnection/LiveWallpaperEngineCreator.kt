@@ -48,6 +48,10 @@ object LiveWallpaperEngineCreator {
     private const val COMMAND_PREVIEW_INFO = "android.wallpaper.previewinfo"
     private const val WHICH_PREVIEW = "which_preview"
 
+    /**
+     * @param onWallpaperColorsChanged onWallpaperColorsChanged will only call back when a non-null
+     *   color is obtained.
+     */
     suspend fun createEngine(
         context: Context,
         wallpaperService: IWallpaperService,
@@ -57,8 +61,7 @@ object LiveWallpaperEngineCreator {
         windowToken: IBinder,
         displayId: Int,
         whichPreview: WhichPreview,
-        onWallpaperColorsChanged:
-            (colors: WallpaperColors?, displayId: Int, persistedColors: WallpaperColors?) -> Unit,
+        onWallpaperColorsChanged: (colors: WallpaperColors) -> Unit,
     ): IWallpaperEngine {
         if (!BaseFlags.get(context).isRefactorWallpaperPreviewScreenEnabled()) {
             throw IllegalStateException(
@@ -99,7 +102,7 @@ object LiveWallpaperEngineCreator {
                         displayId: Int,
                         persistedColors: WallpaperColors?,
                     ) {
-                        onWallpaperColorsChanged.invoke(colors, displayId, persistedColors)
+                        colors?.let { onWallpaperColorsChanged.invoke(colors) }
                     }
 
                     override fun onLocalWallpaperColorsChanged(
