@@ -151,8 +151,7 @@
     <string name="more_wallpapers" msgid="8116268433411881705">"మరిన్ని వాల్‌పేపర్‌లు"</string>
     <string name="view_all_wallpapers" msgid="4480657694212439906">"అన్నింటినీ చూడండి"</string>
     <string name="wallpapers" msgid="7133442512006469886">"వాల్‌పేపర్‌లు"</string>
-    <!-- no translation found for featured (4849103753187453107) -->
-    <skip />
+    <string name="featured" msgid="4849103753187453107">"ఫీచర్ చేసినవి"</string>
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"%1$s, %2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"వాల్‌పేపర్"</string>
     <string name="small_preview_tooltip" msgid="1920430079013352071">"మీ ఫోటోను ఎడిట్ చేయడానికి ట్యాప్ చేయండి"</string>
