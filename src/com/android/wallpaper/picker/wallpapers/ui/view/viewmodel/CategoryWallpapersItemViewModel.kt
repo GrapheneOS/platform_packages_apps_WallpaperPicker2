@@ -16,7 +16,6 @@
 
 package com.android.wallpaper.picker.wallpapers.ui.view.viewmodel
 
-import android.content.Intent
 import com.android.wallpaper.asset.Asset
 
 /**
@@ -29,8 +28,7 @@ sealed class CategoryWallpapersItemViewModel {
      *
      * @property title The title text to display in the primary header.
      */
-    data class PrimaryHeaderViewModelCategory(val title: String) :
-        CategoryWallpapersItemViewModel()
+    data class PrimaryHeaderViewModelCategory(val title: String) : CategoryWallpapersItemViewModel()
 
     /**
      * Represents the secondary header section which holds any secondary label on the Wallpapers
@@ -57,7 +55,7 @@ sealed class CategoryWallpapersItemViewModel {
      * @property thumbnailAsset The [Asset] associated with the thumbnail.
      * @property title An optional title associated with the thumbnail.
      * @property contentDescription An optional content description for accessibility.
-     * @property getLaunchActivityIntent An optional callback invoked when the thumbnail is clicked.
+     * @property onClick An optional callback invoked when the thumbnail is clicked.
      */
     data class ThumbnailsViewModelCategory(
         val thumbnailAsset: Asset,
@@ -65,7 +63,7 @@ sealed class CategoryWallpapersItemViewModel {
         val contentDescription: String?,
         val isApplied: Boolean = false,
         val isDownloadable: Boolean = false,
-        val getLaunchActivityIntent: (() -> Intent)? = null,
+        val onClick: (() -> Unit)? = null,
     ) : CategoryWallpapersItemViewModel()
 
     /**

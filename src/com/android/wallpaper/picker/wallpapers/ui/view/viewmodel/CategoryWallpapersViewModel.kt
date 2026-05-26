@@ -30,20 +30,20 @@ import androidx.lifecycle.viewModelScope
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFERENCE_CELLULAR_OK
 import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFERENCE_WIFI_ONLY
-import com.android.wallpaper.module.MultiPanesChecker
 import com.android.wallpaper.module.WallpaperPreferences
 import com.android.wallpaper.picker.common.preview.data.repository.PersistentWallpaperModelRepository
 import com.android.wallpaper.picker.data.WallpaperModel
-import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity
 import com.android.wallpaper.picker.wallpapers.domain.interactor.CategoryWallpapersInteractor
 import com.android.wallpaper.util.LaunchSourceUtils.WALLPAPER_LAUNCH_SOURCE
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -58,12 +58,14 @@ constructor(
     private val persistentWallpaperModelRepository: PersistentWallpaperModelRepository,
     private val wallpaperManager: WallpaperManager,
     private val wallpaperPreferences: WallpaperPreferences,
-    private val multiPanesChecker: MultiPanesChecker,
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
-    private val launchSource: String? = savedStateHandle[WALLPAPER_LAUNCH_SOURCE]
+    val launchSource: String? = savedStateHandle[WALLPAPER_LAUNCH_SOURCE]
+
+    private val _thumbnailClicked = Channel<WallpaperModel>(Channel.BUFFERED)
+    val thumbnailClicked: Flow<WallpaperModel> = _thumbnailClicked.receiveAsFlow()
 
     private val _showRotationDialog = MutableStateFlow(false)
     /**
@@ -149,16 +151,11 @@ constructor(
                                 thumbnailAsset = it.commonWallpaperData.thumbAsset,
                                 title = it.commonWallpaperData.title,
                                 contentDescription = it.commonWallpaperData.title,
-                                getLaunchActivityIntent = {
-                                    persistentWallpaperModelRepository.setWallpaperModel(it)
-                                    val previewIntent =
-                                        WallpaperPreviewActivity.intentBuilder(context, true)
-                                            .refreshCategory(true)
-                                            .newTask(multiPanesChecker.isMultiPanesEnabled(context))
-                                            .navigateToExtendedEffects(false)
-                                            .wallpaperLaunchSource(launchSource)
-                                            .build()
-                                    return@ThumbnailsViewModelCategory previewIntent
+                                onClick = {
+                                    viewModelScope.launch {
+                                        persistentWallpaperModelRepository.setWallpaperModel(it)
+                                        _thumbnailClicked.send(it)
+                                    }
                                 },
                             )
                         }
@@ -201,16 +198,11 @@ constructor(
                                 isDownloadable =
                                     (it as? WallpaperModel.StaticWallpaperModel)
                                         ?.downloadableWallpaperData != null,
-                                getLaunchActivityIntent = {
-                                    persistentWallpaperModelRepository.setWallpaperModel(it)
-                                    val previewIntent =
-                                        WallpaperPreviewActivity.intentBuilder(context, true)
-                                            .refreshCategory(true)
-                                            .newTask(multiPanesChecker.isMultiPanesEnabled(context))
-                                            .navigateToExtendedEffects(false)
-                                            .wallpaperLaunchSource(launchSource)
-                                            .build()
-                                    return@ThumbnailsViewModelCategory previewIntent
+                                onClick = {
+                                    viewModelScope.launch {
+                                        persistentWallpaperModelRepository.setWallpaperModel(it)
+                                        _thumbnailClicked.send(it)
+                                    }
                                 },
                             )
                         }

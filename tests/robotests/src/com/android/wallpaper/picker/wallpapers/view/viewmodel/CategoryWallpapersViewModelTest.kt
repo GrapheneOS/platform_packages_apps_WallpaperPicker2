@@ -329,13 +329,17 @@ class CategoryWallpapersViewModelTest {
         val category =
             categories?.get(0) as? CategoryWallpapersItemViewModel.PlainThumbnailsViewModelCategory
         val thumbnail = category?.thumbnails?.get(1)
-        val onClick = thumbnail?.getLaunchActivityIntent
+        val onClick = thumbnail?.onClick
 
         assertThat(onClick).isNotNull()
+        val thumbnailClicked = collectLastValue(categoryWallpapersViewModel.thumbnailClicked)
         onClick?.invoke()
-        val selectedWallpaperModel = persistentWallpaperModelRepository.wallpaperModel.value
 
-        // verify that the lambda correctly set the selected WallpaperModel
+        val clickedModel = thumbnailClicked()
+        assertThat(clickedModel).isNotNull()
+        assertThat(clickedModel?.commonWallpaperData?.title).isEqualTo("static wp 2")
+
+        val selectedWallpaperModel = persistentWallpaperModelRepository.wallpaperModel.value
         assertThat(selectedWallpaperModel?.commonWallpaperData?.title).isEqualTo("static wp 2")
     }
 
