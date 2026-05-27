@@ -155,6 +155,7 @@
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"%1$s, %2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"ផ្ទាំង​រូបភាព"</string>
     <string name="small_preview_tooltip" msgid="1920430079013352071">"ចុចដើម្បីកែរូបថតរបស់អ្នក"</string>
+    <string name="desktop_preview_tooltip" msgid="4357421684112142371">"ជ្រើសរើស​ដើម្បីកែ"</string>
     <string name="full_preview_tooltip" msgid="4648994028015322759">"កែតម្រូវទីតាំង សមាមាត្រ និងមុំនៃរូបថតរបស់អ្នក"</string>
     <string name="discard_changes_dialog_message" msgid="8462485277292103457">"លុបចោល​ការផ្លាស់ប្ដូរឬ?"</string>
     <string name="discard_changes_dialog_button_keep_editing" msgid="9118931326834547216">"កែបន្ត"</string>
