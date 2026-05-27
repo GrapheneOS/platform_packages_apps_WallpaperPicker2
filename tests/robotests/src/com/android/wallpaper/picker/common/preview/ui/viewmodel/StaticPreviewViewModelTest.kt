@@ -94,6 +94,7 @@ class StaticPreviewViewModelTest {
                 client = wallpaperClient,
                 broadcastDispatcher = broadcastDispatcher,
                 backgroundDispatcher = testDispatcher,
+                preferences = wallpaperPreferences,
             )
         basePreviewRepository = BasePreviewRepository()
         interactor = BasePreviewInteractor(basePreviewRepository, wallpaperRepository)

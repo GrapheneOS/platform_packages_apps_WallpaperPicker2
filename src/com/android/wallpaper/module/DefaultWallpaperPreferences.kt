@@ -960,6 +960,23 @@ constructor(@ApplicationContext private val context: Context) : WallpaperPrefere
         )
     }
 
+    override fun setHasHomepagePreviewTooltipBeenShown(hasTooltipBeenShown: Boolean) {
+        sharedPrefs
+            .edit()
+            .putBoolean(
+                WallpaperPreferenceKeys.KEY_HAS_HOMEPAGE_PREVIEW_TOOLTIP_BEEN_SHOWN,
+                hasTooltipBeenShown,
+            )
+            .apply()
+    }
+
+    override fun getHasHomepagePreviewTooltipBeenShown(): Boolean {
+        return sharedPrefs.getBoolean(
+            WallpaperPreferenceKeys.KEY_HAS_HOMEPAGE_PREVIEW_TOOLTIP_BEEN_SHOWN,
+            false,
+        )
+    }
+
     override fun setHasFullPreviewTooltipBeenShown(hasTooltipBeenShown: Boolean) {
         sharedPrefs
             .edit()

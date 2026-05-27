@@ -19,6 +19,7 @@ package com.android.wallpaper.picker.customization.data.repository
 
 import android.content.Intent
 import android.content.IntentFilter
+import com.android.wallpaper.module.WallpaperPreferences
 import com.android.wallpaper.picker.broadcast.BroadcastDispatcher
 import com.android.wallpaper.picker.customization.data.content.WallpaperClient
 import com.android.wallpaper.picker.di.modules.BackgroundDispatcher
@@ -26,11 +27,16 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.launch
 
 // Based on WallpaperRepository, cleaned up with only functionality needed by new picker previews.
 // TODO (b/367753950): clean up old code to eventually remove WallpaperRepository or combine with it
@@ -43,6 +49,7 @@ constructor(
     private val client: WallpaperClient,
     broadcastDispatcher: BroadcastDispatcher,
     @BackgroundDispatcher private val backgroundDispatcher: CoroutineDispatcher,
+    private val preferences: WallpaperPreferences,
 ) {
     private val wallpaperChanged =
         broadcastDispatcher.broadcastFlow(IntentFilter(Intent.ACTION_WALLPAPER_CHANGED)).onStart {
@@ -55,4 +62,18 @@ constructor(
             .map { client.getCurrentWallpaperModels(forceRefresh = true) }
             .flowOn(backgroundDispatcher)
             .shareIn(scope = scope, started = SharingStarted.WhileSubscribed(), replay = 1)
+
+    private val _hasHomepagePreviewTooltipBeenShown =
+        MutableStateFlow(preferences.getHasHomepagePreviewTooltipBeenShown())
+    val hasHomepagePreviewTooltipBeenShown: StateFlow<Boolean> =
+        _hasHomepagePreviewTooltipBeenShown.asStateFlow()
+
+    fun setHasHomepagePreviewTooltipBeenShown(shown: Boolean) {
+        preferences.setHasHomepagePreviewTooltipBeenShown(shown)
+        scope.launch {
+            // Add a delay to dismiss the tooltip during transition of preview activity.
+            delay(300)
+            _hasHomepagePreviewTooltipBeenShown.value = shown
+        }
+    }
 }

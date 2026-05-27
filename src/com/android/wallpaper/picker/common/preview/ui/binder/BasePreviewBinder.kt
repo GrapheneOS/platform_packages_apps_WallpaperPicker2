@@ -20,6 +20,7 @@ import android.content.Context
 import android.graphics.Point
 import android.view.SurfaceView
 import android.view.View
+import android.view.ViewStub
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -79,11 +80,6 @@ object BasePreviewBinder {
         val wallpaperSurface: SurfaceView = view.requireViewById(R.id.wallpaper_surface)
         val workspaceSurface: SurfaceView = view.requireViewById(R.id.workspace_surface)
 
-        val editTooltip = (view.parent as? View)?.findViewById<ComposeView>(R.id.edit_tooltip)
-        editTooltip?.setContent {
-            EditTooltip(iconRes = R.drawable.ic_edit, textRes = R.string.desktop_preview_tooltip)
-        }
-
         view.contentDescription =
             view.context.getString(
                 R.string.wallpaper_preview_card_content_description_non_editable,
@@ -121,12 +117,31 @@ object BasePreviewBinder {
                             },
                             viewModel.selectedPreviewScreen,
                             viewModel.isPreviewClickable,
-                            ::Triple,
-                        )
-                        .collect { (wallpaper, selectedPreviewScreen, isPreviewClickable) ->
+                            viewModel.basePreviewViewModel.hasHomepagePreviewTooltipBeenShown,
+                        ) {
+                            wallpaper,
+                            selectedPreviewScreen,
+                            isPreviewClickable,
+                            hasHomepagePreviewTooltipBeenShown ->
+                            PreviewConfig(
+                                wallpaper,
+                                selectedPreviewScreen,
+                                isPreviewClickable,
+                                hasHomepagePreviewTooltipBeenShown,
+                            )
+                        }
+                        .collect {
+                            (
+                                wallpaper,
+                                selectedPreviewScreen,
+                                isPreviewClickable,
+                                hasHomepagePreviewTooltipBeenShown) ->
                             if (isPreviewClickable) {
                                 if (selectedPreviewScreen == screen) {
-                                    view.setOnClickListener { onLaunchPreview?.invoke(wallpaper) }
+                                    view.setOnClickListener {
+                                        viewModel.basePreviewViewModel.dismissTooltip()
+                                        onLaunchPreview?.invoke(wallpaper)
+                                    }
                                     // Set selected state to be announced for Talkback
                                     view.isSelected = true
                                 } else {
@@ -141,13 +156,14 @@ object BasePreviewBinder {
                                 view.isSelected = false
                             }
 
-                            val flags = BaseFlags.get(applicationContext)
-                            val isEditTooltipVisible =
-                                flags.isDesktopStreamlineEnabled() &&
-                                    flags.shouldShowDesktopUi(applicationContext) &&
-                                    isPreviewClickable &&
-                                    selectedPreviewScreen == screen
-                            editTooltip?.isVisible = isEditTooltipVisible
+                            bindTooltip(
+                                applicationContext = applicationContext,
+                                view = view,
+                                isPreviewClickable = isPreviewClickable,
+                                isSelectedPreviewScreen = selectedPreviewScreen == screen,
+                                hasHomepagePreviewTooltipBeenShown =
+                                    hasHomepagePreviewTooltipBeenShown,
+                            )
                         }
                 }
             }
@@ -179,4 +195,45 @@ object BasePreviewBinder {
             clockViewFactory = clockViewFactory,
         )
     }
+
+    private fun bindTooltip(
+        applicationContext: Context,
+        view: View,
+        isPreviewClickable: Boolean,
+        isSelectedPreviewScreen: Boolean,
+        hasHomepagePreviewTooltipBeenShown: Boolean,
+    ) {
+        val flags = BaseFlags.get(applicationContext)
+        val isEditTooltipVisible =
+            flags.isDesktopStreamlineEnabled() &&
+                flags.shouldShowDesktopUi(applicationContext) &&
+                isPreviewClickable &&
+                isSelectedPreviewScreen &&
+                !hasHomepagePreviewTooltipBeenShown
+
+        val parentView = view.parent as? View
+        if (isEditTooltipVisible) {
+            val editTooltip =
+                parentView?.findViewById<ComposeView>(R.id.edit_tooltip)
+                    ?: parentView?.findViewById<ViewStub>(R.id.edit_tooltip_stub)?.inflate()
+                        as? ComposeView
+            editTooltip?.setContent {
+                EditTooltip(
+                    iconRes = R.drawable.ic_edit,
+                    textRes = R.string.desktop_preview_tooltip,
+                )
+            }
+            editTooltip?.isVisible = true
+        } else {
+            val editTooltip = parentView?.findViewById<ComposeView>(R.id.edit_tooltip)
+            editTooltip?.isVisible = false
+        }
+    }
 }
+
+private data class PreviewConfig(
+    val wallpaper: WallpaperModel,
+    val selectedPreviewScreen: Screen,
+    val isPreviewClickable: Boolean,
+    val hasHomepagePreviewTooltipBeenShown: Boolean,
+)

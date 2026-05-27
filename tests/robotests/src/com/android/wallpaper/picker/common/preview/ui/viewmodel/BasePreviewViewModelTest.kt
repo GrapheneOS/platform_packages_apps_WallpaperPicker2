@@ -41,6 +41,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Before
@@ -121,6 +122,33 @@ class BasePreviewViewModelTest {
             val (actualWallpapers, actualWhichPreview) = wallpapersAndWhichPreview!!
             assertThat(actualWallpapers).isEqualTo(WallpaperModelsPair(wallpaperModel, null))
             assertThat(actualWhichPreview).isEqualTo(whichPreview)
+        }
+    }
+
+    @Test
+    fun testDismissTooltip() {
+        testScope.runTest {
+            // Reset preference to false (has NOT been shown)
+            wallpaperPreferences.setHasHomepagePreviewTooltipBeenShown(false)
+
+            // Create a new VM instance to load fresh preference value since setup already created
+            // one
+            scenario.onActivity {
+                basePreviewViewModel = basePreviewViewModelFactory.create(testScope.backgroundScope)
+            }
+
+            // Flow should be false initially
+            assertThat(basePreviewViewModel.hasHomepagePreviewTooltipBeenShown.value).isFalse()
+
+            // Dismiss the tooltip
+            basePreviewViewModel.dismissTooltip()
+
+            // Advance time to ensure the delayed coroutine completes
+            advanceTimeBy(350)
+
+            // Flow and preference should now be true
+            assertThat(basePreviewViewModel.hasHomepagePreviewTooltipBeenShown.value).isTrue()
+            assertThat(wallpaperPreferences.getHasHomepagePreviewTooltipBeenShown()).isTrue()
         }
     }
 }

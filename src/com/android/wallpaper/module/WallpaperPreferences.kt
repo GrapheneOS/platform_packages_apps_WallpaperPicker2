@@ -426,6 +426,12 @@ interface WallpaperPreferences {
     /** Gets whether the preview tooltip should be shown. */
     fun getHasSmallPreviewTooltipBeenShown(): Boolean
 
+    /** Sets whether the homepage preview tooltip should be shown. */
+    fun setHasHomepagePreviewTooltipBeenShown(hasTooltipBeenShown: Boolean)
+
+    /** Gets whether the homepage preview tooltip should be shown. */
+    fun getHasHomepagePreviewTooltipBeenShown(): Boolean
+
     /** Sets whether the preview tooltip should be shown. */
     fun setHasFullPreviewTooltipBeenShown(hasTooltipBeenShown: Boolean)
 
