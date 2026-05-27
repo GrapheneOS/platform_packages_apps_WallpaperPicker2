@@ -168,6 +168,10 @@ constructor(
     val launchedForWallpaperEffects =
         savedStateHandle.get<Boolean>(SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS) ?: false
 
+    // We allow launching the effects Activity only once when entering the wallpaper preview screen
+    // with the intent flag of launchedForWallpaperEffects true.
+    var wallpaperEffectsLaunched = false
+
     private fun getWallpaperPreviewSource(): Screen = if (isViewAsHome) HOME_SCREEN else LOCK_SCREEN
 
     val wallpaper: StateFlow<WallpaperModel?> = interactor.wallpaperModel
