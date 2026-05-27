@@ -42,6 +42,7 @@ import com.android.wallpaper.testing.ShadowWallpaperInfo
 import com.android.wallpaper.testing.TestInjector
 import com.android.wallpaper.testing.WallpaperModelTestUtils
 import com.android.wallpaper.testing.collectLastValue
+import com.android.wallpaper.util.WallpaperAppliedStatusChecker
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -82,6 +83,7 @@ class CategoryWallpapersViewModelTest {
     @Inject lateinit var persistentWallpaperModelRepository: PersistentWallpaperModelRepository
     @Inject lateinit var wallpaperManager: WallpaperManager
     @Inject lateinit var wallpaperPreferences: WallpaperPreferences
+    @Inject lateinit var wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker
 
     @Before
     fun setUp() {
@@ -520,6 +522,29 @@ class CategoryWallpapersViewModelTest {
     }
 
     @Test
+    fun sections_staticWallpaperApplied_isAppliedTrue() = runTest {
+        // Set a static wallpaper in the interactor
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "applied_id",
+                collectionId = "testCollection",
+            )
+        fakeCategoryWallpapersInteractor.setWallpapers(listOf(model))
+
+        // Set the matching ID in preferences
+        wallpaperPreferences.setHomeWallpaperRemoteId("applied_id")
+
+        val sections =
+            collectLastValue(categoryWallpapersViewModel.categoryWallpapersContentViewModel)()
+        val thumbnails =
+            (sections?.wallpaperItems?.first()
+                    as CategoryWallpapersItemViewModel.PlainThumbnailsViewModelCategory)
+                .thumbnails
+
+        assertThat(thumbnails.first().isApplied).isTrue()
+    }
+
+    @Test
     fun setWallpaperDirectly_staticWallpaper_success() = runTest {
         // 1. Enable desktop streamline flags
         val testBaseFlags = TestBaseFlags()
@@ -531,8 +556,7 @@ class CategoryWallpapersViewModelTest {
             CategoryWallpapersViewModel(
                 categoryWallpapersInteractor = fakeCategoryWallpapersInteractor,
                 persistentWallpaperModelRepository = persistentWallpaperModelRepository,
-                wallpaperManager = wallpaperManager,
-                wallpaperPreferences = wallpaperPreferences,
+                wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 baseFlags = testBaseFlags,
                 savedStateHandle = SavedStateHandle(),
                 context = appContext,

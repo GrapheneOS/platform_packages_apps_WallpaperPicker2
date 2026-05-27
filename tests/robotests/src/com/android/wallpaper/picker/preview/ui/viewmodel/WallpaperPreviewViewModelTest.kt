@@ -87,6 +87,7 @@ import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowContentResolver
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowWallpaperManager
 
 @HiltAndroidTest
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -319,6 +320,52 @@ class WallpaperPreviewViewModelTest {
 
         assertThat(wallpaperPreviewViewModel.isViewAsHome).isTrue()
     }
+
+    @Test
+    fun isWallpaperApplied_true_whenHomeWallpaperMatches() =
+        testScope.runTest {
+            val isWallpaperApplied = collectLastValue(wallpaperPreviewViewModel.isWallpaperApplied)
+
+            // Clear shadow wallpaper info to force fallback to preferences
+            ShadowWallpaperManager.reset()
+
+            // Set home wallpaper ID in preferences to match
+            wallpaperPreferences.setHomeWallpaperRemoteId("testId")
+            runCurrent()
+
+            val model =
+                WallpaperModelTestUtils.getStaticWallpaperModel(
+                    wallpaperId = "testId",
+                    collectionId = "testCollection",
+                )
+            wallpaperPreviewRepository.setWallpaperModel(model)
+            executePendingWork(this)
+
+            assertThat(isWallpaperApplied()).isTrue()
+        }
+
+    @Test
+    fun isWallpaperApplied_false_whenNoWallpaperMatches() =
+        testScope.runTest {
+            val isWallpaperApplied = collectLastValue(wallpaperPreviewViewModel.isWallpaperApplied)
+
+            // Clear shadow wallpaper info to force fallback to preferences
+            ShadowWallpaperManager.reset()
+
+            // Set home wallpaper ID in preferences to different ID
+            wallpaperPreferences.setHomeWallpaperRemoteId("differentId")
+            runCurrent()
+
+            val model =
+                WallpaperModelTestUtils.getStaticWallpaperModel(
+                    wallpaperId = "testId",
+                    collectionId = "testCollection",
+                )
+            wallpaperPreviewRepository.setWallpaperModel(model)
+            executePendingWork(this)
+
+            assertThat(isWallpaperApplied()).isFalse()
+        }
 
     @Test
     fun smallPreviewClickable_byDefault() =

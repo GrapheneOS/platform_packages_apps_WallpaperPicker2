@@ -58,6 +58,7 @@ import com.android.wallpaper.picker.preview.ui.binder.PreviewTooltipBinder
 import com.android.wallpaper.picker.preview.ui.util.AccessibilityUtil
 import com.android.wallpaper.util.DisplayUtils
 import com.android.wallpaper.util.PreviewUtils
+import com.android.wallpaper.util.WallpaperAppliedStatusChecker
 import com.android.wallpaper.util.WallpaperConnection.WhichPreview
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -93,6 +94,7 @@ constructor(
     @HomeScreenPreviewUtils private val homePreviewUtils: PreviewUtils,
     @LockScreenPreviewUtils private val lockPreviewUtils: PreviewUtils,
     @ApplicationContext private val context: Context,
+    private val wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -853,6 +855,11 @@ constructor(
     fun isAccessibilityEnabled(am: AccessibilityManager): Boolean {
         return AccessibilityUtil.isAccessibilityEnabled(am)
     }
+
+    val isWallpaperApplied: Flow<Boolean> =
+        wallpaper.map { wallpaperModel ->
+            wallpaperModel?.let { wallpaperAppliedStatusChecker.isApplied(it) } ?: false
+        }
 
     companion object {
         fun WallpaperModel.isCroppable(): Boolean {
