@@ -18,11 +18,15 @@
 package com.android.wallpaper.picker.customization.domain.interactor
 
 import android.graphics.Bitmap
+import android.graphics.Point
+import com.android.wallpaper.asset.Asset
 import com.android.wallpaper.model.Screen
 import com.android.wallpaper.module.logging.UserEventLogger.SetWallpaperEntryPoint
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.shared.model.LegacyRecentWallpaperModel
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
+import com.android.wallpaper.picker.data.WallpaperModel.StaticWallpaperModel
+import com.android.wallpaper.picker.preview.shared.model.FullPreviewCropModel
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -110,6 +114,26 @@ class WallpaperInteractor @Inject constructor(private val repository: WallpaperR
             wallpaperId = wallpaperId,
             lastUpdatedTimestamp = lastUpdatedTimestamp,
             destination = destination,
+        )
+    }
+
+    suspend fun setStaticWallpaper(
+        @SetWallpaperEntryPoint setWallpaperEntryPoint: Int,
+        destination: WallpaperDestination,
+        wallpaperModel: StaticWallpaperModel,
+        bitmap: Bitmap,
+        wallpaperSize: Point,
+        asset: Asset,
+        fullPreviewCropModels: Map<Point, FullPreviewCropModel>? = null,
+    ) {
+        repository.setStaticWallpaper(
+            setWallpaperEntryPoint = setWallpaperEntryPoint,
+            destination = destination,
+            wallpaperModel = wallpaperModel,
+            bitmap = bitmap,
+            wallpaperSize = wallpaperSize,
+            asset = asset,
+            fullPreviewCropModels = fullPreviewCropModels,
         )
     }
 }

@@ -59,4 +59,10 @@ interface CategoryWallpapersInteractor {
 
     /** This starts the wallpaper rotation process for the current category */
     suspend fun startRotation(networkPreference: Int)
+
+    /**
+     * Sets the wallpaper directly (streamlined flow, bypasses preview). Decodes the asset and sets
+     * it to BOTH destinations. Returns true if successful.
+     */
+    suspend fun setWallpaperDirectly(wallpaperModel: WallpaperModel): Boolean
 }

@@ -94,9 +94,9 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
 
                 val context = LocalContext.current
                 val lifecycleOwner = LocalLifecycleOwner.current
-                LaunchedEffect(viewModel.thumbnailClicked, lifecycleOwner) {
+                LaunchedEffect(viewModel.navigateToPreview, lifecycleOwner) {
                     lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                        viewModel.thumbnailClicked.collect {
+                        viewModel.navigateToPreview.collect {
                             val previewIntent =
                                 WallpaperPreviewActivity.intentBuilder(context, true)
                                     .refreshCategory(true)

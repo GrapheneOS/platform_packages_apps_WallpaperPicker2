@@ -17,6 +17,7 @@
 package com.android.wallpaper.picker.wallpapers.view.viewmodel
 
 import android.app.WallpaperInfo
+import android.app.WallpaperManager
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
@@ -25,8 +26,12 @@ import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.platform.test.flag.junit.SetFlagsRule
 import androidx.activity.viewModels
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ActivityScenario
+import com.android.systemui.shared.customization.data.content.CustomizationProviderClient
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.module.InjectorProvider
+import com.android.wallpaper.module.WallpaperPreferences
 import com.android.wallpaper.picker.common.preview.data.repository.PersistentWallpaperModelRepository
 import com.android.wallpaper.picker.data.CreativeWallpaperData
 import com.android.wallpaper.picker.preview.PreviewTestActivity
@@ -38,6 +43,7 @@ import com.android.wallpaper.testing.TestInjector
 import com.android.wallpaper.testing.WallpaperModelTestUtils
 import com.android.wallpaper.testing.collectLastValue
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -45,6 +51,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Before
@@ -52,7 +59,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @HiltAndroidTest
@@ -73,6 +80,8 @@ class CategoryWallpapersViewModelTest {
 
     @Inject lateinit var fakeCategoryWallpapersInteractor: FakeCategoryWallpapersInteractor
     @Inject lateinit var persistentWallpaperModelRepository: PersistentWallpaperModelRepository
+    @Inject lateinit var wallpaperManager: WallpaperManager
+    @Inject lateinit var wallpaperPreferences: WallpaperPreferences
 
     @Before
     fun setUp() {
@@ -86,7 +95,7 @@ class CategoryWallpapersViewModelTest {
                 name = PreviewTestActivity::class.java.name
                 packageName = appContext.packageName
             }
-        Shadows.shadowOf(appContext.packageManager).addOrUpdateActivity(activityInfo)
+        shadowOf(appContext.packageManager).addOrUpdateActivity(activityInfo)
         scenario = ActivityScenario.launch(PreviewTestActivity::class.java)
         scenario.onActivity { setEverything(it) }
     }
@@ -332,10 +341,10 @@ class CategoryWallpapersViewModelTest {
         val onClick = thumbnail?.onClick
 
         assertThat(onClick).isNotNull()
-        val thumbnailClicked = collectLastValue(categoryWallpapersViewModel.thumbnailClicked)
+        val navigateToPreview = collectLastValue(categoryWallpapersViewModel.navigateToPreview)
         onClick?.invoke()
 
-        val clickedModel = thumbnailClicked()
+        val clickedModel = navigateToPreview()
         assertThat(clickedModel).isNotNull()
         assertThat(clickedModel?.commonWallpaperData?.title).isEqualTo("static wp 2")
 
@@ -508,5 +517,77 @@ class CategoryWallpapersViewModelTest {
                     ?.size
             )
             .isEqualTo(2)
+    }
+
+    @Test
+    fun setWallpaperDirectly_staticWallpaper_success() = runTest {
+        // 1. Enable desktop streamline flags
+        val testBaseFlags = TestBaseFlags()
+        testBaseFlags.isDesktopStreamlineEnabledValue = true
+        testBaseFlags.shouldShowDesktopUiValue = true
+
+        // Manually construct VM to bypass Hilt's duplicate bindings for BaseFlags
+        val testViewModel =
+            CategoryWallpapersViewModel(
+                categoryWallpapersInteractor = fakeCategoryWallpapersInteractor,
+                persistentWallpaperModelRepository = persistentWallpaperModelRepository,
+                wallpaperManager = wallpaperManager,
+                wallpaperPreferences = wallpaperPreferences,
+                baseFlags = testBaseFlags,
+                savedStateHandle = SavedStateHandle(),
+                context = appContext,
+            )
+
+        // 2. Set up fake wallpapers in interactor
+        val staticWallpaperModel =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testStaticId",
+                collectionId = "testCollection",
+                title = "static wp test",
+            )
+        fakeCategoryWallpapersInteractor.setWallpapers(listOf(staticWallpaperModel))
+
+        // 3. Collect category item viewmodels to find click handler
+        val navigateToPreview = collectLastValue(testViewModel.navigateToPreview)
+        val categories =
+            collectLastValue(testViewModel.categoryWallpapersContentViewModel)()?.wallpaperItems
+        assertThat(categories).isNotNull()
+        val category =
+            categories?.get(0) as? CategoryWallpapersItemViewModel.PlainThumbnailsViewModelCategory
+        val thumbnail = category?.thumbnails?.get(0)
+        val onClick = thumbnail?.onClick
+        assertThat(onClick).isNotNull()
+
+        // 4. Click the thumbnail
+        onClick?.invoke()
+        advanceUntilIdle()
+
+        assertWithMessage("Wallpaper model set in repository")
+            .that(persistentWallpaperModelRepository.wallpaperModel.value)
+            .isEqualTo(staticWallpaperModel)
+
+        // 5. Verify direct-set was triggered on the interactor
+        assertWithMessage("Direct set wallpaper on interactor")
+            .that(fakeCategoryWallpapersInteractor.lastDirectSetWallpaper)
+            .isEqualTo(staticWallpaperModel)
+
+        // 6. Verify the phone preview flow was NOT triggered
+        assertWithMessage("Navigate to preview event").that(navigateToPreview()).isNull()
+    }
+
+    class TestBaseFlags : BaseFlags() {
+        var isDesktopStreamlineEnabledValue = true
+        var shouldShowDesktopUiValue = true
+        var isCollabsableSectionInAiEnabledValue = false
+
+        override fun isDesktopStreamlineEnabled() = isDesktopStreamlineEnabledValue
+
+        override fun shouldShowDesktopUi(context: Context) = shouldShowDesktopUiValue
+
+        override fun isCollabsableSectionInAiEnabled() = isCollabsableSectionInAiEnabledValue
+
+        override fun getCachedFlags(context: Context): List<CustomizationProviderClient.Flag> {
+            return emptyList()
+        }
     }
 }
