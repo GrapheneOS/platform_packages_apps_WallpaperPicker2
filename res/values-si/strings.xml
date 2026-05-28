@@ -155,6 +155,8 @@
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"%1$s, %2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"වෝල්පේපරය"</string>
     <string name="small_preview_tooltip" msgid="1920430079013352071">"ඔබේ ඡායාරූපය සංස්කරණය කිරීමට තට්ටු කරන්න"</string>
+    <!-- no translation found for desktop_preview_tooltip (4357421684112142371) -->
+    <skip />
     <string name="full_preview_tooltip" msgid="4648994028015322759">"ඔබේ ඡායාරූපවල පිහිටීම, පරිමාණය, සහ කෝණය සකසන්න"</string>
     <string name="discard_changes_dialog_message" msgid="8462485277292103457">"වෙනස් කිරීම් ඉවත ලන්නද?"</string>
     <string name="discard_changes_dialog_button_keep_editing" msgid="9118931326834547216">"දිගටම සංස්කරණ කරන්න"</string>
