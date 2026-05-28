@@ -38,9 +38,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.android.compose.theme.PlatformTheme
 import com.android.wallpaper.R
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFERENCE_WIFI_ONLY
 import com.android.wallpaper.module.MultiPanesChecker
 import com.android.wallpaper.picker.AppbarFragment
+import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity.Companion.CUSTOMIZATION_PICKER_FRAGMENT_TAG
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerFragment
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity
@@ -102,6 +104,15 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
                                     .navigateToExtendedEffects(false)
                                     .wallpaperLaunchSource(viewModel.launchSource)
                                     .build()
+                            if (BaseFlags.get(context).enableMagicFlow()) {
+                                activity?.taskId?.let {
+                                    previewIntent?.putExtra(
+                                        CustomizationPickerActivity
+                                            .CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID,
+                                        it,
+                                    )
+                                }
+                            }
                             launcher.launch(previewIntent)
                         }
                     }

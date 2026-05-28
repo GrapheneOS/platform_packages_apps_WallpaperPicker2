@@ -311,5 +311,6 @@ class CustomizationPickerActivity :
         const val PREVIEW_LIVE_WALLPAPER_REQUEST_CODE = 4
         const val VIEW_ONLY_PREVIEW_WALLPAPER_REQUEST_CODE = 2
         const val PREVIEW_WALLPAPER_REQUEST_CODE = 1
+        const val CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID = "customization_picker_activity_task_id"
     }
 }
