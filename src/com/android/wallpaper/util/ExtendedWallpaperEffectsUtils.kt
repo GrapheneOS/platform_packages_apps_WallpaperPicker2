@@ -216,7 +216,13 @@ object ExtendedWallpaperEffectsUtils {
                             }
                         }
                     } else {
-                        if (this.exitActivityOnCancel) activity.finishAfterTransition()
+                        if (this.exitActivityOnCancel) {
+                            activity.finishAfterTransition()
+                        } else if (
+                            wallpaperPreviewViewModel.wallpaper.value is LiveWallpaperModel
+                        ) {
+                            wallpaperPreviewViewModel.reEmitWallpaperModel()
+                        }
                     }
                     return resultCode
                 }
