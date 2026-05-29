@@ -29,7 +29,6 @@ import android.view.SurfaceView
 import android.view.View
 import android.view.View.OnAttachStateChangeListener
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.tween
@@ -78,6 +77,7 @@ import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.AppbarFragment
 import com.android.wallpaper.picker.common.preview.ui.binder.PreviewBinder
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
+import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity.Companion.SHOW_WALLPAPER_APPLIED_TOAST
 import com.android.wallpaper.picker.di.modules.MainDispatcher
 import com.android.wallpaper.picker.preview.ui.util.AnimationUtil
 import com.android.wallpaper.picker.preview.ui.view.ApplyWallpaperScene
@@ -537,13 +537,6 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                     homeScreenUnfoldedPreview = homeScreenUnfoldedPreview,
                     displaySizes = displaySizes,
                     onWallpaperApplied = {
-                        Toast.makeText(
-                                context,
-                                R.string.wallpaper_set_successfully_message,
-                                Toast.LENGTH_SHORT,
-                            )
-                            .show()
-
                         // should invalidate live wallpaper cache for any wallpaper that is set
                         wallpaperPreviewViewModel.wallpaper.value?.let {
                             categoryWallpapersRepository.invalidateCache(
@@ -567,6 +560,9 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                                 )
 
                                 intent.putExtra(WALLPAPER_LAUNCH_SOURCE, launchSource)
+
+                                intent.putExtra(SHOW_WALLPAPER_APPLIED_TOAST, true)
+
                                 activityReference.startActivity(
                                     intent,
                                     ActivityOptions.makeSceneTransitionAnimation(activityReference)

@@ -25,6 +25,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
@@ -207,6 +208,20 @@ class CustomizationPickerActivity :
                 supportFragmentManager.findFragmentById(R.id.fragment_container)
                     as? CustomizationPickerFragment
             fragment?.onEnterAnimationCompleteAfterActivityCreated()
+
+            if (intent?.getBooleanExtra(SHOW_WALLPAPER_APPLIED_TOAST, false) == true) {
+                applicationContext?.let {
+                    Toast.makeText(
+                            it,
+                            R.string.wallpaper_set_successfully_message,
+                            Toast.LENGTH_SHORT,
+                        )
+                        .show()
+                }
+                // Clear the extra so it doesn't fire again if the activity is re-entered
+                intent.removeExtra(SHOW_WALLPAPER_APPLIED_TOAST)
+            }
+
             isInitialCreation = false
         }
     }
@@ -308,6 +323,7 @@ class CustomizationPickerActivity :
     companion object {
         const val DESTINATION_WALLPAPER_CATEGORIES = "wallpaper_categories"
         const val CUSTOMIZATION_PICKER_FRAGMENT_TAG = "customization_picker_fragment"
+        const val SHOW_WALLPAPER_APPLIED_TOAST = "show_wallpaper_applied_toast"
         const val PREVIEW_LIVE_WALLPAPER_REQUEST_CODE = 4
         const val VIEW_ONLY_PREVIEW_WALLPAPER_REQUEST_CODE = 2
         const val PREVIEW_WALLPAPER_REQUEST_CODE = 1
