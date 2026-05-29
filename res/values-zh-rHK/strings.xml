@@ -155,8 +155,7 @@
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"%1$s，%2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"桌布"</string>
     <string name="small_preview_tooltip" msgid="1920430079013352071">"輕按即可編輯相片"</string>
-    <!-- no translation found for desktop_preview_tooltip (4357421684112142371) -->
-    <skip />
+    <string name="desktop_preview_tooltip" msgid="4357421684112142371">"選取以編輯"</string>
     <string name="full_preview_tooltip" msgid="4648994028015322759">"調整相片的位置、比例和角度"</string>
     <string name="discard_changes_dialog_message" msgid="8462485277292103457">"要捨棄變更？"</string>
     <string name="discard_changes_dialog_button_keep_editing" msgid="9118931326834547216">"繼續編輯"</string>
