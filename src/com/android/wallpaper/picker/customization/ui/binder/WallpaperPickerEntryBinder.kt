@@ -17,16 +17,11 @@
 package com.android.wallpaper.picker.customization.ui.binder
 
 import android.content.res.ColorStateList
-import android.view.View
-import android.widget.Button
 import android.widget.TextView
 import androidx.compose.ui.platform.ComposeView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.graphics.drawable.DrawableCompat
-import androidx.core.view.AccessibilityDelegateCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.Lifecycle
@@ -150,23 +145,6 @@ object WallpaperPickerEntryBinder {
                     }
                     view.moreWallpapersButton.setOnClickListener {
                         navigateToWallpaperCategoriesScreen.invoke(previewScreen)
-                    }
-                    if (shouldShowDesktopUi) {
-                        view.suggestedPhotosText.setOnClickListener {
-                            navigateToWallpaperCategoriesScreen.invoke(previewScreen)
-                        }
-                        ViewCompat.setAccessibilityDelegate(
-                            view.suggestedPhotosText,
-                            object : AccessibilityDelegateCompat() {
-                                override fun onInitializeAccessibilityNodeInfo(
-                                    host: View,
-                                    info: AccessibilityNodeInfoCompat,
-                                ) {
-                                    super.onInitializeAccessibilityNodeInfo(host, info)
-                                    info.className = Button::class.java.name
-                                }
-                            },
-                        )
                     }
                 }
             }
