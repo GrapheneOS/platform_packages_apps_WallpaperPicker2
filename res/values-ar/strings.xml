@@ -151,12 +151,11 @@
     <string name="more_wallpapers" msgid="8116268433411881705">"المزيد من الخلفيات"</string>
     <string name="view_all_wallpapers" msgid="4480657694212439906">"عرض الكل"</string>
     <string name="wallpapers" msgid="7133442512006469886">"الخلفيات"</string>
-    <string name="featured" msgid="4849103753187453107">"الميزات المميّزة"</string>
+    <string name="featured" msgid="4849103753187453107">"أبرز الميزات"</string>
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"‏%1$s،‏ %2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"الخلفية"</string>
     <string name="small_preview_tooltip" msgid="1920430079013352071">"يمكنك النقر لتعديل الصورة"</string>
-    <!-- no translation found for desktop_preview_tooltip (4357421684112142371) -->
-    <skip />
+    <string name="desktop_preview_tooltip" msgid="4357421684112142371">"يُرجى اختيار جزء لتعديله"</string>
     <string name="full_preview_tooltip" msgid="4648994028015322759">"يمكنك تعديل موضع الصور وحجمها وزاويتها"</string>
     <string name="discard_changes_dialog_message" msgid="8462485277292103457">"هل المطلوب تجاهل التغييرات؟"</string>
     <string name="discard_changes_dialog_button_keep_editing" msgid="9118931326834547216">"مواصلة التعديل"</string>

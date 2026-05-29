@@ -155,8 +155,7 @@
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"%1$s, %2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"Шпалеры"</string>
     <string name="small_preview_tooltip" msgid="1920430079013352071">"Націсніце, каб змяніць фота"</string>
-    <!-- no translation found for desktop_preview_tooltip (4357421684112142371) -->
-    <skip />
+    <string name="desktop_preview_tooltip" msgid="4357421684112142371">"Выберыце змесціва для рэдагавання"</string>
     <string name="full_preview_tooltip" msgid="4648994028015322759">"Адкарэкціруйце пазіцыю, маштаб і вугал нахілу сваіх фота"</string>
     <string name="discard_changes_dialog_message" msgid="8462485277292103457">"Адхіліць змяненні?"</string>
     <string name="discard_changes_dialog_button_keep_editing" msgid="9118931326834547216">"Працягнуць рэдагаванне"</string>
