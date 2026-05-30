@@ -178,6 +178,10 @@ constructor(
         interactor.setPreviewWallpaper(wallpaperModel)
     }
 
+    fun reEmitWallpaperModel() {
+        interactor.reEmitWallpaperModel()
+    }
+
     @UserEventLogger.SetWallpaperEntryPoint
     var wallpaperEntryPoint: Int = StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW
 

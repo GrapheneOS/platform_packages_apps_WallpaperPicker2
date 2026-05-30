@@ -85,6 +85,10 @@ constructor(
         wallpaperPreviewRepository.setWallpaperModel(wallpaperModel)
     }
 
+    fun reEmitWallpaperModel() {
+        wallpaperPreviewRepository.reEmitWallpaperModel()
+    }
+
     suspend fun setStaticWallpaper(
         @UserEventLogger.SetWallpaperEntryPoint setWallpaperEntryPoint: Int,
         destination: WallpaperDestination,
