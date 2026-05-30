@@ -278,6 +278,9 @@ fun ContentScope.SmallWallpaperPreviewScene(
                     iconDrawableRes = R.drawable.ic_delete_filled,
                     contentDescriptionRes = R.string.delete_live_wallpaper,
                     onClick = { onDeleteButtonClicked?.invoke() },
+                    modifier =
+                        Modifier.semantics { testTagsAsResourceId = true }
+                            .testTag(DELETE_BUTTON_TEST_RES_ID),
                 )
             }
         }
@@ -487,3 +490,4 @@ private fun ActionButtonWithLabel(
 }
 
 private const val NEXT_BUTTON_TEST_RES_ID = "com.google.android.apps.wallpaper:id/button_next"
+private const val DELETE_BUTTON_TEST_RES_ID = "com.google.android.apps.wallpaper:id/delete_button"
