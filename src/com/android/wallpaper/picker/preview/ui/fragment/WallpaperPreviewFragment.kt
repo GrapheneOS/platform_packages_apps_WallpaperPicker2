@@ -364,7 +364,15 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 cleanWallpaperPreview = { previewBindings?.forEach { it.cleanWallpaperPreview() } },
             )
 
-        if (wallpaperPreviewViewModel.launchedForWallpaperEffects) {
+        // We allow launching the effects Activity only once when entering the wallpaper preview
+        // screen with the intent flag of launchedForWallpaperEffects true.
+        // This can prevent the effect Activity unexpected being started with Activity config
+        // changes, e.g. orientation change and fold/unfold.
+        if (
+            wallpaperPreviewViewModel.launchedForWallpaperEffects &&
+                !wallpaperPreviewViewModel.wallpaperEffectsLaunched
+        ) {
+            wallpaperPreviewViewModel.wallpaperEffectsLaunched = true
             wallpaperPreviewViewModel.wallpaper.value?.let { wallpaper ->
                 launchExtendedEffectWallpaperJob =
                     mainScope.launch {
