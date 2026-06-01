@@ -36,6 +36,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -131,6 +132,13 @@ constructor(
 
     fun updateDisplayConfiguration(size: Point) {
         _wallpaperDisplaySize.value = size
+    }
+
+    val hasHomepagePreviewTooltipBeenShown: StateFlow<Boolean> =
+        interactor.hasHomepagePreviewTooltipBeenShown
+
+    fun dismissTooltip() {
+        interactor.dismissTooltip()
     }
 
     @ViewModelScoped

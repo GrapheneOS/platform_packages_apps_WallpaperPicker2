@@ -86,6 +86,7 @@ open class TestWallpaperPreferences @Inject constructor() : WallpaperPreferences
     private val mWallStoredColor: HashMap<String, String> = HashMap()
 
     private var hasSmallPreviewTooltipBeenShown = false
+    private var hasHomepagePreviewTooltipBeenShown = false
     private var hasFullPreviewTooltipBeenShown = false
 
     init {
@@ -501,6 +502,14 @@ open class TestWallpaperPreferences @Inject constructor() : WallpaperPreferences
 
     override fun getHasSmallPreviewTooltipBeenShown(): Boolean {
         return hasSmallPreviewTooltipBeenShown
+    }
+
+    override fun setHasHomepagePreviewTooltipBeenShown(hasTooltipBeenShown: Boolean) {
+        this.hasHomepagePreviewTooltipBeenShown = hasTooltipBeenShown
+    }
+
+    override fun getHasHomepagePreviewTooltipBeenShown(): Boolean {
+        return hasHomepagePreviewTooltipBeenShown
     }
 
     override fun setHasFullPreviewTooltipBeenShown(hasTooltipBeenShown: Boolean) {

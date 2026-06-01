@@ -62,11 +62,13 @@
                 android:visibility="gone" />
         </com.android.wallpaper.picker.customization.ui.view.DeviceRadiusPreviewCardView>
 
-        <androidx.compose.ui.platform.ComposeView
-            android:id="@+id/edit_tooltip"
+        <ViewStub
+            android:id="@+id/edit_tooltip_stub"
+            android:inflatedId="@+id/edit_tooltip"
+            android:layout="@layout/edit_tooltip_layout"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:visibility="gone" />
+            android:layout_gravity="center" />
+
     </com.android.wallpaper.picker.preview.ui.view.FullPreviewFrameLayout>
 </com.android.wallpaper.picker.DisplayAspectRatioFrameLayout>
