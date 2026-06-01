@@ -240,7 +240,7 @@ constructor(
             return@combine CategoryWallpapersContentViewModel(
                 rotationEnabled = isRotationEnabled,
                 isNewUIEnabled = isNewUIEnabled,
-                startRotation = { startRotation() },
+                startRotation = { this@CategoryWallpapersViewModel.startRotation() },
                 onShowRotationDialog = { onRotationStartClick() },
                 onCancelRotationDialog = { onCancelRotationDialog() },
                 onNetworkPreferences = { isWifiOnly -> updateNetworkPreferences(isWifiOnly) },
@@ -298,18 +298,16 @@ constructor(
             ?: ""
     }
 
-    private fun startRotation() {
-        viewModelScope.launch {
-            _isRotationLoading.value = true
-            try {
-                categoryWallpapersInteractor.startRotation(_networkPreference.value)
-            } catch (e: Throwable) {
-                Log.e(TAG, "Failure starting wallpaper rotation")
-            } finally {
-                _isRotationLoading.value = false
-                _showRotationDialog.value = false
-                _networkPreference.value = NETWORK_PREFERENCE_WIFI_ONLY
-            }
+    private suspend fun startRotation() {
+        _isRotationLoading.value = true
+        try {
+            categoryWallpapersInteractor.startRotation(_networkPreference.value)
+        } catch (e: Throwable) {
+            Log.e(TAG, "Failure starting wallpaper rotation")
+        } finally {
+            _isRotationLoading.value = false
+            _showRotationDialog.value = false
+            _networkPreference.value = NETWORK_PREFERENCE_WIFI_ONLY
         }
     }
 

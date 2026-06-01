@@ -73,6 +73,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,6 +110,7 @@ import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpap
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersItemViewModel
 import com.android.wallpaper.util.ResourceUtils
 import com.android.wallpaper.util.SizeCalculator
+import kotlinx.coroutines.launch
 
 /** Scale factor used to calculate the height of template tiles */
 private const val TILE_HEIGHT_SCALE_FACTOR: Float = 1.2f
@@ -186,6 +188,7 @@ private fun WallpapersScreenMainContent(
     horizontalPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
+    val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf(true) }
     Column(
         modifier =
@@ -319,8 +322,10 @@ private fun WallpapersScreenMainContent(
                 if (!isRotationLoading) {
                     PlatformTextButton(
                         onClick = {
-                            viewModel.startRotation?.invoke()
-                            onPopBackFragmentStack.invoke()
+                            scope.launch {
+                                viewModel.startRotation?.invoke()
+                                onPopBackFragmentStack.invoke()
+                            }
                         }
                     ) {
                         Text(stringResource(android.R.string.ok))
