@@ -375,6 +375,16 @@ fun ApplyWallpaperButtons(
                     .padding(top = 16.dp, bottom = 8.dp, start = 24.dp, end = 24.dp)
         ) {
             Button(
+                modifier = Modifier.weight(1f).height(56.dp),
+                onClick = onCancelButtonClicked,
+                colors = cancelButtonColors,
+                border = cancelButtonBorder,
+                shape = buttonShape,
+            ) {
+                Text(stringResource(R.string.cancel))
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(
                 modifier =
                     Modifier.weight(1f)
                         .height(56.dp)
@@ -386,16 +396,6 @@ fun ApplyWallpaperButtons(
                 enabled = isApplyButtonEnabled,
             ) {
                 Text(stringResource(R.string.apply_btn))
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(
-                modifier = Modifier.weight(1f).height(56.dp),
-                onClick = onCancelButtonClicked,
-                colors = cancelButtonColors,
-                border = cancelButtonBorder,
-                shape = buttonShape,
-            ) {
-                Text(stringResource(R.string.cancel))
             }
         }
     } else {
