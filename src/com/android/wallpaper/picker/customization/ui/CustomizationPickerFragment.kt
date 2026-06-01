@@ -154,6 +154,8 @@ class CustomizationPickerFragment :
     private var onBackPressedCallback: OnBackPressedCallback? = null
     private lateinit var extendedWallpaperEffectsLauncher: ActivityResultLauncher<Intent>
 
+    private var clockEditorLauncher: ActivityResultLauncher<Intent>? = null
+
     private val startForResult =
         this.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
 
@@ -181,6 +183,23 @@ class CustomizationPickerFragment :
         if (savedInstanceState != null) {
             // Fragment is being restored, not initial creation
             isInitialCreation = false
+        }
+
+        if (BaseFlags.get(requireContext()).isAiClocksEnabled()) {
+            clockEditorLauncher =
+                registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result
+                    ->
+                    // TODO (b/519256700): handle success/failure for clock generation
+                    if (
+                        result.resultCode != Activity.RESULT_OK ||
+                            result.data?.data == null ||
+                            context == null
+                    ) {
+                        return@registerForActivityResult
+                    }
+
+                    result.data?.let { data -> context?.let { ctx -> } }
+                }
         }
 
         if (!BaseFlags.get(requireContext()).isPhotoPickerEnabled()) {
@@ -879,6 +898,7 @@ class CustomizationPickerFragment :
             curatedPhotosTimeUtil = curatedPhotosTimeUtil,
             userEventLogger = userEventLogger,
             iconStyleViewUtil = iconStyleViewUtil,
+            clockEditorlauncher = clockEditorLauncher,
         )
 
         customizationOptionsBinder.bindDiscardChangesDialog(

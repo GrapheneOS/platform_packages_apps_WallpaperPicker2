@@ -19,6 +19,7 @@ package com.android.wallpaper.picker.customization.ui.binder
 import android.content.Intent
 import android.view.View
 import android.widget.LinearLayout
+import androidx.activity.result.ActivityResultLauncher
 import androidx.core.view.isInvisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -76,6 +77,7 @@ object CustomizationPickerBinder2 {
         navigateToWallpaperCollectionScreen:
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
         navigateToExtendedWallpaperEffects: (() -> Unit)?,
+        clockEditorlauncher: ActivityResultLauncher<Intent>?,
         packThemeSuggestedChip: PackThemeSuggestedChip?,
         packThemeSuggestedEntryBinder: PackThemeSuggestedEntryBinder,
         curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
@@ -178,6 +180,7 @@ object CustomizationPickerBinder2 {
             navigateToPackThemeActivity,
             navigateToScreenSaverSettingsActivity,
             iconStyleViewUtil,
+            clockEditorlauncher,
         )
     }
 }
