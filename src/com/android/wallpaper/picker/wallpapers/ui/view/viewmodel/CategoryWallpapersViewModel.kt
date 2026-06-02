@@ -58,14 +58,15 @@ constructor(
     private val persistentWallpaperModelRepository: PersistentWallpaperModelRepository,
     private val wallpaperManager: WallpaperManager,
     private val wallpaperPreferences: WallpaperPreferences,
+    private val baseFlags: BaseFlags,
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     val launchSource: String? = savedStateHandle[WALLPAPER_LAUNCH_SOURCE]
 
-    private val _thumbnailClicked = Channel<WallpaperModel>(Channel.BUFFERED)
-    val thumbnailClicked: Flow<WallpaperModel> = _thumbnailClicked.receiveAsFlow()
+    private val _navigateToPreview = Channel<WallpaperModel>(Channel.BUFFERED)
+    val navigateToPreview: Flow<WallpaperModel> = _navigateToPreview.receiveAsFlow()
 
     private val _showRotationDialog = MutableStateFlow(false)
     /**
@@ -154,7 +155,14 @@ constructor(
                                 onClick = {
                                     viewModelScope.launch {
                                         persistentWallpaperModelRepository.setWallpaperModel(it)
-                                        _thumbnailClicked.send(it)
+                                        if (
+                                            baseFlags.isDesktopStreamlineEnabled() &&
+                                                baseFlags.shouldShowDesktopUi(context)
+                                        ) {
+                                            categoryWallpapersInteractor.setWallpaperDirectly(it)
+                                        } else {
+                                            _navigateToPreview.send(it)
+                                        }
                                     }
                                 },
                             )
@@ -201,7 +209,14 @@ constructor(
                                 onClick = {
                                     viewModelScope.launch {
                                         persistentWallpaperModelRepository.setWallpaperModel(it)
-                                        _thumbnailClicked.send(it)
+                                        if (
+                                            baseFlags.isDesktopStreamlineEnabled() &&
+                                                baseFlags.shouldShowDesktopUi(context)
+                                        ) {
+                                            categoryWallpapersInteractor.setWallpaperDirectly(it)
+                                        } else {
+                                            _navigateToPreview.send(it)
+                                        }
                                     }
                                 },
                             )
@@ -227,8 +242,7 @@ constructor(
             }
 
             val isNewUIEnabled =
-                BaseFlags.get(context).isCollabsableSectionInAiEnabled() &&
-                    !templates.isNullOrEmpty()
+                baseFlags.isCollabsableSectionInAiEnabled() && !templates.isNullOrEmpty()
 
             val wallpaperItem =
                 if (isNewUIEnabled) {

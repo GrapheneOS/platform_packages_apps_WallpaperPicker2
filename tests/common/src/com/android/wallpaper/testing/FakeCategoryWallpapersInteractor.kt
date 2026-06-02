@@ -175,4 +175,14 @@ class FakeCategoryWallpapersInteractor @Inject constructor() : CategoryWallpaper
     override fun refreshCategoryWallpapers(collectionId: String) {}
 
     override suspend fun startRotation(networkPreference: Int) {}
+
+    var lastDirectSetWallpaper: WallpaperModel? = null
+        private set
+
+    var setWallpaperDirectlyResult = true
+
+    override suspend fun setWallpaperDirectly(wallpaperModel: WallpaperModel): Boolean {
+        lastDirectSetWallpaper = wallpaperModel
+        return setWallpaperDirectlyResult
+    }
 }
