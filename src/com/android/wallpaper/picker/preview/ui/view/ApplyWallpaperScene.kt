@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextAlign
@@ -188,6 +189,7 @@ fun ContentScope.ApplyWallpaperScene(
             ) {
                 Text(
                     text = stringResource(R.string.apply_wallpaper_title_text),
+                    modifier = Modifier.semantics { heading() },
                     fontSize = 36.sp,
                     lineHeight = 44.sp,
                     color = colorScheme.onSurface,
