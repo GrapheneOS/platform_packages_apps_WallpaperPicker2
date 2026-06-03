@@ -21,6 +21,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.view.View
+import androidx.activity.result.ActivityResultLauncher
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -59,6 +60,7 @@ class DefaultCustomizationOptionsBinder @Inject constructor() : CustomizationOpt
         navigateToPackThemeActivity: (Intent) -> Unit,
         navigateToScreenSaverSettingsActivity: () -> Unit,
         iconStyleViewUtil: IconStyleViewUtil,
+        clockEditorlauncher: ActivityResultLauncher<Intent>?,
     ) {
         val isPromoUi = BaseFlags.get(view.context).isPromoUi()
         if (isPromoUi) {
