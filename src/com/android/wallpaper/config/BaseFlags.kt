@@ -181,8 +181,6 @@ abstract class BaseFlags {
             context.resources.getBoolean(R.bool.isAdaptiveWallpaperSupported)
     }
 
-    open fun isDesktopSpecificWallpaperCollectionsEnabled() = false
-
     open fun isDesktopStreamlineEnabled() = false
 
     open fun isHideAppLabelEnabled(): Boolean = workspaceItemsLabelHidden()
