@@ -599,6 +599,66 @@ class CategoryWallpapersViewModelTest {
         assertWithMessage("Navigate to preview event").that(navigateToPreview()).isNull()
     }
 
+    @Test
+    fun setWallpaperDirectly_staticWallpaper_alreadyApplied_navigatesToPreview() = runTest {
+        // 1. Enable desktop streamline flags
+        val testBaseFlags = TestBaseFlags()
+        testBaseFlags.isDesktopStreamlineEnabledValue = true
+        testBaseFlags.shouldShowDesktopUiValue = true
+
+        // Manually construct VM to bypass Hilt's duplicate bindings for BaseFlags
+        val testViewModel =
+            CategoryWallpapersViewModel(
+                categoryWallpapersInteractor = fakeCategoryWallpapersInteractor,
+                persistentWallpaperModelRepository = persistentWallpaperModelRepository,
+                wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
+                baseFlags = testBaseFlags,
+                savedStateHandle = SavedStateHandle(),
+                context = appContext,
+            )
+
+        // 2. Set up fake wallpapers in interactor
+        val staticWallpaperModel =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testStaticId",
+                collectionId = "testCollection",
+                title = "static wp test",
+            )
+        fakeCategoryWallpapersInteractor.setWallpapers(listOf(staticWallpaperModel))
+
+        // Set the wallpaper as applied in preferences
+        wallpaperPreferences.setHomeWallpaperRemoteId("testStaticId")
+
+        // 3. Collect category item viewmodels to find click handler
+        val navigateToPreview = collectLastValue(testViewModel.navigateToPreview)
+        val categories =
+            collectLastValue(testViewModel.categoryWallpapersContentViewModel)()?.wallpaperItems
+        assertThat(categories).isNotNull()
+        val category =
+            categories?.get(0) as? CategoryWallpapersItemViewModel.PlainThumbnailsViewModelCategory
+        val thumbnail = category?.thumbnails?.get(0)
+        val onClick = thumbnail?.onClick
+        assertThat(onClick).isNotNull()
+
+        // 4. Click the thumbnail
+        onClick?.invoke()
+        advanceUntilIdle()
+
+        assertWithMessage("Wallpaper model set in repository")
+            .that(persistentWallpaperModelRepository.wallpaperModel.value)
+            .isEqualTo(staticWallpaperModel)
+
+        // 5. Verify direct-set was NOT triggered on the interactor
+        assertWithMessage("Direct set wallpaper on interactor")
+            .that(fakeCategoryWallpapersInteractor.lastDirectSetWallpaper)
+            .isNull()
+
+        // 6. Verify the preview flow WAS triggered
+        assertWithMessage("Navigate to preview event")
+            .that(navigateToPreview())
+            .isEqualTo(staticWallpaperModel)
+    }
+
     class TestBaseFlags : BaseFlags() {
         var isDesktopStreamlineEnabledValue = true
         var shouldShowDesktopUiValue = true

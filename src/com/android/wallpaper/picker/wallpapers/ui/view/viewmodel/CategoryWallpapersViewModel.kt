@@ -150,7 +150,8 @@ constructor(
                                         persistentWallpaperModelRepository.setWallpaperModel(it)
                                         if (
                                             baseFlags.isDesktopStreamlineEnabled() &&
-                                                baseFlags.shouldShowDesktopUi(context)
+                                                baseFlags.shouldShowDesktopUi(context) &&
+                                                !wallpaperAppliedStatusChecker.isApplied(it)
                                         ) {
                                             categoryWallpapersInteractor.setWallpaperDirectly(it)
                                         } else {
@@ -191,7 +192,8 @@ constructor(
                                         persistentWallpaperModelRepository.setWallpaperModel(it)
                                         if (
                                             baseFlags.isDesktopStreamlineEnabled() &&
-                                                baseFlags.shouldShowDesktopUi(context)
+                                                baseFlags.shouldShowDesktopUi(context) &&
+                                                !wallpaperAppliedStatusChecker.isApplied(it)
                                         ) {
                                             categoryWallpapersInteractor.setWallpaperDirectly(it)
                                         } else {
