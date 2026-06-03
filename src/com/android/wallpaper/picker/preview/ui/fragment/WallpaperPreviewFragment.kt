@@ -81,6 +81,7 @@ import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.di.modules.MainDispatcher
 import com.android.wallpaper.picker.preview.ui.util.AnimationUtil
 import com.android.wallpaper.picker.preview.ui.view.ApplyWallpaperScene
+import com.android.wallpaper.picker.preview.ui.view.DesktopPreviewScene
 import com.android.wallpaper.picker.preview.ui.view.FullWallpaperPreviewScene
 import com.android.wallpaper.picker.preview.ui.view.SmallWallpaperPreviewScene
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
@@ -499,31 +500,69 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
             // The order of the scene here matters. During transitions the first defined scene will
             // be drawn below the second, scene, which will be drawn below the third one, etc.
             scene(Scenes.SmallPreview) {
-                SmallWallpaperPreviewScene(
-                    isFoldable = isFoldable,
-                    viewModel = wallpaperPreviewViewModel,
-                    sceneState = sceneState,
-                    pagerState = pagerState,
-                    lockScreenPreview = lockScreenPreview,
-                    lockScreenUnfoldedPreview = lockScreenUnfoldedPreview,
-                    homeScreenPreview = homeScreenPreview,
-                    homeScreenUnfoldedPreview = homeScreenUnfoldedPreview,
-                    displaySizes = displaySizes,
-                    logger = logger,
-                    onFinishActivity = { activity?.finish() },
-                    onNavigateToEditScreen = { intent ->
-                        findNavController()
-                            .navigate(
-                                resId =
-                                    R.id
-                                        .action_wallpaperPreviewFragment_to_creativeEditPreviewFragment,
-                                args = Bundle().apply { putParcelable(ARG_EDIT_INTENT, intent) },
-                            )
-                    },
-                    onStartShareActivity = { intent -> shareActivityResultLauncher.launch(intent) },
-                    extendedWallpaperEffectActivityLauncher =
-                        extendedWallpaperEffectActivityLauncher,
-                )
+                val context = requireContext()
+                val isWallpaperApplied by
+                    wallpaperPreviewViewModel.isWallpaperApplied.collectAsStateWithLifecycle(false)
+                val isDesktopUi =
+                    remember(isWallpaperApplied) {
+                        BaseFlags.get(context).isDesktopStreamlineEnabled() &&
+                            BaseFlags.get(context).shouldShowDesktopUi(context) &&
+                            isWallpaperApplied
+                    }
+                if (isDesktopUi) {
+                    DesktopPreviewScene(
+                        viewModel = wallpaperPreviewViewModel,
+                        sceneState = sceneState,
+                        pagerState = pagerState,
+                        lockScreenPreview = lockScreenPreview,
+                        homeScreenPreview = homeScreenPreview,
+                        displaySizes = displaySizes,
+                        logger = logger,
+                        onNavigateToEditScreen = { intent ->
+                            findNavController()
+                                .navigate(
+                                    resId =
+                                        R.id
+                                            .action_wallpaperPreviewFragment_to_creativeEditPreviewFragment,
+                                    args = Bundle().apply { putParcelable(ARG_EDIT_INTENT, intent) },
+                                )
+                        },
+                        onStartShareActivity = { intent ->
+                            shareActivityResultLauncher.launch(intent)
+                        },
+                        extendedWallpaperEffectActivityLauncher =
+                            extendedWallpaperEffectActivityLauncher,
+                        onWallpaperApplied = ::onWallpaperApplied,
+                    )
+                } else {
+                    SmallWallpaperPreviewScene(
+                        isFoldable = isFoldable,
+                        viewModel = wallpaperPreviewViewModel,
+                        sceneState = sceneState,
+                        pagerState = pagerState,
+                        lockScreenPreview = lockScreenPreview,
+                        lockScreenUnfoldedPreview = lockScreenUnfoldedPreview,
+                        homeScreenPreview = homeScreenPreview,
+                        homeScreenUnfoldedPreview = homeScreenUnfoldedPreview,
+                        displaySizes = displaySizes,
+                        logger = logger,
+                        onFinishActivity = ::onWallpaperApplied,
+                        onNavigateToEditScreen = { intent ->
+                            findNavController()
+                                .navigate(
+                                    resId =
+                                        R.id
+                                            .action_wallpaperPreviewFragment_to_creativeEditPreviewFragment,
+                                    args = Bundle().apply { putParcelable(ARG_EDIT_INTENT, intent) },
+                                )
+                        },
+                        onStartShareActivity = { intent ->
+                            shareActivityResultLauncher.launch(intent)
+                        },
+                        extendedWallpaperEffectActivityLauncher =
+                            extendedWallpaperEffectActivityLauncher,
+                    )
+                }
             }
             // Apply wallpaper scene
             scene(
@@ -544,51 +583,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                     homeScreenPreview = homeScreenPreview,
                     homeScreenUnfoldedPreview = homeScreenUnfoldedPreview,
                     displaySizes = displaySizes,
-                    onWallpaperApplied = {
-                        // should invalidate live wallpaper cache for any wallpaper that is set
-                        wallpaperPreviewViewModel.wallpaper.value?.let {
-                            categoryWallpapersRepository.invalidateCache(
-                                it.commonWallpaperData.id.collectionId
-                            )
-                        }
-
-                        activity?.let { activityReference ->
-                            if (wallpaperPreviewViewModel.isNewTask) {
-                                activityReference.window?.exitTransition = Slide(Gravity.END)
-                                val launchSource =
-                                    activityReference.intent.getStringExtra(WALLPAPER_LAUNCH_SOURCE)
-                                        ?: LAUNCH_SOURCE_SETTINGS_HOMEPAGE
-                                val intent =
-                                    Intent(
-                                        activityReference,
-                                        CustomizationPickerActivity::class.java,
-                                    )
-                                intent.setFlags(
-                                    Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
-                                )
-
-                                intent.putExtra(WALLPAPER_LAUNCH_SOURCE, launchSource)
-
-                                intent.putExtra(SHOW_WALLPAPER_APPLIED_TOAST, true)
-
-                                activityReference.startActivity(
-                                    intent,
-                                    ActivityOptions.makeSceneTransitionAnimation(activityReference)
-                                        .toBundle(),
-                                )
-                            } else {
-                                activityReference.setResult(RESULT_OK)
-                            }
-                            if (
-                                BaseFlags.get(activityReference.applicationContext)
-                                    .enableMagicFlow() && wallpaperPreviewViewModel.isNewTask
-                            ) {
-                                activityReference.finishAndRemoveTask()
-                            } else {
-                                activityReference.finish()
-                            }
-                        }
-                    },
+                    onWallpaperApplied = ::onWallpaperApplied,
                 )
             }
             // Full preview scene
@@ -729,6 +724,43 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                         }
                     }
                 }
+        }
+    }
+
+    private fun onWallpaperApplied() {
+        // should invalidate live wallpaper cache for any wallpaper that is set
+        wallpaperPreviewViewModel.wallpaper.value?.let {
+            categoryWallpapersRepository.invalidateCache(it.commonWallpaperData.id.collectionId)
+        }
+
+        activity?.let { activityReference ->
+            if (wallpaperPreviewViewModel.isNewTask) {
+                activityReference.window?.exitTransition = Slide(Gravity.END)
+                val launchSource =
+                    activityReference.intent.getStringExtra(WALLPAPER_LAUNCH_SOURCE)
+                        ?: LAUNCH_SOURCE_SETTINGS_HOMEPAGE
+                val intent = Intent(activityReference, CustomizationPickerActivity::class.java)
+                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
+
+                intent.putExtra(WALLPAPER_LAUNCH_SOURCE, launchSource)
+
+                intent.putExtra(SHOW_WALLPAPER_APPLIED_TOAST, true)
+
+                activityReference.startActivity(
+                    intent,
+                    ActivityOptions.makeSceneTransitionAnimation(activityReference).toBundle(),
+                )
+            } else {
+                activityReference.setResult(RESULT_OK)
+            }
+            if (
+                BaseFlags.get(activityReference.applicationContext).enableMagicFlow() &&
+                    wallpaperPreviewViewModel.isNewTask
+            ) {
+                activityReference.finishAndRemoveTask()
+            } else {
+                activityReference.finish()
+            }
         }
     }
 

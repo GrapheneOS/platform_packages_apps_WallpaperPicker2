@@ -368,6 +368,30 @@ class WallpaperPreviewViewModelTest {
         }
 
     @Test
+    fun desktopStreamlineApplyButtonEnabled_onlyAfterEdit() =
+        testScope.runTest {
+            val isApplyButtonEnabled =
+                collectLastValue(wallpaperPreviewViewModel.isDesktopApplyButtonEnabled)
+            val model =
+                WallpaperModelTestUtils.getStaticWallpaperModel(
+                    wallpaperId = "testId",
+                    collectionId = "testCollection",
+                )
+            wallpaperPreviewRepository.setWallpaperModel(model)
+            executePendingWork(this)
+
+            // By default, the tooltip is showing, so Apply button must be DISABLED
+            assertThat(isApplyButtonEnabled()).isEqualTo(false)
+
+            // Simulate user editing (entering editor/cropper), which dismisses the tooltip
+            wallpaperPreviewViewModel.smallTooltipViewModel.dismissTooltip()
+            runCurrent()
+
+            // Once edited, the Apply button must become ENABLED!
+            assertThat(isApplyButtonEnabled()).isEqualTo(true)
+        }
+
+    @Test
     fun smallPreviewClickable_byDefault() =
         testScope.runTest {
             val isClickable = collectLastValue(wallpaperPreviewViewModel.isSmallPreviewClickable)()

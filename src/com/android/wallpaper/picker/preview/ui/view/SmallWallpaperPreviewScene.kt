@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
@@ -74,7 +75,6 @@ import com.android.wallpaper.model.Screen.HOME_SCREEN
 import com.android.wallpaper.model.Screen.LOCK_SCREEN
 import com.android.wallpaper.model.wallpaper.DeviceDisplayType
 import com.android.wallpaper.module.logging.UserEventLogger
-import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.Elements
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.Scenes
 import com.android.wallpaper.picker.preview.ui.view.previewpager.FoldablePreviewPager
@@ -97,7 +97,7 @@ import kotlinx.coroutines.launch
 
 /**
  * [SmallWallpaperPreviewScene] is one scene in [WallpaperPreviewFragment]'s SceneTransitionLayout.
- * It is bound to the [WallpaperPreviewFragment] and is not expected to be used somewhere else.
+ * It is bound to the [WallpaperPreviewFragment] and accepts a parameterized toolbar action slot.
  */
 @Composable
 fun ContentScope.SmallWallpaperPreviewScene(
@@ -115,6 +115,9 @@ fun ContentScope.SmallWallpaperPreviewScene(
     onNavigateToEditScreen: (Intent) -> Unit,
     onStartShareActivity: (Intent) -> Unit,
     extendedWallpaperEffectActivityLauncher: ActivityResultLauncher<Intent>,
+    topBarActionButton: @Composable (Modifier) -> Unit = { modifier ->
+        NextButton(viewModel, sceneState, modifier)
+    },
 ) {
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
     val systemBarPadding: PaddingValues = WindowInsets.systemBars.asPaddingValues()
@@ -166,14 +169,16 @@ fun ContentScope.SmallWallpaperPreviewScene(
         actionsViewModel.deleteConfirmationDialogViewModel.collectAsStateWithLifecycle(null)
     val isDeleting: Boolean by actionsViewModel.isDeleting.collectAsStateWithLifecycle(false)
 
+    val isApplyWallpaperProgressDialogVisible: Boolean by
+        viewModel.isSetWallpaperProgressBarVisible.collectAsStateWithLifecycle(false)
+
     Column {
         // Status bar space to avoid the top toolbar overlapping with the status bar.
         Spacer(modifier = Modifier.height(systemBarPadding.calculateTopPadding()))
 
         SmallPreviewTopToolbar(
-            viewModel = viewModel,
+            topBarActionButton = topBarActionButton,
             modifier = Modifier.element(Elements.SmallPreviewTopToolbar),
-            sceneState = sceneState,
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -342,22 +347,21 @@ fun ContentScope.SmallWallpaperPreviewScene(
                 },
             )
         }
+
+        if (isApplyWallpaperProgressDialogVisible) {
+            Dialog(onDismissRequest = { /* Prevent dismissal */ }) {
+                ApplyWallpaperProgressDialog()
+            }
+        }
     }
 }
 
 @Composable
 private fun SmallPreviewTopToolbar(
-    viewModel: WallpaperPreviewViewModel,
-    sceneState: MutableSceneTransitionLayoutState,
+    topBarActionButton: @Composable (Modifier) -> Unit,
     modifier: Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val coroutineScope = rememberCoroutineScope()
-
-    val isNextButtonVisible: Boolean by
-        viewModel.isSetWallpaperButtonVisible.collectAsStateWithLifecycle(false)
-    val onNextButtonClicked: (() -> Unit)? by
-        viewModel.onNextButtonClicked.collectAsStateWithLifecycle(null)
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     Row(
         modifier = modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 24.dp),
@@ -391,32 +395,43 @@ private fun SmallPreviewTopToolbar(
             color = colorScheme.onSurface,
         )
 
-        if (isNextButtonVisible) {
-            Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(12.dp))
 
-            Box(modifier = Modifier.padding(vertical = 4.dp)) {
-                Button(
-                    modifier =
-                        Modifier.heightIn(min = 40.dp)
-                            .semantics { testTagsAsResourceId = true }
-                            .testTag(NEXT_BUTTON_TEST_RES_ID),
-                    onClick = {
-                        onNextButtonClicked?.invoke()
-                        sceneState.setTargetScene(
-                            Scenes.ApplyWallpaper,
-                            animationScope = coroutineScope,
-                        )
-                    },
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = colorScheme.primary,
-                            contentColor = colorScheme.onPrimary,
-                        ),
-                    shape = RoundedCornerShape(percent = 50),
-                ) {
-                    Text(text = stringResource(R.string.next_page_content_description))
-                }
-            }
+        Box(modifier = Modifier.padding(vertical = 4.dp)) { topBarActionButton(Modifier) }
+    }
+}
+
+@Composable
+private fun NextButton(
+    viewModel: WallpaperPreviewViewModel,
+    sceneState: MutableSceneTransitionLayoutState,
+    modifier: Modifier = Modifier,
+) {
+    val coroutineScope = rememberCoroutineScope()
+    val isNextButtonVisible: Boolean by
+        viewModel.isSetWallpaperButtonVisible.collectAsStateWithLifecycle(false)
+    val onNextButtonClicked: (() -> Unit)? by
+        viewModel.onNextButtonClicked.collectAsStateWithLifecycle(null)
+
+    if (isNextButtonVisible) {
+        Button(
+            modifier =
+                modifier
+                    .heightIn(min = 40.dp)
+                    .semantics { testTagsAsResourceId = true }
+                    .testTag(NEXT_BUTTON_TEST_RES_ID),
+            onClick = {
+                onNextButtonClicked?.invoke()
+                sceneState.setTargetScene(Scenes.ApplyWallpaper, animationScope = coroutineScope)
+            },
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            shape = RoundedCornerShape(percent = 50),
+        ) {
+            Text(text = stringResource(R.string.next_page_content_description))
         }
     }
 }

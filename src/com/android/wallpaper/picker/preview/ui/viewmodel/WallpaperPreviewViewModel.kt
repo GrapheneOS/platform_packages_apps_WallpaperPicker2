@@ -596,6 +596,13 @@ constructor(
                     ImageEffectsRepository.EffectStatus.EFFECT_APPLY_IN_PROGRESS
         }
 
+    val isDesktopApplyButtonEnabled: Flow<Boolean> =
+        combine(isSetWallpaperButtonEnabled, smallTooltipViewModel.shouldShowTooltip) {
+            isEnabled,
+            shouldShowTooltip ->
+            isEnabled && !shouldShowTooltip
+        }
+
     val onSetWallpaperButtonClicked: Flow<(() -> Unit)?> =
         combine(isSetWallpaperButtonVisible, isSetWallpaperButtonEnabled) {
             isSetWallpaperButtonVisible,
@@ -642,7 +649,7 @@ constructor(
         onSetWallpaperDialogScreenSelected(LOCK_SCREEN)
     }
 
-    private fun initSetWallpaperDialogScreenSelected(screen: Set<Screen>) {
+    fun initSetWallpaperDialogScreenSelected(screen: Set<Screen>) {
         _setWallpaperDialogSelectedScreens.value = screen
     }
 

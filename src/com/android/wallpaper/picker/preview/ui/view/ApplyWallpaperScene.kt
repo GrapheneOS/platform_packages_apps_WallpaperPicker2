@@ -18,7 +18,6 @@ package com.android.wallpaper.picker.preview.ui.view
 
 import android.view.SurfaceView
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,14 +32,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -429,26 +426,6 @@ fun ApplyWallpaperButtons(
                 Text(stringResource(R.string.cancel))
             }
         }
-    }
-}
-
-@Composable
-private fun ApplyWallpaperProgressDialog() {
-    val colorScheme = MaterialTheme.colorScheme
-    val typography = MaterialTheme.typography
-    Row(
-        modifier =
-            Modifier.background(color = colorScheme.surface, shape = RoundedCornerShape(28.dp))
-                .padding(24.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CircularProgressIndicator(modifier = Modifier.size(32.dp))
-        Spacer(modifier = Modifier.width(16.dp))
-        Text(
-            text = stringResource(id = R.string.set_wallpaper_progress_message),
-            style = typography.bodyLarge,
-            color = colorScheme.onSurface,
-        )
     }
 }
 
