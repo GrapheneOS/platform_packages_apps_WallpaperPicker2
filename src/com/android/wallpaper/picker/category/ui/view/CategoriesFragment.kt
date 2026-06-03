@@ -226,9 +226,11 @@ class CategoriesFragment : Hilt_CategoriesFragment() {
                         )
                     }
                 }
+
                 is CategoriesViewModel.NavigationEvent.NavigateToPhotosPicker -> {
                     startPhotoPicker(shouldNavigateToExtendedWallpaperEffects = false, callback)
                 }
+
                 is CategoriesViewModel.NavigationEvent.NavigateToThirdParty -> {
                     startThirdPartyCategoryActivity(
                         requireActivity(),
@@ -236,6 +238,7 @@ class CategoriesFragment : Hilt_CategoriesFragment() {
                         navigationEvent.resolveInfo,
                     )
                 }
+
                 is CategoriesViewModel.NavigationEvent.NavigateToPreviewScreen -> {
                     startPreviewActivity(
                         wallpaperModel = navigationEvent.wallpaperModel,
@@ -245,8 +248,13 @@ class CategoriesFragment : Hilt_CategoriesFragment() {
                         setWallpaperEntryPoint = navigationEvent.entryPoint,
                     )
                 }
+
                 is CategoriesViewModel.NavigationEvent.NavigateToExtendedWallpaperEffects -> {
                     startPhotoPicker(shouldNavigateToExtendedWallpaperEffects = true, callback)
+                }
+
+                is CategoriesViewModel.NavigationEvent.NavigateToIntent -> {
+                    startIntent(navigationEvent.wallpaperModel, navigationEvent.launchIntent)
                 }
             }
         }
@@ -258,6 +266,7 @@ class CategoriesFragment : Hilt_CategoriesFragment() {
         isCreativeCategories: Boolean,
         shouldNavigateToExtendedWallpaperEffects: Boolean,
         @UserEventLogger.SetWallpaperEntryPoint setWallpaperEntryPoint: Int,
+        startIntentOnLaunch: Intent? = null,
     ) {
         val screen = arguments?.getSerializable(DESTINATION_SCREEN, Screen::class.java)
         val isDestinationHome = screen?.let { it == Screen.HOME_SCREEN } ?: true
@@ -272,6 +281,7 @@ class CategoriesFragment : Hilt_CategoriesFragment() {
             isMultiPanesEnabled = multiPanesChecker.isMultiPanesEnabled(requireContext()),
             setWallpaperEntryPoint = setWallpaperEntryPoint,
             wallpaperLaunchSource = arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "",
+            startIntentOnLaunch = startIntentOnLaunch,
         )
     }
 
@@ -294,6 +304,16 @@ class CategoriesFragment : Hilt_CategoriesFragment() {
             v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bottomPadding)
             insets
         }
+    }
+
+    private fun startIntent(wallpaperModel: WallpaperModel, intent: Intent) {
+        startPreviewActivity(
+            wallpaperModel = wallpaperModel,
+            isCreativeCategories = false,
+            shouldNavigateToExtendedWallpaperEffects = false,
+            setWallpaperEntryPoint = StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
+            startIntentOnLaunch = intent,
+        )
     }
 
     private fun startPhotoPicker(
@@ -388,6 +408,7 @@ class CategoriesFragment : Hilt_CategoriesFragment() {
     }
 
     companion object {
+        const val TAG = "CategoriesFragment"
         const val SHOW_CATEGORY_REQUEST_CODE = 0
         const val SETTINGS_APP_INFO_REQUEST_CODE = 1
         const val READ_IMAGE_PERMISSION: String = Manifest.permission.READ_MEDIA_IMAGES

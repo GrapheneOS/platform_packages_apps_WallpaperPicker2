@@ -353,6 +353,7 @@ class SmallPreviewFragment : Hilt_SmallPreviewFragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         launchExtendedEffectWallpaperJob?.cancel()
+        launchExtendedEffectWallpaperJob = null
         setWallpaperProgressDialog?.dismiss()
         isViewDestroyed = true
     }

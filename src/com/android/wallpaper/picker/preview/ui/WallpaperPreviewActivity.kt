@@ -435,6 +435,7 @@ class WallpaperPreviewActivity :
         const val HIDE_SURFACES_FOR_EXIT_TRANSITION = "hide_surfaces_for_exit_transition"
         const val SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS =
             "should_navigate_to_extended_wallpaper_effects"
+        const val START_INTENT_ON_LAUNCH = "start_intent_on_launch"
         private const val HIDE_INFO_SHEET = "hide_info_sheet"
 
         private const val TAG = "WallpaperPreviewActivity"
@@ -451,8 +452,8 @@ class WallpaperPreviewActivity :
             shouldNavigateToExtendedWallpaperEffects: Boolean,
             @UserEventLogger.SetWallpaperEntryPoint setWallpaperEntryPoint: Int,
             wallpaperLaunchSource: String?,
+            startIntentOnLaunch: Intent?,
         ): Intent {
-
             val intent = Intent(context.applicationContext, WallpaperPreviewActivity::class.java)
 
             if (isNewTask) {
@@ -478,6 +479,7 @@ class WallpaperPreviewActivity :
             )
             intent.putExtra(WALLPAPER_ENTRYPOINT, setWallpaperEntryPoint)
             intent.putExtra(WALLPAPER_LAUNCH_SOURCE, wallpaperLaunchSource)
+            intent.putExtra(START_INTENT_ON_LAUNCH, startIntentOnLaunch)
 
             return intent
         }
@@ -512,6 +514,7 @@ class WallpaperPreviewActivity :
             private var wallpaperLaunchSource: String? = null
             private var setWallpaperEntryPoint: Int =
                 StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW
+            private var startIntentOnLaunch: Intent? = null
 
             fun viewAsHome(isViewAsHome: Boolean) = apply { this.isViewAsHome = isViewAsHome }
 
@@ -543,6 +546,8 @@ class WallpaperPreviewActivity :
                 this.wallpaperLaunchSource = source
             }
 
+            fun startIntentOnLaunch(intent: Intent?) = apply { this.startIntentOnLaunch = intent }
+
             /** Constructs the final [Intent] with the specified configuration. */
             fun build(): Intent {
                 // Create ImageWallpaperInfo if the intent is from a content URI,
@@ -564,6 +569,7 @@ class WallpaperPreviewActivity :
                         shouldNavigateToExtendedWallpaperEffects,
                     setWallpaperEntryPoint = setWallpaperEntryPoint,
                     wallpaperLaunchSource = wallpaperLaunchSource,
+                    startIntentOnLaunch = startIntentOnLaunch,
                 )
             }
         }
