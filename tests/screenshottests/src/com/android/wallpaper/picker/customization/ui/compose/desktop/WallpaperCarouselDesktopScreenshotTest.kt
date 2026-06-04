@@ -158,6 +158,26 @@ class WallpaperCarouselDesktopScreenshotTest(emulationSpec: DeviceEmulationSpec)
         }
     }
 
+    @Test
+    fun appliedWallpaperCheckmark() {
+        screenshotTest("wallpaperCarouselDesktop_appliedCheckmark") {
+            val items = createMockItems(6).toMutableList()
+            items[1] =
+                createMockTileViewModel("Wallpaper 2", ColorDrawable(Color.GREEN), isApplied = true)
+
+            MaterialTheme {
+                Surface(modifier = Modifier.padding(16.dp)) {
+                    WallpaperCarouselDesktop(
+                        items = items,
+                        curatedPhotosTimeUtil = curatedPhotosTimeUtil,
+                        userEventLogger = userEventLogger,
+                        isFocusRingsEnabled = true,
+                    )
+                }
+            }
+        }
+    }
+
     private fun screenshotTest(goldenIdentifier: String, content: @Composable () -> Unit) {
         screenshotRule.screenshotTest(
             goldenIdentifier = goldenIdentifier,
@@ -182,12 +202,14 @@ class WallpaperCarouselDesktopScreenshotTest(emulationSpec: DeviceEmulationSpec)
     private fun createMockTileViewModel(
         contentDescription: String,
         drawable: Drawable? = null,
+        isApplied: Boolean = false,
     ): TileViewModel {
         return TileViewModel(
             defaultDrawable = drawable,
             thumbnailAsset = null,
             text = contentDescription,
             contentDescription = contentDescription,
+            isApplied = isApplied,
             onClicked = {},
         )
     }

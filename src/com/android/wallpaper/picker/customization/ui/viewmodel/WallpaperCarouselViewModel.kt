@@ -32,6 +32,7 @@ import com.android.wallpaper.picker.customization.shared.model.CategoryType
 import com.android.wallpaper.picker.customization.ui.util.PhotoMediaUtils
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.category.CategoryModel
+import com.android.wallpaper.util.WallpaperAppliedStatusChecker
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -54,6 +55,7 @@ constructor(
     creativeCategoryInteractor: CreativeCategoryInteractor,
     onDeviceWallpapersInteractor: OnDeviceWallpapersInteractor,
     @Assisted private val viewModelScope: CoroutineScope,
+    private val wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker,
 ) {
     private val carouselItemsMinCount =
         context.resources.getInteger(R.integer.wallpaper_carousel_items_min_count)
@@ -78,6 +80,10 @@ constructor(
                             wallpaperModelWithIndex.value as? WallpaperModel.StaticWallpaperModel
                         val total =
                             category.categoryModel.collectionCategoryData.wallpaperModels.size
+                        val isApplied =
+                            staticWallpaperModel?.let {
+                                wallpaperAppliedStatusChecker.isApplied(it)
+                            } ?: false
 
                         TileViewModel(
                             defaultDrawable = null,
@@ -95,6 +101,7 @@ constructor(
                                     wallpaperModelWithIndex.index + 1,
                                     total,
                                 ),
+                            isApplied = isApplied,
                         ) {
                             navigateToPreviewScreen(
                                 wallpaperModelWithIndex.value,
@@ -126,6 +133,9 @@ constructor(
                     }
                 val staticWallpaperModel =
                     wallpaperModel.value as? WallpaperModel.StaticWallpaperModel
+                val isApplied =
+                    staticWallpaperModel?.let { wallpaperAppliedStatusChecker.isApplied(it) }
+                        ?: false
                 TileViewModel(
                     defaultDrawable = null,
                     thumbnailAsset = staticWallpaperModel?.commonWallpaperData?.thumbAsset,
@@ -133,6 +143,7 @@ constructor(
                     showTitle = false,
                     contentDescription = defaultWallpaperContentDesscription,
                     maxCategoriesInRow = SectionCardinality.Single,
+                    isApplied = isApplied,
                 ) {
                     navigateToPreviewScreen(wallpaperModel.value, CategoryType.Default)
                 }

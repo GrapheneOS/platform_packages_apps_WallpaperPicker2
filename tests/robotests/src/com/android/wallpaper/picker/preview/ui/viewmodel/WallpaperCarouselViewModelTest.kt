@@ -23,6 +23,7 @@ import com.android.wallpaper.testing.FakeCreativeWallpaperInteractor
 import com.android.wallpaper.testing.FakeCuratedPhotosInteractorImpl
 import com.android.wallpaper.testing.FakeOnDeviceWallpapersInteractor
 import com.android.wallpaper.testing.collectLastValue
+import com.android.wallpaper.util.WallpaperAppliedStatusChecker
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -54,6 +55,7 @@ class WallpaperCarouselViewModelTest {
     @Inject lateinit var onDeviceWallpapersInteractor: FakeOnDeviceWallpapersInteractor
     @Inject lateinit var curatedPhotosInteractor: FakeCuratedPhotosInteractorImpl
     @Inject lateinit var creativeCategoryInteractor: FakeCreativeWallpaperInteractor
+    @Inject lateinit var wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker
     private lateinit var underTest: WallpaperCarouselViewModel
 
     @Before
@@ -68,6 +70,7 @@ class WallpaperCarouselViewModelTest {
                 creativeCategoryInteractor = creativeCategoryInteractor,
                 onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
                 viewModelScope = testScope,
+                wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
             )
     }
 
