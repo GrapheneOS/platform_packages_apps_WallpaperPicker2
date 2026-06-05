@@ -35,4 +35,34 @@ class LiveWallpaperData(
     val description: WallpaperDescription =
         WallpaperDescription.Builder().setComponent(systemWallpaperInfo.component).build(),
     val supportsMultipleEngines: Boolean = false,
-)
+) {
+    /**
+     * Returns a copy of this [LiveWallpaperData] with the specified fields updated.
+     *
+     * A manual copy method is required because this class is explicitly not a data class (to
+     * preserve reference equality, see class-level comment), but we still need a way to copy it to
+     * update the [description] field after headlessly retrieving it.
+     */
+    fun copy(
+        groupName: String = this.groupName,
+        systemWallpaperInfo: WallpaperInfo = this.systemWallpaperInfo,
+        isTitleVisible: Boolean = this.isTitleVisible,
+        isApplied: Boolean = this.isApplied,
+        isEffectWallpaper: Boolean = this.isEffectWallpaper,
+        effectNames: String? = this.effectNames,
+        contextDescription: CharSequence? = this.contextDescription,
+        description: WallpaperDescription = this.description,
+        supportsMultipleEngines: Boolean = this.supportsMultipleEngines,
+    ) =
+        LiveWallpaperData(
+            groupName,
+            systemWallpaperInfo,
+            isTitleVisible,
+            isApplied,
+            isEffectWallpaper,
+            effectNames,
+            contextDescription,
+            description,
+            supportsMultipleEngines,
+        )
+}

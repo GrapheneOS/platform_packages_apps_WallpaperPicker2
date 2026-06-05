@@ -19,14 +19,15 @@ package com.android.wallpaper.picker.wallpapers.domain.interactor
 import android.content.Context
 import android.stats.style.StyleEnums
 import android.util.Log
-import android.widget.Toast
-import com.android.wallpaper.R
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.data.WallpaperModel
+import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.wallpapers.data.repository.CategoryWallpapersRepository
 import com.android.wallpaper.util.decodeBitmap
 import com.android.wallpaper.util.decodeRawDimensions
+import com.android.wallpaper.util.wallpaperconnection.HeadlessWallpaperConnector
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -43,6 +44,8 @@ class DefaultCategoryWallpapersInteractor
 constructor(
     private val categoryWallpapersRepository: CategoryWallpapersRepository,
     private val wallpaperRepository: WallpaperRepository,
+    private val headlessWallpaperConnector: HeadlessWallpaperConnector,
+    private val baseFlags: BaseFlags,
     @ApplicationContext private val context: Context,
 ) : CategoryWallpapersInteractor {
     override val selectedCategoryWallpapers: StateFlow<List<WallpaperModel>>
@@ -83,17 +86,43 @@ constructor(
     }
 
     override suspend fun setWallpaperDirectly(wallpaperModel: WallpaperModel): Boolean {
+        // Guardrail: This function should only be reached if the desktop streamline
+        // feature flag is active and we are showing the desktop UI.
+        if (!baseFlags.isDesktopStreamlineEnabled() || !baseFlags.shouldShowDesktopUi(context)) {
+            Log.e(
+                TAG,
+                "Unexpected call to setWallpaperDirectly: desktop streamline is disabled or desktop UI is not shown.",
+            )
+            return false
+        }
         return try {
             when (wallpaperModel) {
-                is WallpaperModel.LiveWallpaperModel -> {
-                    Log.e(TAG, "Direct set is not supported for live wallpapers.")
-                    Toast.makeText(
-                            context,
-                            R.string.set_wallpaper_error_message,
-                            Toast.LENGTH_SHORT,
+                is LiveWallpaperModel -> {
+                    val description =
+                        headlessWallpaperConnector.applyWallpaper(
+                            wallpaperModel,
+                            WallpaperDestination.BOTH,
                         )
-                        .show()
-                    false
+                    if (description == null) {
+                        Log.e(
+                            TAG,
+                            "Failed to retrieve wallpaper description from headless connector.",
+                        )
+                        return false
+                    }
+
+                    val sourceLiveData = wallpaperModel.liveWallpaperData
+                    val updatedLiveData = sourceLiveData.copy(description = description)
+                    val updatedWallpaperModel =
+                        wallpaperModel.copy(liveWallpaperData = updatedLiveData)
+
+                    wallpaperRepository.setLiveWallpaper(
+                        setWallpaperEntryPoint = StyleEnums.SET_WALLPAPER_ENTRY_POINT_UNSPECIFIED,
+                        destination = WallpaperDestination.BOTH,
+                        wallpaperModel = updatedWallpaperModel,
+                    )
+                    refreshCategoryWallpapers(wallpaperModel.commonWallpaperData.id.collectionId)
+                    true
                 }
                 is WallpaperModel.StaticWallpaperModel -> {
                     val asset = wallpaperModel.staticWallpaperData.asset
@@ -101,24 +130,12 @@ constructor(
                         asset.decodeRawDimensions()
                             ?: run {
                                 Log.e(TAG, "Failed decoding dimensions")
-                                Toast.makeText(
-                                        context,
-                                        R.string.set_wallpaper_error_message,
-                                        Toast.LENGTH_SHORT,
-                                    )
-                                    .show()
                                 return false
                             }
                     val bitmap =
                         asset.decodeBitmap(dimensions)
                             ?: run {
                                 Log.e(TAG, "Failed decoding bitmap")
-                                Toast.makeText(
-                                        context,
-                                        R.string.set_wallpaper_error_message,
-                                        Toast.LENGTH_SHORT,
-                                    )
-                                    .show()
                                 return false
                             }
 
@@ -134,18 +151,11 @@ constructor(
                         fullPreviewCropModels = null,
                     )
                     refreshCategoryWallpapers(wallpaperModel.commonWallpaperData.id.collectionId)
-                    Toast.makeText(
-                            context,
-                            R.string.wallpaper_set_successfully_message,
-                            Toast.LENGTH_SHORT,
-                        )
-                        .show()
                     true
                 }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to set wallpaper directly", e)
-            Toast.makeText(context, R.string.set_wallpaper_error_message, Toast.LENGTH_SHORT).show()
             false
         }
     }
