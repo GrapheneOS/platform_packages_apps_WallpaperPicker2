@@ -28,8 +28,7 @@ sealed class CategoryWallpapersItemViewModel {
      *
      * @property title The title text to display in the primary header.
      */
-    data class PrimaryHeaderViewModelCategory(val title: String) :
-        CategoryWallpapersItemViewModel()
+    data class PrimaryHeaderViewModelCategory(val title: String) : CategoryWallpapersItemViewModel()
 
     /**
      * Represents the secondary header section which holds any secondary label on the Wallpapers
@@ -51,27 +50,32 @@ sealed class CategoryWallpapersItemViewModel {
     ) : CategoryWallpapersItemViewModel()
 
     /**
-     * Represents a section that holds plain wallpaper thumbnails
-     *
-     * @property thumbnailAssets A list of [ThumbnailsViewModelCategory] representing the thumbnails
-     *   to display.
-     */
-    data class PlainThumbnailsViewModelCategory(
-        val thumbnailAssets: List<ThumbnailsViewModelCategory>
-    ) : CategoryWallpapersItemViewModel()
-
-    /**
      * Represents a section that holds a single thumbnail preview of a wallpaper or template.
      *
      * @property thumbnailAsset The [Asset] associated with the thumbnail.
      * @property title An optional title associated with the thumbnail.
      * @property contentDescription An optional content description for accessibility.
-     * @property onSectionClicked An optional callback invoked when the thumbnail is clicked.
+     * @property onClick An optional callback invoked when the thumbnail is clicked.
      */
     data class ThumbnailsViewModelCategory(
         val thumbnailAsset: Asset,
         val title: String?,
         val contentDescription: String?,
-        val onSectionClicked: (() -> Unit)? = null,
+        val isApplied: Boolean = false,
+        val isDownloadable: Boolean = false,
+        val onClick: (() -> Unit)? = null,
+    ) : CategoryWallpapersItemViewModel()
+
+    /**
+     * Represents an un-styled list of wallpaper thumbnails.
+     *
+     * @property thumbnails A list of [ThumbnailsViewModelCategory] objects that belong to this
+     *   group.
+     * @property areTilesLarge A boolean indicating whether the thumbnails in this row should be
+     *   rendered using the larger, "featured" tile size or the regular size.
+     */
+    data class PlainThumbnailsViewModelCategory(
+        val thumbnails: List<ThumbnailsViewModelCategory>,
+        val areTilesLarge: Boolean,
     ) : CategoryWallpapersItemViewModel()
 }

@@ -21,6 +21,11 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
+filegroup {
+    name: "WallpaperPicker2_proguard_flags",
+    srcs: ["proguard.flags"],
+}
+
 android_library {
     name: "WallpaperPicker2Lib",
     platform_apis: true,
@@ -31,9 +36,11 @@ android_library {
         "androidx.cardview_cardview",
         "androidx-constraintlayout_constraintlayout",
         "androidx.exifinterface_exifinterface",
+        "androidx.interpolator_interpolator",
         "androidx.lifecycle_lifecycle-livedata-ktx",
         "androidx.lifecycle_lifecycle-runtime-ktx",
         "androidx.recyclerview_recyclerview",
+        "androidx.slice_slice-core",
         "androidx.slice_slice-view",
         "androidx.transition_transition-ktx",
         "androidx.viewpager2_viewpager2",
@@ -80,11 +87,14 @@ android_library {
         "grpc-java-stub",
         "grpc-java-binder",
         "PlatformComposeSceneTransitionLayout",
+        "dynamiccolors",
     ],
 
     resource_dirs: [
         "res",
     ],
+    // Required to be able to reference flags in XML files.
+    flags_packages: ["com_android_wallpaper_flags"],
 
     srcs: [
         "src/**/*.java",
@@ -92,7 +102,7 @@ android_library {
     ],
 
     optimize: {
-        enabled: false,
+        proguard_flags_files: [":WallpaperPicker2_proguard_flags"],
     },
 
     kotlincflags: ["-Xjvm-default=all"],
@@ -106,53 +116,29 @@ android_library {
     ],
 }
 
-// Production-only files that should be excluded in tests.
-filegroup {
-    name: "WallpaperPicker2_src_prod",
-    visibility: [":__subpackages__"],
-    srcs: ["src_override/com/android/wallpaper/picker/WallpapersApplication.java"],
-}
-
 java_library {
     name: "WallpaperPicker2OverridesLib",
     srcs: [
         "src_override/**/*.java",
         "src_override/**/*.kt",
     ],
-    exclude_srcs: [
-        ":WallpaperPicker2_src_prod",
-    ],
     libs: [
         "WallpaperPicker2Lib",
         "hilt_android",
     ],
 }
 
-java_library {
-    name: "WallpaperPicker2ApplicationLib",
-    srcs: [":WallpaperPicker2_src_prod"],
-    libs: [
-        "WallpaperPicker2Lib",
-        "WallpaperPicker2OverridesLib",
-        "hilt_android",
-    ],
-}
-
-filegroup {
+android_library {
     name: "WallpaperPicker2_Manifest",
-    srcs: [
-        "AndroidManifest.xml",
-    ],
+    manifest: "AndroidManifest.xml",
+    // Required to be able to reference flags in XML files.
+    flags_packages: ["com_android_wallpaper_flags"],
 }
 
 java_defaults {
     name: "WallpaperPicker2_defaults",
 
     certificate: "",
-
-    optimize: {
-        enabled: false,
-    },
 
     kotlincflags: ["-Xjvm-default=all"],
     privileged: true,
@@ -183,9 +169,17 @@ android_app {
     package_name: "com.android.wallpaper",
 
     defaults: ["WallpaperPicker2_defaults_with_overrides"],
-    manifest: ":WallpaperPicker2_Manifest",
-
+    srcs: [
+        "src_app/**/*.java",
+        "src_app/**/*.kt",
+    ],
+    manifest: "AndroidManifest.xml",
+    resource_dirs: [],
     platform_apis: true,
     overrides: ["WallpaperPicker"],
-    static_libs: ["WallpaperPicker2ApplicationLib"],
+    optimize: {
+        enabled: true,
+        optimize: true,
+        shrink_resources: true,
+    },
 }

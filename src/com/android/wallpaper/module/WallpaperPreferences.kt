@@ -17,6 +17,7 @@ package com.android.wallpaper.module
 
 import android.app.WallpaperColors
 import android.app.WallpaperManager.SetWallpaperFlags
+import android.app.wallpaper.WallpaperDescription
 import android.graphics.Bitmap
 import android.graphics.Point
 import android.graphics.Rect
@@ -416,11 +417,20 @@ interface WallpaperPreferences {
         wallpaperModel: LiveWallpaperModel,
     )
 
+    /** Removes any recent live wallpaper entries matching the given description. */
+    fun removeRecentWallpaper(description: WallpaperDescription) {}
+
     /** Sets whether the preview tooltip should be shown. */
     fun setHasSmallPreviewTooltipBeenShown(hasTooltipBeenShown: Boolean)
 
     /** Gets whether the preview tooltip should be shown. */
     fun getHasSmallPreviewTooltipBeenShown(): Boolean
+
+    /** Sets whether the homepage preview tooltip should be shown. */
+    fun setHasHomepagePreviewTooltipBeenShown(hasTooltipBeenShown: Boolean)
+
+    /** Gets whether the homepage preview tooltip should be shown. */
+    fun getHasHomepagePreviewTooltipBeenShown(): Boolean
 
     /** Sets whether the preview tooltip should be shown. */
     fun setHasFullPreviewTooltipBeenShown(hasTooltipBeenShown: Boolean)

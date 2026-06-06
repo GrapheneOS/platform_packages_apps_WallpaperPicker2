@@ -52,7 +52,7 @@
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
             android:text="@string/more_photos"
-            android:textColor="@color/system_on_primary"
+            android:textColor="@color/materialColorOnPrimary"
             android:background="@drawable/button_rounded_corners"
             android:layout_alignParentEnd="true"
             android:layout_alignParentTop="true"
@@ -81,5 +81,11 @@
         android:orientation="horizontal"
         android:nestedScrollingEnabled="false"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/category_wallpaper_tiles_desktop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
 
 </LinearLayout>

@@ -17,7 +17,7 @@
     <item>
         <shape android:shape="oval">
             <size android:width="32dp" android:height="32dp" />
-            <solid android:color="@color/system_secondary" />
+            <solid android:color="@color/materialColorSecondary" />
         </shape>
     </item>
     <item android:drawable="@drawable/ic_check_wallpaper_32dp" android:gravity="fill" />

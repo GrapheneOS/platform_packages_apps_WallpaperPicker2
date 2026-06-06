@@ -17,8 +17,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipChildren="false"
-    android:importantForAccessibility="no">
+    android:clipChildren="false">
 
     <com.android.wallpaper.picker.preview.ui.view.FullPreviewFrameLayout
         android:id="@+id/wallpaper_preview_crop"
@@ -34,6 +33,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipChildren="true"
+            android:foreground="?attr/selectableItemBackground"
             android:contentDescription="@string/wallpaper_preview_card_content_description">
 
             <com.android.wallpaper.picker.common.preview.ui.view.CustomizationSurfaceView
@@ -47,6 +47,12 @@
                 android:layout_height="match_parent"
                 android:importantForAccessibility="noHideDescendants" />
 
+            <androidx.compose.ui.platform.ComposeView
+                android:id="@+id/alternative_workspace_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
             <View
                 android:id="@+id/preview_scrim"
                 android:layout_width="match_parent"
@@ -55,5 +61,14 @@
                 android:importantForAccessibility="noHideDescendants"
                 android:visibility="gone" />
         </com.android.wallpaper.picker.customization.ui.view.DeviceRadiusPreviewCardView>
+
+        <ViewStub
+            android:id="@+id/edit_tooltip_stub"
+            android:inflatedId="@+id/edit_tooltip"
+            android:layout="@layout/edit_tooltip_layout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center" />
+
     </com.android.wallpaper.picker.preview.ui.view.FullPreviewFrameLayout>
 </com.android.wallpaper.picker.DisplayAspectRatioFrameLayout>

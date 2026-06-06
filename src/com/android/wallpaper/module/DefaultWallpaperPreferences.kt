@@ -886,19 +886,22 @@ constructor(@ApplicationContext private val context: Context) : WallpaperPrefere
             WallpaperPersister.DEST_HOME_SCREEN -> {
                 setHomeWallpaperCollectionId(collectionId!!)
                 setHomeWallpaperRemoteId(wallpaperId)
+                setHomeWallpaperEffects(null)
             }
             WallpaperPersister.DEST_LOCK_SCREEN -> {
                 setLockWallpaperCollectionId(collectionId!!)
                 setLockWallpaperRemoteId(wallpaperId!!)
+                setLockWallpaperEffects(null)
             }
             WallpaperPersister.DEST_BOTH -> {
                 setHomeWallpaperCollectionId(collectionId!!)
                 setHomeWallpaperRemoteId(wallpaperId)
                 setLockWallpaperCollectionId(collectionId)
                 setLockWallpaperRemoteId(wallpaperId!!)
+                setHomeWallpaperEffects(null)
+                setLockWallpaperEffects(null)
             }
         }
-        setHomeWallpaperEffects(null)
     }
 
     override fun storeLatestWallpaper(
@@ -953,6 +956,23 @@ constructor(@ApplicationContext private val context: Context) : WallpaperPrefere
     override fun getHasSmallPreviewTooltipBeenShown(): Boolean {
         return sharedPrefs.getBoolean(
             WallpaperPreferenceKeys.KEY_HAS_SMALL_PREVIEW_TOOLTIP_BEEN_SHOWN,
+            false,
+        )
+    }
+
+    override fun setHasHomepagePreviewTooltipBeenShown(hasTooltipBeenShown: Boolean) {
+        sharedPrefs
+            .edit()
+            .putBoolean(
+                WallpaperPreferenceKeys.KEY_HAS_HOMEPAGE_PREVIEW_TOOLTIP_BEEN_SHOWN,
+                hasTooltipBeenShown,
+            )
+            .apply()
+    }
+
+    override fun getHasHomepagePreviewTooltipBeenShown(): Boolean {
+        return sharedPrefs.getBoolean(
+            WallpaperPreferenceKeys.KEY_HAS_HOMEPAGE_PREVIEW_TOOLTIP_BEEN_SHOWN,
             false,
         )
     }

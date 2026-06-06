@@ -34,7 +34,7 @@ class BasePreviewInteractor
 @Inject
 constructor(
     basePreviewRepository: BasePreviewRepository,
-    wallpaperRepository: WallpaperRepository2,
+    private val wallpaperRepository: WallpaperRepository2,
 ) {
     private val previewingWallpaper: StateFlow<WallpaperModel?> =
         basePreviewRepository.wallpaperModel
@@ -50,4 +50,11 @@ constructor(
                 currentWallpapers
             }
         }
+
+    val hasHomepagePreviewTooltipBeenShown: StateFlow<Boolean> =
+        wallpaperRepository.hasHomepagePreviewTooltipBeenShown
+
+    fun dismissTooltip() {
+        wallpaperRepository.setHasHomepagePreviewTooltipBeenShown(true)
+    }
 }

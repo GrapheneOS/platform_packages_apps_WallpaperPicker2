@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2019 The Android Open Source Project
+<?xml version="1.0" encoding="utf-8"?><!-- Copyright (C) 2019 The Android Open Source Project
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -16,22 +15,24 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.android.wallpaper">
 
-    <uses-permission android:name="android.permission.CUSTOMIZE_SYSTEM_UI" />
-    <application
-        android:name="com.android.wallpaper.picker.WallpapersApplication">
+    <application android:name="com.android.wallpaper.picker.WallpapersApplication">
+        <activity
+            android:name="com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity"
+            android:resizeableActivity="false" />
+
+        <activity
+            android:name="com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity"
+            android:resizeableActivity="false"
+            android:theme="@style/WallpaperTheme.NoBackground" />
+
         <uses-library android:name="android.test.runner" />
-
-        <activity android:name="com.android.wallpaper.picker.PreviewActivity"
-            android:resizeableActivity="false">
-        </activity>
-
-        <activity android:name="com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity"
-            android:resizeableActivity="false">
-        </activity>
     </application>
 
-    <instrumentation android:name="com.android.wallpaper.CustomTestRunner"
-        android:targetPackage="com.android.wallpaper"
-        android:label="Tests for WallpaperPicker2" />
+    <instrumentation
+        android:name="com.android.wallpaper.CustomTestRunner"
+        android:label="Tests for WallpaperPicker2"
+        android:targetPackage="com.android.wallpaper" />
+
+    <uses-permission android:name="android.permission.CUSTOMIZE_SYSTEM_UI" />
 
 </manifest>

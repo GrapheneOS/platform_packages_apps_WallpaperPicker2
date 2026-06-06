@@ -18,6 +18,5 @@ package com.android.customization.picker.icon.shared.model
 
 interface IconStyle {
     val nameResId: Int
-
-    fun getIsThemedIcon(): Boolean
+    val loggingId: Int
 }

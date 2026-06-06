@@ -182,6 +182,16 @@
       Wallpaper will change automatically every day
     </string>
 
+    <!-- Content description for lists which can be collapse. [CHAR LIMIT=none] -->
+    <string name="collapse_content_description">
+      Collapse
+    </string>
+
+    <!-- Content description for lists which can be expanded. [CHAR LIMIT=none] -->
+    <string name="expand_content_description">
+      Expand
+    </string>
+
     <!-- Label for a button linking to Android Settings. [CHAR LIMIT=50] -->
     <string name="settings_button_label">
       Settings
@@ -276,7 +286,7 @@
     <string name="full_preview_check_button_description">Done editing wallpaper</string>
 
     <!-- Content description for a suggestion chip. [CHAR LIMIT=none] -->
-    <string name="suggestion_chip_close_button_description">Close theme pack</string>
+    <string name="suggestion_chip_close_button_description">Close theme pack announcement</string>
 
     <!-- Message shown to user in a progress dialog when the app is in the process of refreshing the
          daily wallpaper. [CHAR LIMIT=none] -->
@@ -432,6 +442,9 @@
     <!-- Error message advising user to exit our of split screen in order to see preview. [CHAR_LIMIT=NONE] -->
     <string name="wallpaper_exit_split_screen">Please exit split screen mode and try again</string>
 
+    <!-- Error message advising user that an unexpected error occurred when trying to display a wallpaper preview. [CHAR_LIMIT=NONE] -->
+    <string name="wallpaper_preview_error">Unable to display wallpaper preview</string>
+
     <!-- Label for set wallpaper dialog positive button to set new wallpaper. [CHAR LIMIT=30] -->
     <string name="set_wallpaper_dialog_set_button">Set</string>
 
@@ -564,7 +577,7 @@
 
     [CHAR LIMIT=128].
     -->
-    <string name="view_all_wallpapers">>\nView all</string>
+    <string name="view_all_wallpapers">View all</string>
 
     <!--
     Label for button that lets the user navigate to a full-screen experience of selecting
@@ -573,6 +586,13 @@
     [CHAR LIMIT=128].
     -->
     <string name="wallpapers">Wallpapers</string>
+
+    <!--
+    Label for the button to expand the promotional carousel showing the new picker features.
+
+    [CHAR LIMIT=128].
+    -->
+    <string name="featured">Featured</string>
 
     <!--
      Accessibility label for recent wallpaper collection items
@@ -595,6 +615,13 @@
     [CHAR LIMIT=128].
     -->
     <string name="small_preview_tooltip">Tap to edit your photo</string>
+
+    <!--
+     Tooltip label that appears over the wallpaper preview in desktop streamline mode.
+
+    [CHAR LIMIT=128].
+    -->
+    <string name="desktop_preview_tooltip">Select to edit</string>
 
     <!--
      Tooltip label that appears over the full wallpaper preview, where a user can adjust the

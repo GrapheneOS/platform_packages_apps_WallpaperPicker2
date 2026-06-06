@@ -33,7 +33,7 @@
             android:id="@+id/image"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="?android:textColorSecondary"
+            android:background="@color/materialColorOnSurfaceVariant"
             android:scaleType="centerCrop" />
 
         <ImageView
@@ -52,6 +52,6 @@
         android:gravity="center"
         android:maxLines="1"
         android:minHeight="@dimen/grid_item_category_label_minimum_height"
-        android:textColor="@color/system_on_surface"
+        android:textColor="@color/materialColorOnSurface"
         tools:text="Wallpaper category" />
 </LinearLayout>

@@ -1,0 +1,3 @@
+# Improves inlining by allowing ProGuard to make fields/methods accessed
+# by the inlined method visible.
+-allowaccessmodification

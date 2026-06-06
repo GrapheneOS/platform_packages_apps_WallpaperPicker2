@@ -33,7 +33,7 @@
     <string name="choose_a_wallpaper_section_title" msgid="1009823506890453891">"कोई वॉलपेपर चुनें"</string>
     <string name="choose_a_curated_photo_section_title" msgid="7360675459203465887">"सुझाई गई फ़ोटो"</string>
     <string name="creative_wallpaper_title" msgid="3581650238648981372">"वॉलपेपर बनाएं"</string>
-    <string name="wallpaper_studio_title" msgid="4521517442580329214">"Wallpaper Studio"</string>
+    <string name="wallpaper_studio_title" msgid="4521517442580329214">"वॉलपेपर स्टूडियो"</string>
     <string name="home_screen_message" msgid="106444102822522813">"होम स्क्रीन"</string>
     <string name="lock_screen_message" msgid="1534506081955058013">"लॉक स्‍क्रीन"</string>
     <string name="home_and_lock_short_label" msgid="2937922943541927983">"होम स्क्रीन और लॉक स्क्रीन पर"</string>
@@ -56,6 +56,8 @@
     <string name="start_rotation_progress_message" msgid="7872623873682262083">"पहला वॉलपेपर डाउनलोड हो रहा है…"</string>
     <string name="start_rotation_error_message" msgid="3053799836719618972">"पहला वॉलपेपर डाउनलोड नहीं हो पा रहा है. कृपया अपनी नेटवर्क सेटिंग जाँचें और फिर से कोशिश करें."</string>
     <string name="start_rotation_dialog_body" msgid="7903554799046364916">"वॉलपेपर रोज़ अपने आप बदल जाएगा"</string>
+    <string name="collapse_content_description" msgid="47845329734521980">"छोटा करें"</string>
+    <string name="expand_content_description" msgid="2422558308356416382">"बड़ा करें"</string>
     <string name="settings_button_label" msgid="8724734130079207955">"सेटिंग"</string>
     <string name="explore" msgid="7468719504199497281">"ज़्यादा जानें"</string>
     <string name="next_wallpaper" msgid="3911873152952596232">"अगला वॉलपेपर"</string>
@@ -77,8 +79,7 @@
     <string name="folded_device_state_description" msgid="4972608448265616264">"डिवाइस फ़ोल्ड किया गया"</string>
     <string name="unfolded_device_state_description" msgid="3071975681472460627">"डिवाइस अनफ़ोल्ड किया गया"</string>
     <string name="full_preview_check_button_description" msgid="700484353763952975">"वॉलपेपर में बदलाव हो गया"</string>
-    <!-- no translation found for suggestion_chip_close_button_description (7851748639476922658) -->
-    <skip />
+    <string name="suggestion_chip_close_button_description" msgid="7063924604587228866">"थीम पैक की सूचना बंद करें"</string>
     <string name="refreshing_daily_wallpaper_dialog_message" msgid="1975910873362855761">"रोज़ बदलने वाला वॉलपेपर रीफ़्रेश हो रहा है…"</string>
     <string name="refresh_daily_wallpaper_failed_message" msgid="4749879993812557166">"रोज़ बदलने वाला वॉलपेपर रीफ़्रेश नहीं हो पा रहा है. कृपया अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें."</string>
     <string name="on_device_wallpapers_category_title" msgid="805819102071369004">"डिवाइस पर पहले से मौजूद वॉलपेपर"</string>
@@ -119,6 +120,7 @@
     <string name="home_wallpaper_preview_card_content_description" msgid="4059418716070821630">"होम स्क्रीन पर दिखने वाले वॉलपेपर की झलक"</string>
     <string name="collection_not_exist_msg" msgid="3504852962885064842">"वॉलपेपर का संग्रह मौजूद नहीं है"</string>
     <string name="wallpaper_exit_split_screen" msgid="1928870664619591636">"स्प्लिट स्क्रीन मोड बंद करके, दोबारा कोशिश करें"</string>
+    <string name="wallpaper_preview_error" msgid="8230796042388952229">"वॉलपेपर की झलक नहीं दिखाई जा सकी"</string>
     <string name="set_wallpaper_dialog_set_button" msgid="5760149969510325088">"सेट करें"</string>
     <string name="cancel" msgid="4970902691067201584">"रद्द करें"</string>
     <string name="hide_ui_preview_text" msgid="6766076482511252295">"यूज़र इंटरफ़ेस की झलक छिपाएं"</string>
@@ -147,11 +149,13 @@
     <string name="reset_confirmation_dialog_title" msgid="3391905685838213712">"क्या आपको बदलाव रीसेट करने हैं?"</string>
     <string name="reset_confirmation_dialog_message" msgid="888669268626289603">"आपके बदलाव सेव नहीं किए जाएंगे"</string>
     <string name="more_wallpapers" msgid="8116268433411881705">"कुछ और वॉलपेपर"</string>
-    <string name="view_all_wallpapers" msgid="1555854274767599522">"&gt;\nसभी देखें"</string>
+    <string name="view_all_wallpapers" msgid="4480657694212439906">"सभी देखें"</string>
     <string name="wallpapers" msgid="7133442512006469886">"वॉलपेपर"</string>
+    <string name="featured" msgid="4849103753187453107">"चुनिंदा"</string>
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"%1$s, %2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"वॉलपेपर"</string>
     <string name="small_preview_tooltip" msgid="1920430079013352071">"फ़ोटो में बदलाव करने के लिए उस पर टैप करें"</string>
+    <string name="desktop_preview_tooltip" msgid="4357421684112142371">"बदलाव करने के लिए चुनें"</string>
     <string name="full_preview_tooltip" msgid="4648994028015322759">"फ़ोटो की पोज़िशन अडजस्ट करें, उसे स्केल करें, और सही ऐंगल पर लाएं"</string>
     <string name="discard_changes_dialog_message" msgid="8462485277292103457">"क्या आपको बदलाव खारिज करने हैं?"</string>
     <string name="discard_changes_dialog_button_keep_editing" msgid="9118931326834547216">"बदलाव करना जारी रखें"</string>

@@ -35,7 +35,7 @@ import com.android.wallpaper.testing.FakeWallpaperClient
 import com.android.wallpaper.testing.ShadowWallpaperInfo
 import com.android.wallpaper.testing.TestInjector
 import com.android.wallpaper.testing.TestWallpaperPreferences
-import com.android.wallpaper.testing.WallpaperModelUtils
+import com.android.wallpaper.testing.WallpaperModelTestUtils
 import com.android.wallpaper.testing.collectLastValue
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -44,7 +44,6 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -95,6 +94,7 @@ class StaticPreviewViewModelTest {
                 client = wallpaperClient,
                 broadcastDispatcher = broadcastDispatcher,
                 backgroundDispatcher = testDispatcher,
+                preferences = wallpaperPreferences,
             )
         basePreviewRepository = BasePreviewRepository()
         interactor = BasePreviewInteractor(basePreviewRepository, wallpaperRepository)
@@ -126,12 +126,12 @@ class StaticPreviewViewModelTest {
     fun homeStaticWallpaperModel_withStaticHomeScreenAndNoPreviewWallpaper_shouldEmitHomeScreen() {
         testScope.runTest {
             val homeStaticWallpaperModel =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "homeWallpaperId",
                     collectionId = "homeCollection",
                 )
             val lockStaticWallpaperModel =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "lockWallpaperId",
                     collectionId = "lockCollection",
                 )
@@ -163,7 +163,7 @@ class StaticPreviewViewModelTest {
             // ShadowWallpaperInfo allows the creation of this object
             val wallpaperInfo = WallpaperInfo(appContext, resolveInfo)
             val liveWallpaperModel =
-                WallpaperModelUtils.getLiveWallpaperModel(
+                WallpaperModelTestUtils.getLiveWallpaperModel(
                     wallpaperId = "liveWallpaperId",
                     collectionId = "liveCollection",
                     systemWallpaperInfo = wallpaperInfo,
@@ -182,12 +182,12 @@ class StaticPreviewViewModelTest {
     fun lockStaticWallpaperModel_withStaticLockScreenAndNoPreviewWallpaper_shouldEmitLockScreen() {
         testScope.runTest {
             val homeStaticWallpaperModel =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "homeWallpaperId",
                     collectionId = "homeCollection",
                 )
             val lockStaticWallpaperModel =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "lockWallpaperId",
                     collectionId = "lockCollection",
                 )
@@ -209,7 +209,7 @@ class StaticPreviewViewModelTest {
     fun lockStaticWallpaperModel_withNullLockScreenAndNoPreviewWallpaper_shouldEmitNull() {
         testScope.runTest {
             val homeStaticWallpaperModel =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "homeWallpaperId",
                     collectionId = "homeCollection",
                 )
@@ -228,7 +228,7 @@ class StaticPreviewViewModelTest {
         testScope.runTest {
             val staticWallpaperModel = collectLastValue(viewModel.staticWallpaperModel)
             val testStaticWallpaperModel =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testWallpaperId",
                     collectionId = "testCollection",
                 )
@@ -256,7 +256,7 @@ class StaticPreviewViewModelTest {
             // ShadowWallpaperInfo allows the creation of this object
             val wallpaperInfo = WallpaperInfo(appContext, resolveInfo)
             val liveWallpaperModel =
-                WallpaperModelUtils.getLiveWallpaperModel(
+                WallpaperModelTestUtils.getLiveWallpaperModel(
                     wallpaperId = "testWallpaperId",
                     collectionId = "testCollection",
                     systemWallpaperInfo = wallpaperInfo,
@@ -275,7 +275,7 @@ class StaticPreviewViewModelTest {
             val cropHints = listOf(Point(1000, 1000) to Rect(100, 200, 300, 400))
             val cropHintsInfo = cropHints.associate { createPreviewCropModel(it.first, it.second) }
             val testStaticWallpaperModel =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testWallpaperId",
                     collectionId = "testCollection",
                     cropHints = cropHints.toMap(),
@@ -299,13 +299,13 @@ class StaticPreviewViewModelTest {
             val cropHints2 = listOf(Point(1500, 1500) to Rect(200, 400, 600, 800))
             val cropHintsInfo = cropHints2.associate { createPreviewCropModel(it.first, it.second) }
             val testStaticWallpaperModel1 =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testWallpaperId",
                     collectionId = "testCollection",
                     cropHints = cropHints1.toMap(),
                 )
             val testStaticWallpaperModel2 =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testWallpaperId",
                     collectionId = "testCollection",
                     cropHints = cropHints2.toMap(),
@@ -328,7 +328,7 @@ class StaticPreviewViewModelTest {
         testScope.runTest {
             val lowResBitmap = collectLastValue(viewModel.lowResBitmap)
             val testStaticWallpaperModel =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testWallpaperId",
                     collectionId = "testCollection",
                 )
@@ -345,7 +345,7 @@ class StaticPreviewViewModelTest {
         testScope.runTest {
             val fullResWallpaperViewModel = collectLastValue(viewModel.fullResWallpaperViewModel)
             val testStaticWallpaperModel =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testWallpaperId",
                     collectionId = "testCollection",
                 )
@@ -365,7 +365,7 @@ class StaticPreviewViewModelTest {
         testScope.runTest {
             val fullResWallpaperViewModel = collectLastValue(viewModel.fullResWallpaperViewModel)
             val testStaticWallpaperModel =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testWallpaperId",
                     collectionId = "testCollection",
                 )
@@ -395,7 +395,7 @@ class StaticPreviewViewModelTest {
             val subsamplingScaleImageViewModel =
                 collectLastValue(viewModel.subsamplingScaleImageViewModel)
             val testStaticWallpaperModel =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testWallpaperId",
                     collectionId = "testCollection",
                 )

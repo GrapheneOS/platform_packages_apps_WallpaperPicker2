@@ -167,7 +167,10 @@ class FullPreviewFragment : Hilt_FullPreviewFragment() {
         return if (useLightToolbarOverride) {
             ContextCompat.getColor(requireContext(), android.R.color.system_on_primary_light)
         } else {
-            ContextCompat.getColor(requireContext(), R.color.system_on_surface)
+            ContextCompat.getColor(
+                requireContext(),
+                com.android.systemui.dynamiccolors.R.color.materialColorOnSurface,
+            )
         }
     }
 

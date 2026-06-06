@@ -15,6 +15,7 @@
  */
 package com.android.wallpaper.picker.preview.ui
 
+import android.app.ActivityManager
 import android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM
 import android.content.Context
 import android.content.Intent
@@ -41,6 +42,7 @@ import com.android.wallpaper.picker.AppbarFragment
 import com.android.wallpaper.picker.BasePreviewActivity
 import com.android.wallpaper.picker.category.ui.viewmodel.CategoriesViewModel
 import com.android.wallpaper.picker.common.preview.data.repository.PersistentWallpaperModelRepository
+import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.di.modules.MainDispatcher
 import com.android.wallpaper.picker.preview.data.repository.CreativeEffectsRepository
@@ -51,10 +53,13 @@ import com.android.wallpaper.picker.preview.ui.fragment.SmallPreviewFragment
 import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewActionsViewModel.Companion.getEditActivityIntent
 import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewActionsViewModel.Companion.isNewCreativeWallpaper
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
+import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.Companion.PreviewScreen
 import com.android.wallpaper.util.ActivityUtils
 import com.android.wallpaper.util.DisplayUtils
+import com.android.wallpaper.util.LaunchSourceUtils.WALLPAPER_LAUNCH_SOURCE
 import com.android.wallpaper.util.WallpaperConnection
 import com.android.wallpaper.util.converter.WallpaperModelFactory
+import com.android.wallpaper.util.wallpaperconnection.LiveWallpaperConnectionUtils
 import com.android.wallpaper.util.wallpaperconnection.WallpaperConnectionUtils
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -76,24 +81,39 @@ class WallpaperPreviewActivity :
     @Inject lateinit var liveWallpaperDownloader: LiveWallpaperDownloader
     @MainDispatcher @Inject lateinit var mainScope: CoroutineScope
     @Inject lateinit var wallpaperConnectionUtils: WallpaperConnectionUtils
+    // Lazily instantiated via dagger.Lazy to ensure LiveWallpaperConnectionUtils is only created if
+    // isRefactorWallpaperPreviewScreenEnabled is true.
+    @Inject lateinit var liveWallpaperConnectionUtils: dagger.Lazy<LiveWallpaperConnectionUtils>
 
     private var refreshCreativeCategories: Boolean? = null
 
     private val wallpaperPreviewViewModel: WallpaperPreviewViewModel by viewModels()
     private val categoriesViewModel: CategoriesViewModel by viewModels()
 
-    private val isNewPickerUi = BaseFlags.get().isNewPickerUi()
-    private val isRefactorWallpaperPreviewScreenEnabled =
-        BaseFlags.get().isRefactorWallpaperPreviewScreenEnabled()
-
     private var isFirstRun = false
     private var navigateToExtendedWallpaperEffects: Boolean? = null
+
+    private var isRefactorWallpaperPreviewScreenEnabled = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isFirstRun = savedInstanceState == null
 
         window.requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS)
         super.onCreate(savedInstanceState)
+
+        wallpaperPreviewViewModel.isNewTask = intent.getBooleanExtra(IS_NEW_TASK, false)
+        val baseFlags = BaseFlags.get(this)
+        if (wallpaperPreviewViewModel.isNewTask && !baseFlags.enableMagicFlow()) {
+            // Only exclude activity from recents when the activity is started as a new task and
+            // when enable cat smile is false.
+            val activityManager = getSystemService(ActivityManager::class.java)
+            val currentTask =
+                activityManager?.appTasks?.firstOrNull { it.taskInfo?.taskId == taskId }
+            currentTask?.setExcludeFromRecents(true)
+        }
+
+        isRefactorWallpaperPreviewScreenEnabled =
+            baseFlags.isRefactorWallpaperPreviewScreenEnabled()
         enforcePortraitForHandheldAndFoldedDisplay()
         wallpaperPreviewViewModel.updateDisplayConfiguration()
         wallpaperPreviewViewModel.setIsWallpaperColorPreviewEnabled(
@@ -111,32 +131,28 @@ class WallpaperPreviewActivity :
 
         refreshCreativeCategories = intent.getBooleanExtra(SHOULD_CATEGORY_REFRESH, false)
 
-        val wallpaper: WallpaperModel =
-            if (isNewPickerUi) {
-                val model =
-                    if (!isFirstRun) {
-                        wallpaperPreviewViewModel.wallpaper.value
-                    } else {
-                        persistentWallpaperModelRepository.wallpaperModel.value
+        val wallpaper =
+            if (isFirstRun) {
+                    (persistentWallpaperModelRepository.wallpaperModel.value
                             ?: intent
                                 .getParcelableExtra(EXTRA_WALLPAPER_INFO, WallpaperInfo::class.java)
-                                ?.convertToWallpaperModel()
-                    }
-                persistentWallpaperModelRepository.cleanup()
-                model
-            } else {
-                intent
-                    .getParcelableExtra(EXTRA_WALLPAPER_INFO, WallpaperInfo::class.java)
-                    ?.convertToWallpaperModel()
-            } ?: throw IllegalStateException("No wallpaper for previewing")
-        if (isFirstRun) {
-            wallpaperPreviewRepository.setWallpaperModel(wallpaper)
-        }
+                                ?.convertToWallpaperModel())
+                        ?.also { wallpaperPreviewRepository.setWallpaperModel(it) }
+                        ?: run {
+                            Log.e(TAG, "No wallpaper for previewing on first launch")
+                            showToastAndFinish(R.string.wallpaper_preview_error)
+                            return
+                        }
+                } else {
+                    wallpaperPreviewViewModel.wallpaper.value
+                }
+                .also { persistentWallpaperModelRepository.cleanup() }
 
         val navController =
             (supportFragmentManager.findFragmentById(R.id.wallpaper_preview_nav_host)
                     as NavHostFragment)
                 .navController
+
         val graph =
             navController.navInflater.inflate(
                 if (isRefactorWallpaperPreviewScreenEnabled)
@@ -153,7 +169,7 @@ class WallpaperPreviewActivity :
                     putBoolean(HIDE_SURFACES_FOR_EXIT_TRANSITION, true)
                 } else if (
                     wallpaper is WallpaperModel.LiveWallpaperModel &&
-                        wallpaper.isNewCreativeWallpaper()
+                        wallpaper.isNewCreativeWallpaper(this@WallpaperPreviewActivity)
                 ) {
                     putAll(wallpaper.getNewCreativeWallpaperArgs())
                     // For creating a new creative wallpaper, replace the default start
@@ -172,12 +188,48 @@ class WallpaperPreviewActivity :
         // Fits screen to navbar and statusbar
         WindowCompat.setDecorFitsSystemWindows(window, ActivityUtils.isSUWMode(this))
         val isAssetIdPresent = intent.getBooleanExtra(IS_ASSET_ID_PRESENT, false)
-        wallpaperPreviewViewModel.isNewTask = intent.getBooleanExtra(IS_NEW_TASK, false)
-        wallpaperPreviewViewModel.wallpaperEntryPoint =
+
+        if (baseFlags.enableMagicFlow()) {
+            val sourceTaskId =
+                intent.getIntExtra(
+                    CustomizationPickerActivity.CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID,
+                    -1,
+                )
+            if (wallpaperPreviewViewModel.isNewTask && sourceTaskId != -1) {
+                onBackPressedDispatcher.addCallback(
+                    this,
+                    object : androidx.activity.OnBackPressedCallback(true) {
+                        override fun handleOnBackPressed() {
+                            val activityManager =
+                                getSystemService(Context.ACTIVITY_SERVICE)
+                                    as android.app.ActivityManager
+                            // Get the top 2 tasks
+                            val runningTasks = activityManager.getRunningTasks(2)
+                            val shouldMoveTaskToFront =
+                                if (runningTasks.size >= 2) {
+                                    // index 0 is the current task, index 1 is the task immediately
+                                    // below it
+                                    val taskBelow = runningTasks[1]
+                                    taskBelow.taskId != sourceTaskId
+                                } else {
+                                    true
+                                }
+                            if (shouldMoveTaskToFront) {
+                                activityManager.moveTaskToFront(sourceTaskId, 0)
+                            }
+                            finishAndRemoveTask()
+                        }
+                    },
+                )
+            }
+        }
+
+        wallpaperPreviewViewModel.setWallpaperEntryPointValue(
             intent.getIntExtra(
                 WALLPAPER_ENTRYPOINT,
                 StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
             )
+        )
         val whichPreview =
             if (isAssetIdPresent) WallpaperConnection.WhichPreview.EDIT_NON_CURRENT
             else WallpaperConnection.WhichPreview.EDIT_CURRENT
@@ -220,16 +272,76 @@ class WallpaperPreviewActivity :
                 )
             }
         }
+
+        if (baseFlags.isFullscreenPreviewFlowFixEnabled(this)) {
+            if (baseFlags.isRefactorWallpaperPreviewScreenEnabled()) {
+                lifecycleScope.launch {
+                    wallpaperPreviewViewModel.shouldForceDesktopFullscreen.collect {
+                        if (it && isInMultiWindowMode) {
+                            requestFullscreen(FULLSCREEN_MODE_REQUEST_ENTER)
+                        } else if (!it && !isInMultiWindowMode) {
+                            requestFullscreen(FULLSCREEN_MODE_REQUEST_EXIT)
+                        }
+                    }
+                }
+            } else {
+                lifecycleScope.launch {
+                    wallpaperPreviewViewModel.previousAndCurrentPreviewScreen.collect { screens ->
+                        when (screens.first to screens.second) {
+                            null to PreviewScreen.FULL_PREVIEW -> {
+                                if (isInMultiWindowMode) {
+                                    // Wallpaper preview was dragged from fullscreen FULL_PREVIEW
+                                    // back
+                                    // to desktop. Go back to SMALL_PREVIEW.
+                                    wallpaperPreviewViewModel.handleBackPressed()
+                                    navController.popBackStack()
+                                }
+                            }
+
+                            PreviewScreen.SMALL_PREVIEW to PreviewScreen.FULL_PREVIEW -> {
+                                if (isInMultiWindowMode) {
+                                    // User started FULL_PREVIEW while in desktop windowing.
+                                    requestFullscreen(FULLSCREEN_MODE_REQUEST_ENTER)
+                                }
+                            }
+
+                            PreviewScreen.FULL_PREVIEW to PreviewScreen.SMALL_PREVIEW -> {
+                                if (!isInMultiWindowMode) {
+                                    // User finished FULL_PREVIEW and should go back to desktop.
+                                    requestFullscreen(FULLSCREEN_MODE_REQUEST_EXIT)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun requestFullscreen(request: Int, onError: ((Throwable) -> Unit)? = null) {
+        requestFullscreenMode(
+            request,
+            object : OutcomeReceiver<Void, Throwable> {
+                override fun onResult(result: Void) {
+                    Log.v(TAG, "requestFullscreenMode $request success")
+                }
+
+                override fun onError(t: Throwable) {
+                    Log.e(TAG, "Error requesting fullscreen mode $request", t)
+                    onError?.invoke(t)
+                }
+            },
+        )
     }
 
     override fun onEnterAnimationComplete() {
         super.onEnterAnimationComplete()
-        if (BaseFlags.get().isNewPickerUi()) {
-            val navHostFragment =
-                supportFragmentManager.findFragmentById(R.id.wallpaper_preview_nav_host)
-            (navHostFragment?.getChildFragmentManager()?.fragments?.get(0) as? SmallPreviewFragment)
-                ?.onEnterAnimationComplete()
-        }
+
+        val navHostFragment =
+            supportFragmentManager.findFragmentById(R.id.wallpaper_preview_nav_host)
+        (navHostFragment?.getChildFragmentManager()?.fragments?.firstOrNull()
+                as? SmallPreviewFragment)
+            ?.onEnterAnimationComplete()
     }
 
     override fun onUpArrowPressed() {
@@ -237,11 +349,15 @@ class WallpaperPreviewActivity :
     }
 
     override fun isUpArrowSupported(): Boolean {
-        return !ActivityUtils.isSUWMode(baseContext)
+        return BaseFlags.get(baseContext).shouldShowDesktopUi(baseContext) ||
+            !ActivityUtils.isSUWMode(baseContext)
     }
 
     override fun onResume() {
         super.onResume()
+        if (BaseFlags.get(this).isFullscreenPreviewFlowFixEnabled(this)) {
+            return
+        }
         if (isInMultiWindowMode) {
             val isWindowingModeFreeform =
                 resources.configuration.windowConfiguration.windowingMode == WINDOWING_MODE_FREEFORM
@@ -251,19 +367,7 @@ class WallpaperPreviewActivity :
                 return
             }
             if (isFirstRun && isFullscreenPreviewEnabled()) {
-                requestFullscreenMode(
-                    FULLSCREEN_MODE_REQUEST_ENTER,
-                    object : OutcomeReceiver<Void, Throwable> {
-                        override fun onResult(result: Void) {
-                            Log.v(TAG, "requestFullscreenMode success")
-                        }
-
-                        override fun onError(t: Throwable) {
-                            Log.e(TAG, "Error requesting fullscreen mode", t)
-                            showToastAndFinish()
-                        }
-                    },
-                )
+                requestFullscreen(FULLSCREEN_MODE_REQUEST_ENTER) { showToastAndFinish() }
                 // Don't dismiss the preview right away while it is still switching to fullscreen.
                 return
             }
@@ -292,15 +396,18 @@ class WallpaperPreviewActivity :
             // EffectsController is Singleton scoped. Therefore, persist state on config change
             // restart, and only destroy when activity is finishing.
             creativeEffectsRepository.destroy()
+
+            if (isRefactorWallpaperPreviewScreenEnabled) {
+                // liveWallpaperConnectionUtils is Activity-Retained Scoped, however, the associated
+                // connections can cause memory leaks if we do not proactively release them.
+                // We only disconnect when the activity is finishing, so that we can retain the
+                // connections on config change.
+                mainScope.launch { liveWallpaperConnectionUtils.get().disconnectAll() }
+            } else {
+                mainScope.launch { wallpaperConnectionUtils.disconnectAll() }
+            }
         }
         liveWallpaperDownloader.cleanup()
-        // TODO(b/333879532): Only disconnect when leaving the Activity without introducing black
-        //  preview. If onDestroy is caused by an orientation change, we should keep the connection
-        //  to avoid initiating the engines again.
-        // TODO(b/328302105): MainScope ensures the job gets done non-blocking even if the
-        //   activity has been destroyed already. Consider making this part of
-        //   WallpaperConnectionUtils.
-        mainScope.launch { wallpaperConnectionUtils.disconnectAll() }
 
         refreshCreativeCategories?.let {
             if (it) {
@@ -315,173 +422,150 @@ class WallpaperPreviewActivity :
         return wallpaperModelFactory.getWallpaperModel(appContext, this)
     }
 
-    private fun showToastAndFinish() {
+    private fun showToastAndFinish(messageResId: Int = R.string.wallpaper_exit_split_screen) {
         // TODO(b/409622144) re-evaluate this string for freeform mode.
-        Toast.makeText(this, R.string.wallpaper_exit_split_screen, Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, messageResId, Toast.LENGTH_SHORT).show()
         finishAfterTransition()
     }
 
-    private fun isFullscreenPreviewEnabled() = BaseFlags.get().isFullscreenPreviewEnabled(this)
+    private fun isFullscreenPreviewEnabled() = BaseFlags.get(this).isFullscreenPreviewEnabled(this)
 
     companion object {
         const val HIDE_SURFACES_FOR_ENTER_TRANSITION = "hide_surfaces_for_enter_transition"
         const val HIDE_SURFACES_FOR_EXIT_TRANSITION = "hide_surfaces_for_exit_transition"
-        private const val SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS =
+        const val SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS =
             "should_navigate_to_extended_wallpaper_effects"
         private const val HIDE_INFO_SHEET = "hide_info_sheet"
 
         private const val TAG = "WallpaperPreviewActivity"
 
-        /**
-         * Returns a new [Intent] for the new picker UI that can be used to start
-         * [WallpaperPreviewActivity].
-         *
-         * @param context application context.
-         * @param isNewTask true to launch at a new task.
-         */
-        fun newIntent(
+        private fun newIntent(
             context: Context,
             isAssetIdPresent: Boolean,
-            isViewAsHome: Boolean = false,
-            isNewTask: Boolean = false,
-            hideInfoSheet: Boolean = false,
+            isViewAsHome: Boolean,
+            isNewTask: Boolean,
+            wallpaperInfo: WallpaperInfo?,
+            fromOriginalIntent: Intent?,
+            shouldCategoryRefresh: Boolean,
+            hideInfoSheet: Boolean,
+            shouldNavigateToExtendedWallpaperEffects: Boolean,
+            @UserEventLogger.SetWallpaperEntryPoint setWallpaperEntryPoint: Int,
+            wallpaperLaunchSource: String?,
         ): Intent {
-            val isNewPickerUi = BaseFlags.get().isNewPickerUi()
-            if (!(isNewPickerUi)) throw UnsupportedOperationException()
+
             val intent = Intent(context.applicationContext, WallpaperPreviewActivity::class.java)
+
             if (isNewTask) {
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
+
+            // Special handling for propagating permissions from an original Intent.
+            fromOriginalIntent?.data?.let {
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                intent.setData(it)
+            }
+
+            // Add all extras to the Intent.
             intent.putExtra(IS_ASSET_ID_PRESENT, isAssetIdPresent)
             intent.putExtra(EXTRA_VIEW_AS_HOME, isViewAsHome)
             intent.putExtra(IS_NEW_TASK, isNewTask)
+            wallpaperInfo?.let { intent.putExtra(EXTRA_WALLPAPER_INFO, it) }
+            intent.putExtra(SHOULD_CATEGORY_REFRESH, shouldCategoryRefresh)
             intent.putExtra(HIDE_INFO_SHEET, hideInfoSheet)
-            return intent
-        }
-
-        /**
-         * Returns a new [Intent] for the new picker UI that can be used to start
-         * [WallpaperPreviewActivity].
-         *
-         * @param context application context.
-         * @param isNewTask true to launch at a new task.
-         * @param shouldCategoryRefresh specified the category type
-         */
-        fun newIntent(
-            context: Context,
-            isAssetIdPresent: Boolean,
-            isViewAsHome: Boolean = false,
-            isNewTask: Boolean = false,
-            shouldCategoryRefresh: Boolean,
-            shouldNavigateToExtendedWallpaperEffects: Boolean = false,
-            @UserEventLogger.SetWallpaperEntryPoint
-            setWallpaperEntryPoint: Int = StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
-        ): Intent {
-            val isNewPickerUi = BaseFlags.get().isNewPickerUi()
-            if (!(isNewPickerUi)) throw UnsupportedOperationException()
-            val intent = Intent(context.applicationContext, WallpaperPreviewActivity::class.java)
-            if (isNewTask) {
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            }
             intent.putExtra(
                 SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS,
                 shouldNavigateToExtendedWallpaperEffects,
             )
             intent.putExtra(WALLPAPER_ENTRYPOINT, setWallpaperEntryPoint)
-            intent.putExtra(IS_ASSET_ID_PRESENT, isAssetIdPresent)
-            intent.putExtra(EXTRA_VIEW_AS_HOME, isViewAsHome)
-            intent.putExtra(IS_NEW_TASK, isNewTask)
-            intent.putExtra(SHOULD_CATEGORY_REFRESH, shouldCategoryRefresh)
+            intent.putExtra(WALLPAPER_LAUNCH_SOURCE, wallpaperLaunchSource)
+
             return intent
         }
 
         /**
-         * Returns a new [Intent] that can be used to start [WallpaperPreviewActivity].
+         * Creates a new builder for constructing an [Intent] to start [WallpaperPreviewActivity].
+         * This is the recommended entry point for both Java and Kotlin callers.
          *
-         * @param context application context.
-         * @param wallpaperInfo selected by user for editing preview.
-         * @param isNewTask true to launch at a new task.
-         *
-         * TODO(b/291761856): Use wallpaper model to replace wallpaper info.
+         * @param context The application context.
+         * @param isAssetIdPresent Indicates if the asset ID is present. This is a required
+         *   parameter.
+         * @return A new instance of [IntentBuilder].
          */
-        fun newIntent(
-            context: Context,
-            wallpaperInfo: WallpaperInfo,
-            isAssetIdPresent: Boolean,
-            isViewAsHome: Boolean = false,
-            isNewTask: Boolean = false,
-        ): Intent {
-            val intent = Intent(context.applicationContext, WallpaperPreviewActivity::class.java)
-            if (isNewTask) {
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        @JvmStatic
+        fun intentBuilder(context: Context, isAssetIdPresent: Boolean): IntentBuilder {
+            return IntentBuilder(context, isAssetIdPresent)
+        }
+
+        /**
+         * A builder for creating Intents to launch [WallpaperPreviewActivity]. This pattern
+         * provides a clear way to configure the Intent, especially from Java where named arguments
+         * are not available.
+         */
+        class IntentBuilder(private val context: Context, private val isAssetIdPresent: Boolean) {
+            private var isViewAsHome: Boolean = false
+            private var isNewTask: Boolean = false
+            private var wallpaperInfo: WallpaperInfo? = null
+            private var fromOriginalIntent: Intent? = null
+            private var shouldCategoryRefresh: Boolean = false
+            private var hideInfoSheet: Boolean = false
+            private var shouldNavigateToExtendedWallpaperEffects: Boolean = false
+            private var wallpaperLaunchSource: String? = null
+            private var setWallpaperEntryPoint: Int =
+                StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW
+
+            fun viewAsHome(isViewAsHome: Boolean) = apply { this.isViewAsHome = isViewAsHome }
+
+            fun newTask(isNewTask: Boolean) = apply { this.isNewTask = isNewTask }
+
+            fun wallpaperInfo(wallpaperInfo: WallpaperInfo) = apply {
+                this.wallpaperInfo = wallpaperInfo
             }
-            intent.putExtra(EXTRA_WALLPAPER_INFO, wallpaperInfo)
-            intent.putExtra(IS_ASSET_ID_PRESENT, isAssetIdPresent)
-            intent.putExtra(EXTRA_VIEW_AS_HOME, isViewAsHome)
-            intent.putExtra(IS_NEW_TASK, isNewTask)
-            return intent
-        }
 
-        /**
-         * Returns a new [Intent] that can be used to start [WallpaperPreviewActivity].
-         *
-         * @param context application context.
-         * @param wallpaperInfo selected by user for editing preview.
-         * @param isNewTask true to launch at a new task.
-         * @param shouldRefreshCategory specifies the type of category this wallpaper belongs
-         *
-         * TODO(b/291761856): Use wallpaper model to replace wallpaper info.
-         */
-        fun newIntent(
-            context: Context,
-            wallpaperInfo: WallpaperInfo,
-            isAssetIdPresent: Boolean,
-            isViewAsHome: Boolean = false,
-            isNewTask: Boolean = false,
-            shouldRefreshCategory: Boolean,
-        ): Intent {
-            val intent = Intent(context.applicationContext, WallpaperPreviewActivity::class.java)
-            if (isNewTask) {
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            fun fromOriginalIntent(originalIntent: Intent) = apply {
+                this.fromOriginalIntent = originalIntent
             }
-            intent.putExtra(EXTRA_WALLPAPER_INFO, wallpaperInfo)
-            intent.putExtra(IS_ASSET_ID_PRESENT, isAssetIdPresent)
-            intent.putExtra(EXTRA_VIEW_AS_HOME, isViewAsHome)
-            intent.putExtra(IS_NEW_TASK, isNewTask)
-            intent.putExtra(SHOULD_CATEGORY_REFRESH, shouldRefreshCategory)
-            return intent
-        }
 
-        /**
-         * Returns a new [Intent] that can be used to start [WallpaperPreviewActivity], explicitly
-         * propagating any permissions on the wallpaper data to the new [Intent].
-         *
-         * @param context application context.
-         * @param wallpaperInfo selected by user for editing preview.
-         * @param isNewTask true to launch at a new task.
-         *
-         * TODO(b/291761856): Use wallpaper model to replace wallpaper info.
-         */
-        fun newIntent(
-            context: Context,
-            originalIntent: Intent,
-            isAssetIdPresent: Boolean,
-            isViewAsHome: Boolean = false,
-            isNewTask: Boolean = false,
-        ): Intent {
-            val data = originalIntent.data
-            val intent =
-                newIntent(
-                    context,
-                    ImageWallpaperInfo(data),
-                    isAssetIdPresent,
-                    isViewAsHome,
-                    isNewTask,
+            fun refreshCategory(shouldRefresh: Boolean) = apply {
+                this.shouldCategoryRefresh = shouldRefresh
+            }
+
+            fun hideInfoSheet(hide: Boolean) = apply { this.hideInfoSheet = hide }
+
+            fun navigateToExtendedEffects(navigate: Boolean) = apply {
+                this.shouldNavigateToExtendedWallpaperEffects = navigate
+            }
+
+            fun entryPoint(@UserEventLogger.SetWallpaperEntryPoint entryPoint: Int) = apply {
+                this.setWallpaperEntryPoint = entryPoint
+            }
+
+            fun wallpaperLaunchSource(source: String?) = apply {
+                this.wallpaperLaunchSource = source
+            }
+
+            /** Constructs the final [Intent] with the specified configuration. */
+            fun build(): Intent {
+                // Create ImageWallpaperInfo if the intent is from a content URI,
+                // preserving the logic from the original overloaded method.
+                // TODO(b/291761856): Use wallpaper model to replace wallpaper info.
+                val wallpaperInfo =
+                    wallpaperInfo ?: fromOriginalIntent?.data?.let { ImageWallpaperInfo(it) }
+
+                return newIntent(
+                    context = context,
+                    isAssetIdPresent = isAssetIdPresent,
+                    isViewAsHome = isViewAsHome,
+                    isNewTask = isNewTask,
+                    wallpaperInfo = wallpaperInfo,
+                    fromOriginalIntent = fromOriginalIntent,
+                    shouldCategoryRefresh = shouldCategoryRefresh,
+                    hideInfoSheet = hideInfoSheet,
+                    shouldNavigateToExtendedWallpaperEffects =
+                        shouldNavigateToExtendedWallpaperEffects,
+                    setWallpaperEntryPoint = setWallpaperEntryPoint,
+                    wallpaperLaunchSource = wallpaperLaunchSource,
                 )
-            // Both these lines are required for permission propagation
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            intent.setData(data)
-            return intent
+            }
         }
 
         private fun WallpaperModel.LiveWallpaperModel.getNewCreativeWallpaperArgs() =

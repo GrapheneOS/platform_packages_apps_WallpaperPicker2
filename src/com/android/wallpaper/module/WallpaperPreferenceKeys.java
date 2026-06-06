@@ -38,6 +38,8 @@ public class WallpaperPreferenceKeys {
     public static final String KEY_LOCK_WALLPAPER_COLLECTION_ID = "lock_wallpaper_collection_id";
     public static final String KEY_HAS_SMALL_PREVIEW_TOOLTIP_BEEN_SHOWN =
             "has_small_preview_tooltip_been_shown";
+    public static final String KEY_HAS_HOMEPAGE_PREVIEW_TOOLTIP_BEEN_SHOWN =
+            "has_homepage_preview_tooltip_been_shown";
     public static final String KEY_HAS_FULL_PREVIEW_TOOLTIP_BEEN_SHOWN =
             "has_full_preview_tooltip_been_shown";
 

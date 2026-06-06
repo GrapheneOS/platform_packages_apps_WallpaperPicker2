@@ -56,6 +56,8 @@
     <string name="start_rotation_progress_message" msgid="7872623873682262083">"প্ৰথমখন ৱালপেপাৰ ডাউনল’ড কৰি থকা হৈছে…"</string>
     <string name="start_rotation_error_message" msgid="3053799836719618972">"প্ৰথমখন ৱালপেপাৰ ডাউনল’ড কৰিব পৰা নগ\'ল। অনুগ্ৰহ কৰি আপোনাৰ নেটৱর্ক ছেটিংসমূহ পৰীক্ষা কৰি আকৌ চেষ্টা কৰক।"</string>
     <string name="start_rotation_dialog_body" msgid="7903554799046364916">"প্ৰতি দিনে ৱালপেপাৰ স্বয়ংক্ৰিয়ভাৱে সলনি হ\'ব"</string>
+    <string name="collapse_content_description" msgid="47845329734521980">"সংকোচন কৰক"</string>
+    <string name="expand_content_description" msgid="2422558308356416382">"বিস্তাৰ কৰক"</string>
     <string name="settings_button_label" msgid="8724734130079207955">"ছেটিং"</string>
     <string name="explore" msgid="7468719504199497281">"অন্বেষণ কৰক"</string>
     <string name="next_wallpaper" msgid="3911873152952596232">"পৰৱর্তী ৱালপেপাৰ"</string>
@@ -77,8 +79,7 @@
     <string name="folded_device_state_description" msgid="4972608448265616264">"ফ’ল্ড কৰা আছে"</string>
     <string name="unfolded_device_state_description" msgid="3071975681472460627">"আনফ’ল্ড কৰা আছে"</string>
     <string name="full_preview_check_button_description" msgid="700484353763952975">"ৱালপেপাৰ সম্পাদনা কৰি হ’ল"</string>
-    <!-- no translation found for suggestion_chip_close_button_description (7851748639476922658) -->
-    <skip />
+    <string name="suggestion_chip_close_button_description" msgid="7063924604587228866">"থীম পেকৰ ঘোষণাটো বন্ধ কৰক"</string>
     <string name="refreshing_daily_wallpaper_dialog_message" msgid="1975910873362855761">"দৈনিক ৱালপেপাৰ ৰিফ্ৰেশ্ব কৰি থকা হৈছে …"</string>
     <string name="refresh_daily_wallpaper_failed_message" msgid="4749879993812557166">"দৈনিক ৱালপেপাৰ ৰিফ্ৰেশ্ব কৰিব পৰা নগ\'ল। অনুগ্ৰহ কৰি আপোনাৰ নেটৱর্ক সংযোগ পৰীক্ষা কৰক আৰু আকৌ চেষ্টা কৰক।"</string>
     <string name="on_device_wallpapers_category_title" msgid="805819102071369004">"ডিভাইচত থকা ৱালপেপাৰ"</string>
@@ -119,6 +120,7 @@
     <string name="home_wallpaper_preview_card_content_description" msgid="4059418716070821630">"গৃহ স্ক্ৰীনৰ ৱালপেপাৰৰ পূৰ্বদৰ্শন"</string>
     <string name="collection_not_exist_msg" msgid="3504852962885064842">"এই সংগ্ৰহটোৰ অস্তিত্ব নাই"</string>
     <string name="wallpaper_exit_split_screen" msgid="1928870664619591636">"অনুগ্ৰহ কৰি, বিভাজিত-স্ক্ৰীন ম’ডটোৰ পৰা বাহিৰ হৈ পুনৰ চেষ্টা কৰক"</string>
+    <string name="wallpaper_preview_error" msgid="8230796042388952229">"ৱালপেপাৰৰ পূৰ্বদৰ্শন প্ৰদৰ্শন কৰিব পৰা নগ’ল"</string>
     <string name="set_wallpaper_dialog_set_button" msgid="5760149969510325088">"ছেট কৰক"</string>
     <string name="cancel" msgid="4970902691067201584">"বাতিল কৰক"</string>
     <string name="hide_ui_preview_text" msgid="6766076482511252295">"UIৰ পূৰ্বদৰ্শন লুকুৱাওক"</string>
@@ -147,11 +149,13 @@
     <string name="reset_confirmation_dialog_title" msgid="3391905685838213712">"সালসলনিসমূহ ৰিছেট কৰিবনে?"</string>
     <string name="reset_confirmation_dialog_message" msgid="888669268626289603">"আপোনাৰ সম্পাদনাবোৰ ছেভ কৰা নহ’ব"</string>
     <string name="more_wallpapers" msgid="8116268433411881705">"অধিক ৱালপেপাৰ"</string>
-    <string name="view_all_wallpapers" msgid="1555854274767599522">"&gt;\nআটাইবোৰ চাওক"</string>
+    <string name="view_all_wallpapers" msgid="4480657694212439906">"আটাইবোৰ চাওক"</string>
     <string name="wallpapers" msgid="7133442512006469886">"ৱালপেপাৰ"</string>
+    <string name="featured" msgid="4849103753187453107">"বিশেষভাৱে প্ৰদৰ্শিত"</string>
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"%1$s, %2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"ৱালপেপাৰ"</string>
     <string name="small_preview_tooltip" msgid="1920430079013352071">"আপোনাৰ ফট\' সম্পাদনা কৰিবলৈ টিপক"</string>
+    <string name="desktop_preview_tooltip" msgid="4357421684112142371">"সম্পাদনা কৰিবলৈ বাছনি কৰক"</string>
     <string name="full_preview_tooltip" msgid="4648994028015322759">"স্থান, পৰিমাণ আৰু আপোনাৰ ফট\'ৰ কোণ মিলাওক"</string>
     <string name="discard_changes_dialog_message" msgid="8462485277292103457">"সালসলনিসমূহ বাতিল কৰিবনে?"</string>
     <string name="discard_changes_dialog_button_keep_editing" msgid="9118931326834547216">"সম্পাদনা কৰি থাকক"</string>

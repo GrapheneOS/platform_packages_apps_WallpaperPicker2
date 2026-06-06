@@ -34,6 +34,19 @@ filegroup {
     ],
 }
 
+filegroup {
+    name: "WallpaperPicker2ScreenshotTests_srcs",
+
+    visibility: [
+        "//visibility:public",
+    ],
+
+    srcs: [
+        "screenshottests/**/*.java",
+        "screenshottests/**/*.kt",
+    ],
+}
+
 android_test {
     name: "WallpaperPicker2Tests",
 
@@ -59,6 +72,51 @@ android_test {
         "kotlinx_coroutines_test",
         "truth",
         "flag-junit",
+    ],
+    libs: [
+        "android.test.runner.stubs.system",
+        "android.test.base.stubs.system",
+        "android.test.mock.stubs.system",
+    ],
+
+    platform_apis: true,
+    test_suites: ["device-tests"],
+}
+
+android_test {
+    name: "WallpaperPicker2ScreenshotTests",
+
+    defaults: ["WallpaperPicker2_defaults"],
+    srcs: [
+        ":WallpaperPicker2ScreenshotTests_srcs",
+    ],
+    manifest: "AndroidManifestScreenshot.xml",
+    test_config: "AndroidTestScreenshot.xml",
+    asset_dirs: ["screenshottests/goldens"],
+    certificate: "platform",
+    static_libs: [
+        "androidx.compose.runtime_runtime",
+        "WallpaperPicker2TestLib",
+        "WallpaperPicker2TestModule",
+        "WallpaperPicker2TestRunner",
+        "androidx.test.espresso.core",
+        "androidx.test.espresso.contrib",
+        "androidx.test.espresso.intents",
+        "androidx.test.ext.junit",
+        "androidx.test.rules",
+        "hamcrest-library",
+        "hamcrest",
+        "hilt_android",
+        "hilt_android_testing",
+        "mockito-target-minus-junit4",
+        "junit",
+        "kotlinx_coroutines_test",
+        "truth",
+        "flag-junit",
+        "platform-test-rules",
+        "platform-screenshot-diff-core",
+        "platform-parametric-runner-lib",
+        "ScreenshotComposeUtilsLib",
     ],
     libs: [
         "android.test.runner.stubs.system",

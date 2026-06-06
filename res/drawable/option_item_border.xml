@@ -20,6 +20,6 @@
     android:shape="rectangle" >
     <stroke
         android:width="2dp"
-        android:color="@color/system_secondary" />
+        android:color="@color/materialColorSecondary" />
     <corners android:radius="20dp" />
 </shape>

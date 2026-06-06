@@ -15,19 +15,13 @@
  */
 package com.android.wallpaper.module
 
-import android.app.WallpaperColors
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.ComponentActivity
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.LifecycleOwner
-import com.android.customization.model.color.WallpaperColorResources
-import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.effects.EffectsController
 import com.android.wallpaper.model.CategoryProvider
 import com.android.wallpaper.model.InlinePreviewIntentFactory
-import com.android.wallpaper.model.WallpaperInfo
 import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.monitor.PerformanceMonitor
 import com.android.wallpaper.network.Requester
@@ -36,9 +30,6 @@ import com.android.wallpaper.picker.category.wrapper.WallpaperCategoryWrapper
 import com.android.wallpaper.picker.customization.data.content.WallpaperClient
 import com.android.wallpaper.picker.customization.data.repository.WallpaperColorsRepository
 import com.android.wallpaper.picker.customization.domain.interactor.WallpaperInteractor
-import com.android.wallpaper.picker.customization.domain.interactor.WallpaperSnapshotRestorer
-import com.android.wallpaper.picker.undo.domain.interactor.SnapshotRestorer
-import com.android.wallpaper.picker.undo.domain.interactor.UndoInteractor
 import com.android.wallpaper.util.DisplayUtils
 import kotlinx.coroutines.CoroutineScope
 
@@ -46,6 +37,7 @@ import kotlinx.coroutines.CoroutineScope
  * Interface for a provider of "injected dependencies." (NOTE: The term "injector" is somewhat of a
  * misnomer; this is more aptly a service registry as part of a service locator design pattern.)
  */
+@Deprecated("Use Hilt instead, see b/459863716")
 interface Injector {
     /**
      * Returns a [CoroutineScope] that's bound to the lifecycle of the application.
@@ -61,8 +53,6 @@ interface Injector {
     fun getCategoryProvider(context: Context): CategoryProvider
 
     fun getCurrentWallpaperInfoFactory(context: Context): CurrentWallpaperInfoFactory
-
-    fun getCustomizationSections(activity: ComponentActivity): CustomizationSections
 
     fun getDeepLinkRedirectIntent(context: Context, uri: Uri): Intent
 
@@ -88,15 +78,6 @@ interface Injector {
 
     fun getPerformanceMonitor(): PerformanceMonitor?
 
-    // TODO b/242908637 Remove this method when migrating to the new wallpaper preview screen
-    fun getPreviewFragment(
-        context: Context,
-        wallpaperInfo: WallpaperInfo,
-        viewAsHome: Boolean,
-        isAssetIdPresent: Boolean,
-        isNewTask: Boolean,
-    ): Fragment
-
     fun getRequester(context: Context): Requester
 
     fun getSystemFeatureChecker(): SystemFeatureChecker
@@ -111,33 +92,13 @@ interface Injector {
 
     fun getWallpaperStatusChecker(context: Context): WallpaperStatusChecker
 
-    fun getFragmentFactory(): FragmentFactory? {
-        return null
-    }
-
-    fun getFlags(): BaseFlags
-
-    fun getUndoInteractor(context: Context, lifecycleOwner: LifecycleOwner): UndoInteractor
-
-    fun getSnapshotRestorers(context: Context): Map<Int, SnapshotRestorer> {
-        // Empty because we don't support undoing in WallpaperPicker2.
-        return HashMap()
-    }
-
     fun getWallpaperInteractor(context: Context): WallpaperInteractor
 
     fun getWallpaperClient(context: Context): WallpaperClient
 
-    fun getWallpaperSnapshotRestorer(context: Context): WallpaperSnapshotRestorer
-
     fun getWallpaperColorsRepository(): WallpaperColorsRepository
 
     fun getWallpaperCategoryWrapper(): WallpaperCategoryWrapper
-
-    fun getWallpaperColorResources(
-        wallpaperColors: WallpaperColors,
-        context: Context,
-    ): WallpaperColorResources
 
     fun getMyPhotosIntentProvider(): MyPhotosIntentProvider
 

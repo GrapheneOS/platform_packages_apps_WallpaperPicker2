@@ -16,24 +16,49 @@
 
 package com.android.wallpaper.picker.wallpapers.ui.view
 
+import android.app.Activity
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.android.compose.theme.PlatformTheme
+import com.android.wallpaper.R
+import com.android.wallpaper.config.BaseFlags
+import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFERENCE_WIFI_ONLY
+import com.android.wallpaper.module.MultiPanesChecker
 import com.android.wallpaper.picker.AppbarFragment
+import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
+import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity.Companion.CUSTOMIZATION_PICKER_FRAGMENT_TAG
+import com.android.wallpaper.picker.customization.ui.CustomizationPickerFragment
+import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity
+import com.android.wallpaper.picker.wallpapers.ui.view.compose.LoadingSpinner
 import com.android.wallpaper.picker.wallpapers.ui.view.compose.WallpapersScreenContent
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /** This fragment displays the collection of wallpapers for the selected category */
 @AndroidEntryPoint(AppbarFragment::class)
 class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
 
     private val viewModel: CategoryWallpapersViewModel by viewModels()
+
+    @Inject lateinit var multiPanesChecker: MultiPanesChecker
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -42,16 +67,96 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
     ): View {
         return ComposeView(requireContext()).apply {
             setContent {
-                val state by
+                val categoryWallpapersContentViewModel by
                     viewModel.categoryWallpapersContentViewModel.collectAsStateWithLifecycle(null)
-                state?.let { WallpapersScreenContent(it) }
+
+                val areWallpapersLoading by
+                    viewModel.categoryWallpapersIsLoading.collectAsStateWithLifecycle(true)
+
+                val isRotationDialogShowing by
+                    viewModel.showRotationDialog.collectAsStateWithLifecycle(false)
+
+                val startRotationInProgress by
+                    viewModel.isRotationLoading.collectAsStateWithLifecycle(false)
+
+                val networkPreference by
+                    viewModel.networkPreference.collectAsStateWithLifecycle(
+                        NETWORK_PREFERENCE_WIFI_ONLY
+                    )
+                val launcher =
+                    rememberLauncherForActivityResult(
+                        contract = ActivityResultContracts.StartActivityForResult()
+                    ) { result ->
+                        if (result.resultCode == Activity.RESULT_OK) {
+                            popBackStackInclusive()
+                        }
+                    }
+
+                val context = LocalContext.current
+                val lifecycleOwner = LocalLifecycleOwner.current
+                LaunchedEffect(viewModel.navigateToPreview, lifecycleOwner) {
+                    lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                        viewModel.navigateToPreview.collect {
+                            val previewIntent =
+                                WallpaperPreviewActivity.intentBuilder(context, true)
+                                    .refreshCategory(true)
+                                    .newTask(multiPanesChecker.isMultiPanesEnabled(context))
+                                    .navigateToExtendedEffects(false)
+                                    .wallpaperLaunchSource(viewModel.launchSource)
+                                    .build()
+                            if (BaseFlags.get(context).enableMagicFlow()) {
+                                activity?.taskId?.let {
+                                    previewIntent?.putExtra(
+                                        CustomizationPickerActivity
+                                            .CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID,
+                                        it,
+                                    )
+                                }
+                            }
+                            launcher.launch(previewIntent)
+                        }
+                    }
+                }
+
+                PlatformTheme {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        categoryWallpapersContentViewModel?.let { viewModel ->
+                            WallpapersScreenContent(
+                                viewModel = viewModel,
+                                isRotationDialogShowing = isRotationDialogShowing,
+                                networkPreference = networkPreference,
+                                isRotationLoading = startRotationInProgress,
+                                onPopBackFragmentStack = ::popBackStackInclusive,
+                            )
+                        }
+
+                        LoadingSpinner(
+                            isLoading = areWallpapersLoading,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
             }
         }
     }
 
-    companion object {
-        private const val TAG = "CategoryWallpapersFragment"
+    private fun popBackStackInclusive() {
+        val fragmentManager: FragmentManager = parentFragmentManager
+        fragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        // Ensure the root fragment is CUSTOMIZATION_PICKER_FRAGMENT_TAG
+        if (fragmentManager.findFragmentByTag(CUSTOMIZATION_PICKER_FRAGMENT_TAG) == null) {
+            fragmentManager
+                .beginTransaction()
+                .replace(
+                    R.id.fragment_container,
+                    CustomizationPickerFragment(),
+                    CUSTOMIZATION_PICKER_FRAGMENT_TAG,
+                )
+                .commit()
+        }
+    }
 
+    companion object {
         fun newInstance(): CategoryWallpapersFragment {
             val fragment = CategoryWallpapersFragment()
             return fragment

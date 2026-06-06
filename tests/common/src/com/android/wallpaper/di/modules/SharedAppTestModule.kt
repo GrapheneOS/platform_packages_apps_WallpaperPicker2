@@ -15,6 +15,7 @@
  */
 package com.android.wallpaper.di.modules
 
+import android.app.ThemeManager
 import android.app.WallpaperManager
 import android.content.ContentResolver
 import android.content.Context
@@ -25,6 +26,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.os.Process
 import com.android.wallpaper.binder.FakeBannerProvider
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.module.CreativeHelper
 import com.android.wallpaper.module.ExtendedEffectsHelper
 import com.android.wallpaper.module.LargeScreenMultiPanesChecker
@@ -32,6 +34,7 @@ import com.android.wallpaper.module.MultiPanesChecker
 import com.android.wallpaper.module.NetworkStatusNotifier
 import com.android.wallpaper.module.PackageStatusNotifier
 import com.android.wallpaper.module.WallpaperRefresher
+import com.android.wallpaper.module.WallpaperStatusChecker
 import com.android.wallpaper.picker.category.client.LiveWallpapersClient
 import com.android.wallpaper.picker.category.data.repository.WallpaperCategoryRepository
 import com.android.wallpaper.picker.category.domain.interactor.CategoriesLoadingStatusInteractor
@@ -52,10 +55,10 @@ import com.android.wallpaper.picker.network.domain.NetworkStatusInteractor
 import com.android.wallpaper.picker.wallpapers.data.repository.CategoryWallpapersRepository
 import com.android.wallpaper.picker.wallpapers.data.repository.DefaultCategoryWallpapersRepository
 import com.android.wallpaper.picker.wallpapers.domain.interactor.CategoryWallpapersInteractor
-import com.android.wallpaper.picker.wallpapers.domain.interactor.DefaultCategoryWallpapersInteractor
 import com.android.wallpaper.system.PowerManagerWrapper
 import com.android.wallpaper.system.UiModeManagerWrapper
 import com.android.wallpaper.testing.FakeCategoriesLoadingStatusInteractor
+import com.android.wallpaper.testing.FakeCategoryWallpapersInteractor
 import com.android.wallpaper.testing.FakeCreativeHelper
 import com.android.wallpaper.testing.FakeCreativeWallpaperInteractor
 import com.android.wallpaper.testing.FakeDefaultCategoryFactory
@@ -71,6 +74,7 @@ import com.android.wallpaper.testing.FakeWallpaperRefresher
 import com.android.wallpaper.testing.TestNetworkStatusNotifier
 import com.android.wallpaper.testing.TestPackageStatusNotifier
 import com.android.wallpaper.testing.TestWallpaperPreferences
+import com.android.wallpaper.testing.TestWallpaperStatusChecker
 import com.android.wallpaper.util.WallpaperParser
 import com.android.wallpaper.util.converter.category.CategoryFactory
 import dagger.Binds
@@ -184,7 +188,7 @@ internal abstract class SharedAppTestModule {
     @Binds
     @Singleton
     abstract fun bindWallpapersInteractor(
-        impl: DefaultCategoryWallpapersInteractor
+        impl: FakeCategoryWallpapersInteractor
     ): CategoryWallpapersInteractor
 
     @Binds
@@ -192,6 +196,12 @@ internal abstract class SharedAppTestModule {
     abstract fun bindWallpapersRepository(
         impl: DefaultCategoryWallpapersRepository
     ): CategoryWallpapersRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindWallpaperStatusChecker(
+        impl: TestWallpaperStatusChecker
+    ): WallpaperStatusChecker
 
     companion object {
 
@@ -280,6 +290,17 @@ internal abstract class SharedAppTestModule {
         @Singleton
         fun provideWallpaperRefresher(prefs: TestWallpaperPreferences): WallpaperRefresher {
             return FakeWallpaperRefresher(prefs)
+        }
+
+        @Provides
+        @Singleton
+        fun provideThemeManager(
+            @ApplicationContext context: Context,
+            baseFlags: BaseFlags,
+        ): ThemeManager? {
+            return if (baseFlags.isThemeServiceEnabled()) {
+                context.getSystemService(ThemeManager::class.java)
+            } else null
         }
     }
 }

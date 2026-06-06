@@ -17,7 +17,7 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Main themes -->
-    <style name="WallpaperTheme" parent="@android:style/Theme.DeviceDefault.Settings">
+    <style name="WallpaperTheme" parent="WallpaperThemeBase">
         <item name="colorPrimary">?android:colorPrimary</item>
         <item name="colorControlActivated">?attr/colorPrimary</item>
         <item name="android:statusBarColor">?attr/colorPrimary</item>
@@ -43,7 +43,7 @@
     </style>
 
     <!-- Main themes for the new customization picker UI -->
-    <style name="WallpaperTheme2" parent="@android:style/Theme.DeviceDefault.Settings">
+    <style name="WallpaperTheme2" parent="WallpaperThemeBase">
         <item name="colorPrimary">?android:colorPrimary</item>
         <item name="colorControlActivated">?attr/colorPrimary</item>
         <item name="android:statusBarColor">?attr/colorPrimary</item>
@@ -91,7 +91,7 @@
         <item name="android:windowDisablePreview">true</item>
     </style>
 
-    <style name="WallpaperTheme.Preview" parent="@android:style/Theme.DeviceDefault.Settings">
+    <style name="WallpaperTheme.Preview" parent="WallpaperThemeBase">
         <item name="android:colorPrimary">@color/material_white_100</item>
         <item name="colorPrimary">@color/material_white_100</item>
         <item name="colorControlActivated">?attr/colorPrimary</item>
@@ -135,12 +135,12 @@
         <item name="android:windowMinWidthMajor">@android:dimen/dialog_min_width_major</item>
         <item name="android:windowMinWidthMinor">@android:dimen/dialog_min_width_minor</item>
         <item name="android:dialogCornerRadius">24dp</item>
-        <item name="android:textColor">@color/system_on_surface</item>
-        <item name="android:colorBackground">@color/system_surface_container</item>
+        <item name="android:textColor">@color/materialColorOnSurface</item>
+        <item name="android:colorBackground">@color/materialColorSurfaceContainer</item>
     </style>
 
     <style name="ResetDialogTheme" parent="LightDialogTheme">
-        <item name="android:colorBackground">@color/system_surface_bright</item>
+        <item name="android:colorBackground">@color/materialColorSurfaceBright</item>
     </style>
 
     <style name="ProgressDialogThemePreL" parent="@style/Theme.AppCompat.Light.Dialog.Alert">
@@ -160,7 +160,7 @@
     </style>
 
     <style name="CategorySectionTitleTextAppearance" parent="TitleTextAppearance">
-        <item name="android:color">@color/system_on_surface</item>
+        <item name="android:color">@color/materialColorOnSurface</item>
         <item name="android:textStyle" />
         <item name="textAllCaps">false</item>
         <item name="android:textSize">16sp</item>
@@ -194,7 +194,7 @@
     <!-- Preview customization pane styles -->
     <style name="WallpaperPicker.CustomizationPaneStyle" parent="@android:style/Theme.DeviceDefault.Settings">
         <item name="tabTextAppearance">@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps</item>
-        <item name="tabIndicatorColor">?android:attr/textColorPrimary</item>
+        <item name="tabIndicatorColor">@color/materialColorOnSurface</item>
         <item name="tabGravity">fill</item>
         <item name="tabMaxWidth">0dp</item>
     </style>
@@ -209,8 +209,6 @@
     <style name="WallpaperPicker.Preview.TextAppearance.NoAllCaps.LabelLargeEmphasized" />
 
     <!-- Set wallpaper destination item -->
-    <!-- Studio can't directly reference ?androidprv:attr/textColorOnAccent here,
-     so we set the text color on the dialog items instead. -->
     <style name="set_wallpaper_destination_item">
         <item name="android:fontFamily">@*android:string/config_bodyFontFamilyMedium</item>
         <item name="android:minHeight">@dimen/set_wallpaper_dialog_item_min_height</item>
@@ -304,22 +302,22 @@
 
     <style name="SetWallpaperDialog"/>
     <style name="SetWallpaperDialog.Button">
-        <item name="android:textColor">@color/system_on_secondary</item>
+        <item name="android:textColor">@color/materialColorOnSecondary</item>
         <item name="android:background">@drawable/set_wallpaper_dialog_button</item>
     </style>
 
     <style name="SetWallpaperDialog.Button.OutlinedButton">
-        <item name="android:textColor">@color/system_on_surface</item>
+        <item name="android:textColor">@color/materialColorOnSurface</item>
         <item name="android:background">@drawable/set_wallpaper_dialog_outlined_button</item>
     </style>
 
     <style name="SetWallpaperDialog.Button.TextButton">
-        <item name="android:textColor">@color/system_secondary</item>
+        <item name="android:textColor">@color/materialColorSecondary</item>
         <item name="android:background">@drawable/set_wallpaper_dialog_text_button</item>
     </style>
 
     <style name="TextAppearance.SetWallpaperDialog.Title" parent="@android:style/TextAppearance.DeviceDefault.Large">
-        <item name="android:textColor">@color/system_on_surface_variant</item>
+        <item name="android:textColor">@color/materialColorOnSurfaceVariant</item>
         <item name="android:textSize">24sp</item>
         <item name="android:gravity">center</item>
         <item name="android:textAlignment">center</item>
@@ -328,7 +326,7 @@
     </style>
 
     <style name="TextAppearance.SetWallpaperDialog.Subtitle" parent="@android:style/TextAppearance.DeviceDefault.Small">
-        <item name="android:textColor">@color/system_on_surface</item>
+        <item name="android:textColor">@color/materialColorOnSurface</item>
         <item name="android:gravity">center</item>
         <item name="android:textAlignment">center</item>
         <item name="android:paddingVertical">8dp</item>
@@ -347,11 +345,11 @@
     </style>
 
     <style name="TextAppearance.OptionItem.Label.Unselected" parent="TextAppearance.DeviceDefault.Small.LabelMedium">
-        <item name="android:textColor">@color/system_on_surface_variant</item>
+        <item name="android:textColor">@color/materialColorOnSurfaceVariant</item>
     </style>
 
     <style name="TextAppearance.OptionItem.Label.Selected" parent="TextAppearance.DeviceDefault.Small.LabelMediumEmphasized">
-        <item name="android:textColor">@color/system_on_surface</item>
+        <item name="android:textColor">@color/materialColorOnSurface</item>
     </style>
 
     <style name="TextAppearance.DeviceDefault.Small.LabelLargeEmphasized" />
@@ -361,11 +359,11 @@
     <style name="TextAppearance.DeviceDefault.Small.TitleMediumEmphasized" />
 
     <style name="TextAppearance.Preview.Label.Unselected" parent="TextAppearance.DeviceDefault.Small.TitleMedium">
-        <item name="android:textColor">@color/system_on_surface</item>
+        <item name="android:textColor">@color/materialColorOnSurface</item>
     </style>
 
     <style name="TextAppearance.Preview.Label.Selected" parent="TextAppearance.DeviceDefault.Small.TitleMediumEmphasized">
-        <item name="android:textColor">@color/system_on_surface</item>
+        <item name="android:textColor">@color/materialColorOnSurface</item>
     </style>
 
     <style name="TextAppearance.DeviceDefault.Large" parent="@android:style/TextAppearance.DeviceDefault.Large" />
@@ -379,9 +377,15 @@
     <style name="CircularProgressIndicator">
         <item name="trackThickness">@dimen/apply_button_progress_track_size</item>
         <item name="indicatorSize">@dimen/apply_button_progress_indicator_size</item>
-        <item name="indicatorColor">@color/system_on_primary</item>
+        <item name="indicatorColor">@color/materialColorOnPrimary</item>
         <item name="trackCornerRadius">50%</item>
         <item name="indicatorTrackGapSize">@dimen/apply_button_progress_track_size</item>
         <item name="indeterminateTrackVisible">false</item>
+    </style>
+
+    <style name="CustomizationOptionEntryTitleTextStyle">
+        <item name="android:fontFamily">@*android:string/config_headlineFontFamily</item>
+        <item name="android:textColor">@color/materialColorOnSurface</item>
+        <item name="android:textSize">20sp</item>
     </style>
 </resources>

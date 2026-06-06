@@ -18,11 +18,14 @@ package com.android.wallpaper.picker.customization.ui.view
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.isInvisible
 import com.android.wallpaper.R
+import com.google.android.material.focus.FocusRingDrawable
 import com.google.android.material.progressindicator.CircularProgressIndicator
 
 class ApplyButton(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs) {
@@ -42,6 +45,16 @@ class ApplyButton(context: Context, attrs: AttributeSet?) : FrameLayout(context,
         applyButtonBackground = requireViewById(R.id.apply_button_background)
         text = requireViewById(R.id.apply_button_text)
         progressIndicator = requireViewById(R.id.apply_button_progress_indicator)
+        val focusRingRadius = context.resources.getDimension(R.dimen.apply_button_corner_radius)
+        FocusRingDrawable.findAndMutate(foreground)?.focusRingRadius = focusRingRadius
+    }
+
+    // Delegates the text and sets the Button role to the parent node so TalkBack announces it
+    // correctly.
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.className = Button::class.java.name
+        info.text = text.text
     }
 
     fun setApplyButtonState(state: ApplyButtonState) {
@@ -49,21 +62,21 @@ class ApplyButton(context: Context, attrs: AttributeSet?) : FrameLayout(context,
             ApplyButtonState.APPLY_BUTTON_ENABLED -> {
                 isEnabled = true
                 applyButtonBackground.isEnabled = true
-                applyButtonBackground.background.alpha = 255 // 255 for 100% transparent
+                background?.alpha = 255 // 255 for 100% transparent
                 text.isInvisible = false
                 progressIndicator.isInvisible = true
             }
             ApplyButtonState.APPLY_BUTTON_DISABLED -> {
                 isEnabled = false
                 applyButtonBackground.isEnabled = false
-                applyButtonBackground.background.alpha = 31 // 31 for 12% transparent
+                background?.alpha = 31 // 31 for 12% transparent
                 text.isInvisible = false
                 progressIndicator.isInvisible = true
             }
             ApplyButtonState.APPLY_BUTTON_IN_PROGRESS -> {
                 isEnabled = false
                 applyButtonBackground.isEnabled = true
-                applyButtonBackground.background.alpha = 255 // 255 for 100% transparent
+                background?.alpha = 255 // 255 for 100% transparent
                 text.isInvisible = true
                 progressIndicator.isInvisible = false
             }
@@ -75,7 +88,7 @@ class ApplyButton(context: Context, attrs: AttributeSet?) : FrameLayout(context,
     }
 
     fun setApplyButtonBackgroundColor(color: Int) {
-        DrawableCompat.setTint(DrawableCompat.wrap(applyButtonBackground.background), color)
+        background?.let { DrawableCompat.setTint(DrawableCompat.wrap(it), color) }
     }
 
     fun setIndicatorColor(color: Int) {

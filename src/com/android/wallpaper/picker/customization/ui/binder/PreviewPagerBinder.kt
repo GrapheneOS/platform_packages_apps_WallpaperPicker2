@@ -16,6 +16,7 @@
 
 package com.android.wallpaper.picker.customization.ui.binder
 
+import android.view.View
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -33,14 +34,19 @@ object PreviewPagerBinder {
         viewModel: CustomizationPickerViewModel2,
         lifecycleOwner: LifecycleOwner,
     ) {
+        val lockPreviewCard = previewPagerViews.lockPreview.requireViewById<View>(R.id.preview_card)
+        val homePreviewCard = previewPagerViews.homePreview.requireViewById<View>(R.id.preview_card)
+
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    viewModel.isPagerInteractable.collect {
+                    viewModel.isPagerInteractable.collect { isInteractable ->
                         previewPagerViews.previewPager.apply {
-                            getTransition(R.id.preview_swipe_transition).isEnabled = it
-                            shouldInterceptTouch = it
+                            getTransition(R.id.preview_swipe_transition).isEnabled = isInteractable
+                            shouldInterceptTouch = isInteractable
                         }
+                        lockPreviewCard.isFocusable = isInteractable
+                        homePreviewCard.isFocusable = isInteractable
                     }
                 }
             }

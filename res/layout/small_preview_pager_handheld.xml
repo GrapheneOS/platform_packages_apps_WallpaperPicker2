@@ -20,6 +20,8 @@
     android:id="@+id/preview_pager"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     app:layoutDescription="@xml/preview_pager_motion_scene_handheld">
 
     <LinearLayout
@@ -46,7 +48,7 @@
             android:textAppearance="@style/TextAppearance.SettingsLib.TitleSmall" />
     </LinearLayout>
 
-    <include layout="@layout/small_preview_handheld_card_view2"
+    <include layout="@layout/small_preview_handheld_card_view"
         android:id="@+id/lock_preview" />
 
     <CheckBox
@@ -61,7 +63,7 @@
         android:scrollHorizontally="true"
         android:visibility="gone"/>
 
-    <include layout="@layout/small_preview_handheld_card_view2"
+    <include layout="@layout/small_preview_handheld_card_view"
         android:id="@+id/home_preview" />
 
     <CheckBox
@@ -84,7 +86,7 @@
         android:gravity="center"
         android:minHeight="@dimen/handheld_apply_wallpaper_preview_button_min_height"
         android:text="@string/apply_btn"
-        android:textColor="@color/system_on_primary"
+        android:textColor="@color/materialColorOnPrimary"
         android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
         android:visibility="gone" />
 
@@ -96,7 +98,7 @@
         android:gravity="center"
         android:minHeight="@dimen/handheld_apply_wallpaper_preview_button_min_height"
         android:text="@string/cancel"
-        android:textColor="@color/system_primary"
+        android:textColor="@color/materialColorPrimary"
         android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
         android:visibility="gone" />
 

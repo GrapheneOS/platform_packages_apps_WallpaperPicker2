@@ -35,11 +35,11 @@
     <string name="creative_wallpaper_title" msgid="3581650238648981372">"制作壁纸"</string>
     <string name="wallpaper_studio_title" msgid="4521517442580329214">"壁纸工作室"</string>
     <string name="home_screen_message" msgid="106444102822522813">"主屏幕"</string>
-    <string name="lock_screen_message" msgid="1534506081955058013">"锁定屏幕"</string>
+    <string name="lock_screen_message" msgid="1534506081955058013">"锁屏界面"</string>
     <string name="home_and_lock_short_label" msgid="2937922943541927983">"主屏幕和锁定屏幕"</string>
     <string name="set_wallpaper_dialog_message" msgid="2110475703996853076">"为以下屏幕设置壁纸："</string>
     <string name="set_wallpaper_home_screen_destination" msgid="7315594722013109354">"主屏幕"</string>
-    <string name="set_wallpaper_lock_screen_destination" msgid="6224685559375417945">"锁定屏幕"</string>
+    <string name="set_wallpaper_lock_screen_destination" msgid="6224685559375417945">"锁屏界面"</string>
     <string name="set_wallpaper_both_destination" msgid="2536004558738350775">"主屏幕和锁屏"</string>
     <string name="no_backup_image_wallpaper_label" msgid="6316627676107284851">"轮换展示图片壁纸"</string>
     <string name="permission_needed_explanation" msgid="139166837541426823">"要在这里显示当前壁纸，<xliff:g id="APP_NAME">%1$s</xliff:g>需要访问您设备的存储空间。"</string>
@@ -56,6 +56,8 @@
     <string name="start_rotation_progress_message" msgid="7872623873682262083">"正在下载第一张壁纸…"</string>
     <string name="start_rotation_error_message" msgid="3053799836719618972">"无法下载第一张壁纸。请检查您的网络设置，然后重试。"</string>
     <string name="start_rotation_dialog_body" msgid="7903554799046364916">"壁纸将每天自动更换"</string>
+    <string name="collapse_content_description" msgid="47845329734521980">"收起"</string>
+    <string name="expand_content_description" msgid="2422558308356416382">"展开"</string>
     <string name="settings_button_label" msgid="8724734130079207955">"设置"</string>
     <string name="explore" msgid="7468719504199497281">"探索"</string>
     <string name="next_wallpaper" msgid="3911873152952596232">"下一张壁纸"</string>
@@ -77,8 +79,7 @@
     <string name="folded_device_state_description" msgid="4972608448265616264">"已折叠"</string>
     <string name="unfolded_device_state_description" msgid="3071975681472460627">"已展开"</string>
     <string name="full_preview_check_button_description" msgid="700484353763952975">"壁纸编辑完毕"</string>
-    <!-- no translation found for suggestion_chip_close_button_description (7851748639476922658) -->
-    <skip />
+    <string name="suggestion_chip_close_button_description" msgid="7063924604587228866">"关闭主题包公告"</string>
     <string name="refreshing_daily_wallpaper_dialog_message" msgid="1975910873362855761">"正在刷新每日壁纸…"</string>
     <string name="refresh_daily_wallpaper_failed_message" msgid="4749879993812557166">"无法刷新每日壁纸。请检查您的网络连接状况，然后重试。"</string>
     <string name="on_device_wallpapers_category_title" msgid="805819102071369004">"设备上的壁纸"</string>
@@ -95,7 +96,7 @@
     <string name="preview" msgid="1774602101743861071">"预览"</string>
     <string name="tab_info" msgid="818614080690111416">"信息"</string>
     <string name="tab_customize" msgid="2533745409174959960">"自定义"</string>
-    <string name="tab_effects" msgid="3213606157589233901">"效果"</string>
+    <string name="tab_effects" msgid="3213606157589233901">"特效"</string>
     <string name="tab_share" msgid="6676269624804601227">"分享"</string>
     <string name="my_photos" msgid="8613021349284084982">"我的照片"</string>
     <string name="configure_wallpaper" msgid="849882179182976621">"设置…"</string>
@@ -119,6 +120,7 @@
     <string name="home_wallpaper_preview_card_content_description" msgid="4059418716070821630">"主屏幕壁纸预览"</string>
     <string name="collection_not_exist_msg" msgid="3504852962885064842">"该集合不存在"</string>
     <string name="wallpaper_exit_split_screen" msgid="1928870664619591636">"请退出分屏模式并重试"</string>
+    <string name="wallpaper_preview_error" msgid="8230796042388952229">"无法显示壁纸预览"</string>
     <string name="set_wallpaper_dialog_set_button" msgid="5760149969510325088">"设置"</string>
     <string name="cancel" msgid="4970902691067201584">"取消"</string>
     <string name="hide_ui_preview_text" msgid="6766076482511252295">"隐藏界面预览"</string>
@@ -147,11 +149,13 @@
     <string name="reset_confirmation_dialog_title" msgid="3391905685838213712">"要重置更改吗？"</string>
     <string name="reset_confirmation_dialog_message" msgid="888669268626289603">"您所做的更改将不会保存"</string>
     <string name="more_wallpapers" msgid="8116268433411881705">"更多壁纸"</string>
-    <string name="view_all_wallpapers" msgid="1555854274767599522">"&gt;\n查看全部"</string>
+    <string name="view_all_wallpapers" msgid="4480657694212439906">"查看全部"</string>
     <string name="wallpapers" msgid="7133442512006469886">"壁纸"</string>
+    <string name="featured" msgid="4849103753187453107">"精选"</string>
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"%1$s、%2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"壁纸"</string>
-    <string name="small_preview_tooltip" msgid="1920430079013352071">"点按即可修改照片"</string>
+    <string name="small_preview_tooltip" msgid="1920430079013352071">"点按即可编辑照片"</string>
+    <string name="desktop_preview_tooltip" msgid="4357421684112142371">"选择即可编辑"</string>
     <string name="full_preview_tooltip" msgid="4648994028015322759">"调整照片的位置、缩放比和角度"</string>
     <string name="discard_changes_dialog_message" msgid="8462485277292103457">"要舍弃更改吗？"</string>
     <string name="discard_changes_dialog_button_keep_editing" msgid="9118931326834547216">"继续修改"</string>
@@ -161,7 +165,7 @@
     <string name="zoomed_to_percent" msgid="1243039994190840132">"已缩放至 %d%%"</string>
     <string name="max_zoom_percentage" msgid="2111670558746866030">"已达到最大缩放比例"</string>
     <string name="min_zoom_percentage" msgid="5931879817379214316">"已达到最小缩放比例"</string>
-    <string name="categories_collection_label" msgid="319541962984573943">"集合"</string>
+    <string name="categories_collection_label" msgid="319541962984573943">"合集"</string>
     <string name="carousel_content_description_photos" msgid="3664564065854277456">"第 %1$d 张照片，共 %2$d 张"</string>
     <string name="carousel_content_description_default_wallpapers" msgid="2497547285129692731">"第 %1$d 张默认壁纸，共 %2$d 张"</string>
 </resources>

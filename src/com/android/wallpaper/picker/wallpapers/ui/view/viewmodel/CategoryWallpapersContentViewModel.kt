@@ -26,5 +26,12 @@ package com.android.wallpaper.picker.wallpapers.ui.view.viewmodel
  */
 data class CategoryWallpapersContentViewModel(
     val rotationEnabled: Boolean,
+    val title: String,
     val wallpaperItems: List<CategoryWallpapersItemViewModel>,
+    // temporary flag to gate UI changes
+    val isNewUIEnabled: Boolean = false,
+    val startRotation: (suspend () -> Unit)? = null,
+    val onShowRotationDialog: (() -> Unit)? = null,
+    val onCancelRotationDialog: (() -> Unit)? = null,
+    val onNetworkPreferences: ((Boolean) -> Unit)? = null,
 )

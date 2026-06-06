@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Copyright (C) 2023 The Android Open Source Project
+  ~ Copyright (C) 2024 The Android Open Source Project
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -15,7 +15,7 @@
   ~ limitations under the License.
   ~
   -->
-<androidx.constraintlayout.widget.ConstraintLayout
+<androidx.constraintlayout.motion.widget.MotionLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/small_preview_screen"
@@ -25,7 +25,8 @@
     android:fitsSystemWindows="true"
     android:transitionGroup="true"
     android:clipChildren="false"
-    android:clipToPadding="false">
+    android:clipToPadding="false"
+    app:layoutDescription="@xml/small_preview_fragment_layout_scene">
 
     <include
         android:id="@+id/toolbar_container"
@@ -37,52 +38,64 @@
         app:layout_constraintEnd_toEndOf="parent"/>
 
     <Button
-        android:id="@+id/button_set_wallpaper"
+        android:id="@+id/button_next"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/set_wallpaper_button_margin_end"
-        android:background="@drawable/set_wallpaper_button_background_variant"
+        android:background="@drawable/apply_button_background_variant"
         android:elevation="@dimen/wallpaper_preview_buttons_elevation"
         android:gravity="center"
+        android:minWidth="@dimen/apply_button_width"
         android:minHeight="@dimen/touch_target_min_height"
-        android:text="@string/set_wallpaper_button_text"
-        android:textColor="@color/system_on_primary"
+        android:text="@string/next_page_content_description"
+        android:textColor="@color/materialColorOnPrimary"
         android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/toolbar_container"
         app:layout_constraintBottom_toBottomOf="@id/toolbar_container"/>
 
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/pager_previews"
+    <androidx.constraintlayout.motion.widget.MotionLayout
+        android:id="@+id/small_preview_container"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         app:layout_constraintTop_toBottomOf="@id/toolbar_container"
-        app:layout_constraintBottom_toTopOf="@id/preview_tabs_container"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:clipChildren="false"/>
+        app:layoutDescription="@xml/small_preview_container_layout_scene">
 
-    <com.android.wallpaper.picker.preview.ui.view.PreviewTabs
-        android:id="@+id/preview_tabs_container"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="36dp"
-        app:layout_constraintBottom_toTopOf="@+id/action_button_group"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        <include layout="@layout/small_preview_pager_handheld"
+            android:id="@+id/preview_pager"/>
 
-    <com.android.wallpaper.picker.preview.ui.view.PreviewActionFloatingSheet
-        android:id="@+id/floating_sheet"
+        <HorizontalScrollView
+            android:id="@+id/preview_action_group_container"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:scrollbars="none">
+
+            <com.android.wallpaper.picker.preview.ui.view.PreviewActionGroup
+                android:id="@+id/action_button_group"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+        </HorizontalScrollView>
+
+        <com.android.wallpaper.picker.preview.ui.view.PreviewActionFloatingSheet
+            android:id="@+id/floating_sheet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+    </androidx.constraintlayout.motion.widget.MotionLayout>
+
+    <ViewStub
+        android:id="@+id/full_preview_tooltip_stub"
+        android:inflatedId="@+id/tooltip"
+        android:layout="@layout/tooltip_full_preview"
         android:layout_height="match_parent"
-        android:layout_width="match_parent" />
-
-    <com.android.wallpaper.picker.preview.ui.view.PreviewActionGroup
-        android:id="@+id/action_button_group"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        android:layout_marginBottom="36dp"
+        android:layout_width="match_parent"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"/>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.motion.widget.MotionLayout>

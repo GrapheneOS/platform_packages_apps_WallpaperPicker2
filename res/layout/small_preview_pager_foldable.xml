@@ -20,6 +20,8 @@
     android:id="@+id/preview_pager"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     app:layoutDescription="@xml/preview_pager_motion_scene_foldable">
 
     <LinearLayout
@@ -51,9 +53,11 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
-        <include layout="@layout/small_preview_foldable_card_view2"
+        <include layout="@layout/small_preview_foldable_card_view"
             android:id="@+id/lock_preview"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -76,9 +80,11 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
-        <include layout="@layout/small_preview_foldable_card_view2"
+        <include layout="@layout/small_preview_foldable_card_view"
             android:id="@+id/home_preview"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -105,7 +111,7 @@
         android:minWidth="@dimen/foldable_apply_wallpaper_preview_button_min_width"
         android:minHeight="@dimen/foldable_apply_wallpaper_preview_button_min_height"
         android:text="@string/apply_btn"
-        android:textColor="@color/system_on_primary"
+        android:textColor="@color/materialColorOnPrimary"
         android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
         android:visibility="gone" />
 
@@ -118,7 +124,7 @@
         android:minWidth="@dimen/foldable_apply_wallpaper_preview_button_min_width"
         android:minHeight="@dimen/foldable_apply_wallpaper_preview_button_min_height"
         android:text="@string/cancel"
-        android:textColor="@color/system_primary"
+        android:textColor="@color/materialColorPrimary"
         android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
         android:visibility="gone" />
 

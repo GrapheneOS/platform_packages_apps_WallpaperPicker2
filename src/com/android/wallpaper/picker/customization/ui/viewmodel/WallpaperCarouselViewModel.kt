@@ -31,6 +31,8 @@ import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
 import com.android.wallpaper.picker.customization.shared.model.CategoryType
 import com.android.wallpaper.picker.customization.ui.util.PhotoMediaUtils
 import com.android.wallpaper.picker.data.WallpaperModel
+import com.android.wallpaper.picker.data.category.CategoryModel
+import com.android.wallpaper.util.WallpaperAppliedStatusChecker
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -49,46 +51,65 @@ class WallpaperCarouselViewModel
 @AssistedInject
 constructor(
     @ApplicationContext context: Context,
-    curatedPhotosInteractor: CuratedPhotosInteractor,
+    private var curatedPhotosInteractor: CuratedPhotosInteractor,
     creativeCategoryInteractor: CreativeCategoryInteractor,
     onDeviceWallpapersInteractor: OnDeviceWallpapersInteractor,
     @Assisted private val viewModelScope: CoroutineScope,
+    private val wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker,
 ) {
-
+    private val carouselItemsMinCount =
+        context.resources.getInteger(R.integer.wallpaper_carousel_items_min_count)
     private val _navigationEvents = MutableSharedFlow<NavigationEvent>()
     val navigationEvents = _navigationEvents.asSharedFlow()
+
+    fun refreshCuratedPhotos() {
+        curatedPhotosInteractor.refreshContent()
+    }
 
     val curatedPhotoCarouselItems: Flow<List<TileViewModel>> =
         curatedPhotosInteractor.category
             .distinctUntilChanged(PhotoMediaUtils.distinctMediaKeyChanged())
             .map { category ->
-                category.categoryModel.collectionCategoryData?.wallpaperModels?.withIndex()?.map {
-                    wallpaperModelWithIndex ->
-                    val staticWallpaperModel =
-                        wallpaperModelWithIndex.value as? WallpaperModel.StaticWallpaperModel
-                    val total = category.categoryModel.collectionCategoryData.wallpaperModels.size
+                category
+                    ?.categoryModel
+                    ?.collectionCategoryData
+                    ?.wallpaperModels
+                    ?.withIndex()
+                    ?.map { wallpaperModelWithIndex ->
+                        val staticWallpaperModel =
+                            wallpaperModelWithIndex.value as? WallpaperModel.StaticWallpaperModel
+                        val total =
+                            category.categoryModel.collectionCategoryData.wallpaperModels.size
+                        val isApplied =
+                            staticWallpaperModel?.let {
+                                wallpaperAppliedStatusChecker.isApplied(it)
+                            } ?: false
 
-                    TileViewModel(
-                        defaultDrawable = null,
-                        thumbnailAsset =
-                            ContentUriAsset(context, staticWallpaperModel?.imageWallpaperData?.uri),
-                        text = category.categoryModel.commonCategoryData.title,
-                        showTitle = false,
-                        maxCategoriesInRow = SectionCardinality.Single,
-                        contentDescription =
-                            context.getString(
-                                R.string.carousel_content_description_photos,
-                                wallpaperModelWithIndex.index + 1,
-                                total,
-                            ),
-                    ) {
-                        navigateToPreviewScreen(
-                            wallpaperModelWithIndex.value,
-                            CategoryType.CuratedPhotos,
-                            SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW_SUGGESTED_PHOTOS_HOME_SCREEN,
-                        )
-                    }
-                } ?: emptyList()
+                        TileViewModel(
+                            defaultDrawable = null,
+                            thumbnailAsset =
+                                ContentUriAsset(
+                                    context,
+                                    staticWallpaperModel?.imageWallpaperData?.uri,
+                                ),
+                            text = category.categoryModel.commonCategoryData.title,
+                            showTitle = false,
+                            maxCategoriesInRow = SectionCardinality.Single,
+                            contentDescription =
+                                context.getString(
+                                    R.string.carousel_content_description_photos,
+                                    wallpaperModelWithIndex.index + 1,
+                                    total,
+                                ),
+                            isApplied = isApplied,
+                        ) {
+                            navigateToPreviewScreen(
+                                wallpaperModelWithIndex.value,
+                                CategoryType.CuratedPhotos,
+                                SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW_SUGGESTED_PHOTOS_HOME_SCREEN,
+                            )
+                        }
+                    } ?: emptyList()
             }
 
     /**
@@ -112,6 +133,9 @@ constructor(
                     }
                 val staticWallpaperModel =
                     wallpaperModel.value as? WallpaperModel.StaticWallpaperModel
+                val isApplied =
+                    staticWallpaperModel?.let { wallpaperAppliedStatusChecker.isApplied(it) }
+                        ?: false
                 TileViewModel(
                     defaultDrawable = null,
                     thumbnailAsset = staticWallpaperModel?.commonWallpaperData?.thumbAsset,
@@ -119,6 +143,7 @@ constructor(
                     showTitle = false,
                     contentDescription = defaultWallpaperContentDesscription,
                     maxCategoriesInRow = SectionCardinality.Single,
+                    isApplied = isApplied,
                 ) {
                     navigateToPreviewScreen(wallpaperModel.value, CategoryType.Default)
                 }
@@ -146,10 +171,7 @@ constructor(
                             CategoryType.CreativeCategories,
                         )
                     } else {
-                        navigateToWallpaperCollection(
-                            category.commonCategoryData.collectionId,
-                            CategoryType.CreativeCategories,
-                        )
+                        navigateToWallpaperCollection(category, CategoryType.CreativeCategories)
                     }
                 }
             }
@@ -187,18 +209,18 @@ constructor(
             creatives: List<TileViewModel>,
             standAlone: List<TileViewModel> ->
             val creativeCategories =
-                if (BaseFlags.get().isMagicPortraitEntryPointsEnabled()) {
+                if (BaseFlags.get(context).isMagicPortraitEntryPointsEnabled()) {
                     standAlone + creatives
                 } else {
                     creatives
                 }
             // if more than 3 curated photos return only curated photos
-            if (curatedPhotos.size > CAROUSEL_ITEMS_THRESHOLD) {
+            if (curatedPhotos.size > carouselItemsMinCount) {
                 return@combine curatedPhotos
-            } else if (creativeCategories.size >= CAROUSEL_ITEMS_THRESHOLD) {
+            } else if (creativeCategories.size >= carouselItemsMinCount) {
                 // if creatives more or equal to 3 than return only creatives
                 return@combine creativeCategories
-            } else if (defaultWallpapers.size >= CAROUSEL_ITEMS_THRESHOLD) {
+            } else if (defaultWallpapers.size >= carouselItemsMinCount) {
                 // otherwise just return on-device wallpapers
                 return@combine defaultWallpapers
             } else {
@@ -212,7 +234,7 @@ constructor(
      */
     val shouldShowSuggestedPhotosLabel: Flow<Boolean> =
         curatedPhotoCarouselItems.map { curatedPhotos: List<TileViewModel> ->
-            return@map curatedPhotos.size > CAROUSEL_ITEMS_THRESHOLD
+            return@map curatedPhotos.size > carouselItemsMinCount
         }
 
     private fun navigateToPreviewScreen(
@@ -232,10 +254,13 @@ constructor(
         }
     }
 
-    private fun navigateToWallpaperCollection(collectionId: String, categoryType: CategoryType) {
+    private fun navigateToWallpaperCollection(
+        categoryModel: CategoryModel,
+        categoryType: CategoryType,
+    ) {
         viewModelScope.launch {
             _navigationEvents.emit(
-                NavigationEvent.NavigateToWallpaperCollection(collectionId, categoryType)
+                NavigationEvent.NavigateToWallpaperCollection(categoryModel, categoryType)
             )
         }
     }
@@ -260,15 +285,11 @@ constructor(
         ) : NavigationEvent()
 
         data class NavigateToWallpaperCollection(
-            val categoryId: String,
+            val categoryModel: CategoryModel,
             val categoryType: CategoryType,
         ) : NavigationEvent()
 
         data class NavigateToExtendedWallpaperEffects(val wallpaperModel: WallpaperModel?) :
             NavigationEvent()
-    }
-
-    companion object {
-        const val CAROUSEL_ITEMS_THRESHOLD = 3
     }
 }

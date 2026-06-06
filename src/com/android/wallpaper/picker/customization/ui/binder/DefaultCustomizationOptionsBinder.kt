@@ -21,6 +21,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.view.View
+import androidx.activity.result.ActivityResultLauncher
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -28,7 +29,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.android.customization.picker.clock.ui.view.ClockViewFactory
 import com.android.customization.picker.icon.ui.util.IconStyleViewUtil
 import com.android.wallpaper.R
+import com.android.wallpaper.config.BaseFlags
+import com.android.wallpaper.model.Screen
 import com.android.wallpaper.picker.customization.ui.util.CustomizationOptionUtil.CustomizationOption
+import com.android.wallpaper.picker.customization.ui.util.DefaultCustomizationOptionUtil
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationOptionsData
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationOptionsViewModel
@@ -49,14 +53,38 @@ class DefaultCustomizationOptionsBinder @Inject constructor() : CustomizationOpt
         viewModel: CustomizationPickerViewModel2,
         colorUpdateViewModel: ColorUpdateViewModel,
         lifecycleOwner: LifecycleOwner,
+        navigateToWallpaperCategoriesScreen: (screen: Screen) -> Unit,
         navigateToMoreLockScreenSettingsActivity: () -> Unit,
         navigateToColorContrastSettingsActivity: () -> Unit,
         navigateToLockScreenNotificationsSettingsActivity: () -> Unit,
         navigateToPackThemeActivity: (Intent) -> Unit,
         navigateToScreenSaverSettingsActivity: () -> Unit,
         iconStyleViewUtil: IconStyleViewUtil,
+        clockEditorlauncher: ActivityResultLauncher<Intent>?,
     ) {
-        // Do nothing intended
+        val isPromoUi = BaseFlags.get(view.context).isPromoUi()
+        if (isPromoUi) {
+            val optionLockWallpapers: View =
+                lockScreenCustomizationOptionEntries
+                    .first {
+                        it.first ==
+                            DefaultCustomizationOptionUtil.DefaultLockCustomizationOption.WALLPAPERS
+                    }
+                    .second
+            optionLockWallpapers.setOnClickListener {
+                navigateToWallpaperCategoriesScreen.invoke(Screen.LOCK_SCREEN)
+            }
+            val optionHomeWallpapers: View =
+                homeScreenCustomizationOptionEntries
+                    .first {
+                        it.first ==
+                            DefaultCustomizationOptionUtil.DefaultHomeCustomizationOption.WALLPAPERS
+                    }
+                    .second
+            optionHomeWallpapers.setOnClickListener {
+                navigateToWallpaperCategoriesScreen.invoke(Screen.HOME_SCREEN)
+            }
+        }
     }
 
     override fun bindClockPreview(

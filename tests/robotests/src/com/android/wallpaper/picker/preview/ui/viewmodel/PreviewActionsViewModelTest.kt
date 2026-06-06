@@ -40,14 +40,18 @@ import com.android.wallpaper.picker.preview.domain.interactor.PreviewActionsInte
 import com.android.wallpaper.picker.preview.domain.interactor.WallpaperPreviewInteractor
 import com.android.wallpaper.picker.preview.shared.model.ImageEffectsModel
 import com.android.wallpaper.picker.preview.ui.util.LiveWallpaperDeleteUtil
+import com.android.wallpaper.testing.FakeCategoryWallpapersInteractor
+import com.android.wallpaper.testing.FakeCategoryWallpapersRepository
 import com.android.wallpaper.testing.FakeExtendedEffectsHelper
 import com.android.wallpaper.testing.FakeImageEffectsRepository
 import com.android.wallpaper.testing.FakeLiveWallpaperDownloader
 import com.android.wallpaper.testing.ShadowWallpaperInfo
 import com.android.wallpaper.testing.TestInjector
+import com.android.wallpaper.testing.TestPackageStatusNotifier
 import com.android.wallpaper.testing.TestWallpaperPreferences
-import com.android.wallpaper.testing.WallpaperModelUtils
+import com.android.wallpaper.testing.WallpaperModelTestUtils
 import com.android.wallpaper.testing.collectLastValue
+import com.android.wallpaper.util.wallpaperconnection.LiveWallpaperConnectionUtils
 import com.android.wallpaper.util.wallpaperconnection.WallpaperConnectionUtils
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.EntryPoint
@@ -92,6 +96,9 @@ class PreviewActionsViewModelTest {
     @Inject lateinit var liveWallpaperDownloader: FakeLiveWallpaperDownloader
     @Inject lateinit var liveWallpaperDeleteUtil: LiveWallpaperDeleteUtil
     @Inject lateinit var testInjector: TestInjector
+    @Inject lateinit var packageStatusNotifier: TestPackageStatusNotifier
+    @Inject lateinit var categoryWallpapersInteractor: FakeCategoryWallpapersInteractor
+    @Inject lateinit var categoryWallpapersRepository: FakeCategoryWallpapersRepository
 
     @Before
     fun setUp() {
@@ -119,33 +126,49 @@ class PreviewActionsViewModelTest {
         fun interactor(): WallpaperPreviewInteractor
 
         fun wallpaperConnectionUtils(): WallpaperConnectionUtils
+
+        fun liveWallpaperConnectionUtils(): LiveWallpaperConnectionUtils
     }
 
     private fun setEverything(activity: PreviewTestActivity) {
         val activityScopeEntryPoint =
             EntryPointAccessors.fromActivity(activity, ActivityScopeEntryPoint::class.java)
 
+        val wallpaperConnectionUtilsLazy: dagger.Lazy<WallpaperConnectionUtils> =
+            dagger.Lazy { activityScopeEntryPoint.wallpaperConnectionUtils() }
+        val liveWallpaperConnectionUtilsLazy: dagger.Lazy<LiveWallpaperConnectionUtils> =
+            dagger.Lazy { activityScopeEntryPoint.liveWallpaperConnectionUtils() }
+
         wallpaperPreviewRepository = WallpaperPreviewRepository(wallpaperPreferences)
         underTest =
             PreviewActionsViewModel(
-                PreviewActionsInteractor(
-                    wallpaperPreviewRepository,
-                    imageEffectsRepository,
-                    CreativeEffectsRepository(appContext, testDispatcher),
-                    DownloadableWallpaperRepository(liveWallpaperDownloader),
-                ),
-                activityScopeEntryPoint.wallpaperConnectionUtils(),
-                activityScopeEntryPoint.interactor(),
-                liveWallpaperDeleteUtil,
-                FakeExtendedEffectsHelper(),
-                appContext,
-                TestScope(testDispatcher),
+                previewActionsInteractor =
+                    PreviewActionsInteractor(
+                        wallpaperPreviewRepository,
+                        imageEffectsRepository,
+                        CreativeEffectsRepository(appContext, testDispatcher),
+                        DownloadableWallpaperRepository(
+                            context = appContext,
+                            liveWallpaperDownloader = liveWallpaperDownloader,
+                            categoryWallpapersRepository = categoryWallpapersRepository,
+                        ),
+                    ),
+                wallpaperConnectionUtils = wallpaperConnectionUtilsLazy,
+                liveWallpaperConnectionUtils = liveWallpaperConnectionUtilsLazy,
+                wallpaperPreferences = wallpaperPreferences,
+                packageStatusNotifier = packageStatusNotifier,
+                wallpaperPreviewInteractor = activityScopeEntryPoint.interactor(),
+                categoryWallpapersInteractor = categoryWallpapersInteractor,
+                liveWallpaperDeleteUtil = liveWallpaperDeleteUtil,
+                extendedEffectsHelper = FakeExtendedEffectsHelper(),
+                context = appContext,
+                mainScope = TestScope(testDispatcher),
             )
     }
 
     @Test
     fun informationClicked_preparesInformationFloatingSheet() = runTest {
-        val model = WallpaperModelUtils.getStaticWallpaperModel("testId", "testCollection")
+        val model = WallpaperModelTestUtils.getStaticWallpaperModel("testId", "testCollection")
         wallpaperPreviewRepository.setWallpaperModel(model)
 
         // Simulate click of info button
@@ -157,7 +180,7 @@ class PreviewActionsViewModelTest {
 
     @Test
     fun isInformationVisible_checksIfInformationButtonIsVisible() = runTest {
-        val model = WallpaperModelUtils.getStaticWallpaperModel("testId", "testCollection")
+        val model = WallpaperModelTestUtils.getStaticWallpaperModel("testId", "testCollection")
         wallpaperPreviewRepository.setWallpaperModel(model)
 
         val isInformationButtonVisible = collectLastValue(underTest.isInformationVisible)
@@ -166,7 +189,7 @@ class PreviewActionsViewModelTest {
 
     @Test
     fun isInformationVisible_invisibleWhenHideInformationSheetIsTrue() = runTest {
-        val model = WallpaperModelUtils.getStaticWallpaperModel("testId", "testCollection")
+        val model = WallpaperModelTestUtils.getStaticWallpaperModel("testId", "testCollection")
         wallpaperPreviewRepository.setWallpaperModel(model)
         underTest.hideInformationFloatingSheet.value = true
 
@@ -176,13 +199,13 @@ class PreviewActionsViewModelTest {
 
     @Test
     fun isInformationVisible_invisibleWhenActionUrlNull() = runTest {
-        val model = WallpaperModelUtils.getStaticWallpaperModel("testId", "testCollection")
+        val model = WallpaperModelTestUtils.getStaticWallpaperModel("testId", "testCollection")
         wallpaperPreviewRepository.setWallpaperModel(model)
 
         val isInformationButtonVisible = collectLastValue(underTest.isInformationVisible)
 
         wallpaperPreviewRepository.setWallpaperModel(
-            WallpaperModelUtils.getStaticWallpaperModel(
+            WallpaperModelTestUtils.getStaticWallpaperModel(
                 "testId",
                 "testCollection",
                 actionUrl = null,
@@ -194,13 +217,13 @@ class PreviewActionsViewModelTest {
     @Test
     @EnableFlags(com.android.systemui.shared.Flags.FLAG_EXTENDED_WALLPAPER_EFFECTS)
     fun isInformationVisible_invisibleWhenValidUri() = runTest {
-        val model = WallpaperModelUtils.getStaticWallpaperModel("testId", "testCollection")
+        val model = WallpaperModelTestUtils.getStaticWallpaperModel("testId", "testCollection")
         wallpaperPreviewRepository.setWallpaperModel(model)
 
         val isInformationButtonVisible = collectLastValue(underTest.isInformationVisible)
 
         wallpaperPreviewRepository.setWallpaperModel(
-            WallpaperModelUtils.getStaticWallpaperModel(
+            WallpaperModelTestUtils.getStaticWallpaperModel(
                 "testId",
                 "testCollection",
                 imageWallpaperUri = Uri.parse("test"),
@@ -211,7 +234,7 @@ class PreviewActionsViewModelTest {
 
     @Test
     fun isInformationChecked_checksIfInformationButtonIsChecked() = runTest {
-        val model = WallpaperModelUtils.getStaticWallpaperModel("testId", "testCollection")
+        val model = WallpaperModelTestUtils.getStaticWallpaperModel("testId", "testCollection")
         wallpaperPreviewRepository.setWallpaperModel(model)
 
         val isInformationButtonChecked = collectLastValue(underTest.isInformationChecked)
@@ -224,7 +247,7 @@ class PreviewActionsViewModelTest {
 
     @Test
     fun imageEffectSet_preparesImageEffectFloatingSheet() = runTest {
-        val model = WallpaperModelUtils.getStaticWallpaperModel("testId", "testCollection")
+        val model = WallpaperModelTestUtils.getStaticWallpaperModel("testId", "testCollection")
         wallpaperPreviewRepository.setWallpaperModel(model)
         val effect =
             Effect(id = 1, title = "test effect", type = FakeEffectsController.Effect.FAKE_EFFECT)
@@ -269,7 +292,7 @@ class PreviewActionsViewModelTest {
             }
         val wallpaperInfo = WallpaperInfo(appContext, resolveInfo)
         val liveWallpaperModel =
-            WallpaperModelUtils.getLiveWallpaperModel(
+            WallpaperModelTestUtils.getLiveWallpaperModel(
                 wallpaperId = "testWallpaperId",
                 collectionId = "testCollection",
                 systemWallpaperInfo = wallpaperInfo,

@@ -19,17 +19,17 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:paddingHorizontal="@dimen/apply_button_horizontal_padding"
-    android:minHeight="@dimen/touch_target_min_height"
-    android:background="@drawable/apply_button_background">
+    android:minHeight="@dimen/touch_target_min_height">
 
     <TextView
         android:id="@+id/apply_button_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/apply_btn"
-        android:textColor="@color/system_on_primary"
+        android:textColor="@color/materialColorOnPrimary"
         android:layout_gravity="center"
-        android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps" />
+        android:textAppearance="@style/WallpaperPicker.Preview.TextAppearance.NoAllCaps"
+        android:importantForAccessibility="no" />
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/apply_button_progress_indicator"

@@ -30,5 +30,6 @@ class TileViewModel(
     val showTitle: Boolean = true,
     val maxCategoriesInRow: SectionCardinality = SectionCardinality.Single,
     val contentDescription: String? = null,
+    val isApplied: Boolean = false,
     val onClicked: (() -> Unit)? = null,
 )

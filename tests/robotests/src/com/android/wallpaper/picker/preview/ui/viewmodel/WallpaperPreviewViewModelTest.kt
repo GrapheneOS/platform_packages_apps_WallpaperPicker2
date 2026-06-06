@@ -54,7 +54,7 @@ import com.android.wallpaper.testing.ShadowWallpaperInfo
 import com.android.wallpaper.testing.TestInjector
 import com.android.wallpaper.testing.TestWallpaperPreferences
 import com.android.wallpaper.testing.WallpaperInfoUtils
-import com.android.wallpaper.testing.WallpaperModelUtils
+import com.android.wallpaper.testing.WallpaperModelTestUtils
 import com.android.wallpaper.testing.collectLastValue
 import com.android.wallpaper.util.PreviewUtils
 import com.android.wallpaper.util.WallpaperConnection.WhichPreview
@@ -87,6 +87,7 @@ import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowContentResolver
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowWallpaperManager
 
 @HiltAndroidTest
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -189,7 +190,7 @@ class WallpaperPreviewViewModelTest {
             val onNextButtonClicked =
                 collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
             val model =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testId",
                     collectionId = "testCollection",
                 )
@@ -212,7 +213,7 @@ class WallpaperPreviewViewModelTest {
             val onNextButtonClicked =
                 collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
             val model =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testId",
                     collectionId = "testCollection",
                 )
@@ -234,7 +235,7 @@ class WallpaperPreviewViewModelTest {
             val onNextButtonClicked =
                 collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
             val model =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testId",
                     collectionId = "testCollection",
                 )
@@ -253,7 +254,7 @@ class WallpaperPreviewViewModelTest {
             val onNextButtonClicked =
                 collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
             val model =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testId",
                     collectionId = "testCollection",
                 )
@@ -276,7 +277,7 @@ class WallpaperPreviewViewModelTest {
             val onNextButtonClicked =
                 collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
             val model =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testId",
                     collectionId = "testCollection",
                 )
@@ -297,7 +298,7 @@ class WallpaperPreviewViewModelTest {
             val onNextButtonClicked =
                 collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
             val model =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testId",
                     collectionId = "testCollection",
                 )
@@ -319,6 +320,76 @@ class WallpaperPreviewViewModelTest {
 
         assertThat(wallpaperPreviewViewModel.isViewAsHome).isTrue()
     }
+
+    @Test
+    fun isWallpaperApplied_true_whenHomeWallpaperMatches() =
+        testScope.runTest {
+            val isWallpaperApplied = collectLastValue(wallpaperPreviewViewModel.isWallpaperApplied)
+
+            // Clear shadow wallpaper info to force fallback to preferences
+            ShadowWallpaperManager.reset()
+
+            // Set home wallpaper ID in preferences to match
+            wallpaperPreferences.setHomeWallpaperRemoteId("testId")
+            runCurrent()
+
+            val model =
+                WallpaperModelTestUtils.getStaticWallpaperModel(
+                    wallpaperId = "testId",
+                    collectionId = "testCollection",
+                )
+            wallpaperPreviewRepository.setWallpaperModel(model)
+            executePendingWork(this)
+
+            assertThat(isWallpaperApplied()).isTrue()
+        }
+
+    @Test
+    fun isWallpaperApplied_false_whenNoWallpaperMatches() =
+        testScope.runTest {
+            val isWallpaperApplied = collectLastValue(wallpaperPreviewViewModel.isWallpaperApplied)
+
+            // Clear shadow wallpaper info to force fallback to preferences
+            ShadowWallpaperManager.reset()
+
+            // Set home wallpaper ID in preferences to different ID
+            wallpaperPreferences.setHomeWallpaperRemoteId("differentId")
+            runCurrent()
+
+            val model =
+                WallpaperModelTestUtils.getStaticWallpaperModel(
+                    wallpaperId = "testId",
+                    collectionId = "testCollection",
+                )
+            wallpaperPreviewRepository.setWallpaperModel(model)
+            executePendingWork(this)
+
+            assertThat(isWallpaperApplied()).isFalse()
+        }
+
+    @Test
+    fun desktopStreamlineApplyButtonEnabled_onlyAfterEdit() =
+        testScope.runTest {
+            val isApplyButtonEnabled =
+                collectLastValue(wallpaperPreviewViewModel.isDesktopApplyButtonEnabled)
+            val model =
+                WallpaperModelTestUtils.getStaticWallpaperModel(
+                    wallpaperId = "testId",
+                    collectionId = "testCollection",
+                )
+            wallpaperPreviewRepository.setWallpaperModel(model)
+            executePendingWork(this)
+
+            // By default, the tooltip is showing, so Apply button must be DISABLED
+            assertThat(isApplyButtonEnabled()).isEqualTo(false)
+
+            // Simulate user editing (entering editor/cropper), which dismisses the tooltip
+            wallpaperPreviewViewModel.smallTooltipViewModel.dismissTooltip()
+            runCurrent()
+
+            // Once edited, the Apply button must become ENABLED!
+            assertThat(isApplyButtonEnabled()).isEqualTo(true)
+        }
 
     @Test
     fun smallPreviewClickable_byDefault() =
@@ -362,7 +433,7 @@ class WallpaperPreviewViewModelTest {
     @Test
     fun clickSmallPreview_isSelectedPreview_updatesFullWallpaperPreviewConfig() =
         testScope.runTest {
-            val model = WallpaperModelUtils.getStaticWallpaperModel("testId", "testCollection")
+            val model = WallpaperModelTestUtils.getStaticWallpaperModel("testId", "testCollection")
             updateFullWallpaperFlow(model, WhichPreview.PREVIEW_CURRENT, listOf(HANDHELD))
             wallpaperPreviewViewModel.setSmallPreviewSelectedTab(Screen.LOCK_SCREEN)
             val onLockPreviewClicked =
@@ -408,11 +479,34 @@ class WallpaperPreviewViewModelTest {
         }
 
     @Test
+    fun clickSmallPreview_whenClickingANotSelectedTab_updatesSelectedTab() =
+        testScope.runTest {
+            // Arrange: Set the initial selected tab to LOCK_SCREEN.
+            wallpaperPreviewViewModel.setSmallPreviewSelectedTab(Screen.LOCK_SCREEN)
+            val selectedTab = collectLastValue(wallpaperPreviewViewModel.smallPreviewSelectedTab)
+            val onHomePreviewClicked =
+                collectLastValue(
+                    wallpaperPreviewViewModel.onSmallPreviewClicked(
+                        Screen.HOME_SCREEN,
+                        DeviceDisplayType.UNFOLDED,
+                    ) {}
+                )
+
+            // Act: Simulate a click on the HOME_SCREEN preview, which is not the selected tab.
+            onHomePreviewClicked()?.invoke()
+
+            // Assert: The selected tab in the ViewModel should be updated to HOME_SCREEN.
+            // This verifies the ViewModel's behavior for the tab != screen case, which the
+            // SmallPreviewBinder uses to decide whether to change the surface Z-order.
+            assertThat(selectedTab()).isEqualTo(Screen.HOME_SCREEN)
+        }
+
+    @Test
     fun clickCropButton_updatesCropHintsInfo() =
         testScope.runTest {
             val newCropRect = Rect(10, 10, 10, 10)
             val model =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testId",
                     collectionId = "testCollection",
                 )
@@ -442,7 +536,7 @@ class WallpaperPreviewViewModelTest {
     fun previewLiveWallpaper_disablesCropping() =
         testScope.runTest {
             val model =
-                WallpaperModelUtils.getLiveWallpaperModel(
+                WallpaperModelTestUtils.getLiveWallpaperModel(
                     wallpaperId = "testWallpaperId",
                     collectionId = "testCollectionId",
                     systemWallpaperInfo = effectsWallpaperInfo,
@@ -465,7 +559,7 @@ class WallpaperPreviewViewModelTest {
                 collectLastValue(wallpaperPreviewViewModel.onSetWallpaperButtonClicked)
             val newCropRect = Rect(10, 10, 10, 10)
             val model =
-                WallpaperModelUtils.getStaticWallpaperModel(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testId",
                     collectionId = "testCollection",
                 )

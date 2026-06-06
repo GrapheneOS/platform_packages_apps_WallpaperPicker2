@@ -38,8 +38,8 @@
         android:background="@drawable/small_preview_tab_background_selected"
         android:padding="12dp"
         android:text="@string/full_preview_tooltip"
-        android:textColor="@color/system_on_primary"
+        android:textColor="@color/materialColorOnPrimary"
         android:drawableStart="@drawable/ic_pinch"
         android:drawablePadding="10dp"
-        android:drawableTint="@color/system_on_primary"/>
+        android:drawableTint="@color/materialColorOnPrimary"/>
 </FrameLayout>

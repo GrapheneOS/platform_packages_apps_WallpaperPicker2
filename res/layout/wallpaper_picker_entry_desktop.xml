@@ -58,7 +58,7 @@
                 android:layout_height="wrap_content" />
         </FrameLayout>
 
-        <TextView
+        <Button
             android:id="@+id/more_wallpapers_button"
             android:background="@drawable/view_all_button_background"
             android:layout_width="@dimen/view_all_button_width"
@@ -67,15 +67,17 @@
             android:gravity="center"
             android:text="@string/view_all_wallpapers"
             android:textAppearance="@style/TextAppearance.DeviceDefault.Small.LabelLargeEmphasized"
-            android:textColor="@color/system_primary"
+            android:textColor="@color/materialColorPrimary"
             android:textSize="@dimen/wallpaper_header_text_size"
             android:maxLines="2"
             android:ellipsize="end"
+            app:elevation="0dp"
+            android:stateListAnimator="@null"
             app:layout_constraintTop_toTopOf="@+id/wallpaper_carousel_container"
             app:layout_constraintBottom_toBottomOf="@+id/wallpaper_carousel_container"
             app:layout_constraintEnd_toEndOf="parent"
             android:clickable="true"
-        />
+            android:focusable="true" />
 
         <TextView
             android:id="@+id/wallpaper_picker_entry_title"
@@ -91,8 +93,7 @@
             app:layout_constraintTop_toBottomOf="@+id/wallpaper_carousel_container"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:clickable="true"/>
+            app:layout_constraintEnd_toEndOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -106,12 +107,12 @@
         android:drawablePadding="@dimen/wallpaper_picker_entry_button_drawable_padding"
         android:text="@string/wallpapers"
         android:textAppearance="@android:style/TextAppearance.DeviceDefault.Small"
-        android:textColor="@color/system_primary"
+        android:textColor="@color/materialColorPrimary"
         android:textSize="@dimen/wallpaper_header_text_size"
         android:alpha="0.0"
         android:visibility="invisible"
         app:drawableStartCompat="@drawable/ic_nav_wallpaper"
-        app:drawableTint="@color/system_primary"
+        app:drawableTint="@color/materialColorPrimary"
         android:clickable="true" />
 </FrameLayout>
 

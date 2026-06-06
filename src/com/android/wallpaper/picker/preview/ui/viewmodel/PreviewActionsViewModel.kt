@@ -16,6 +16,7 @@
 
 package com.android.wallpaper.picker.preview.ui.viewmodel
 
+import android.app.wallpaper.WallpaperDescription
 import android.content.ClipData
 import android.content.ComponentName
 import android.content.Context
@@ -26,10 +27,13 @@ import android.net.wifi.WifiManager
 import android.service.wallpaper.WallpaperSettingsActivity
 import androidx.activity.result.ActivityResultLauncher
 import com.android.wallpaper.R
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.effects.Effect
 import com.android.wallpaper.effects.EffectsController.EffectEnumInterface
 import com.android.wallpaper.module.ExtendedEffectsHelper
-import com.android.wallpaper.module.InjectorProvider
+import com.android.wallpaper.module.PackageStatusNotifier
+import com.android.wallpaper.module.PackageStatusNotifier.PackageStatus.CHANGED
+import com.android.wallpaper.module.WallpaperPreferences
 import com.android.wallpaper.picker.data.CreativeWallpaperData
 import com.android.wallpaper.picker.data.LiveWallpaperData
 import com.android.wallpaper.picker.data.WallpaperModel
@@ -61,7 +65,9 @@ import com.android.wallpaper.picker.preview.ui.viewmodel.floatingSheet.Customize
 import com.android.wallpaper.picker.preview.ui.viewmodel.floatingSheet.ImageEffectFloatingSheetViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.floatingSheet.InformationFloatingSheetViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.floatingSheet.PreviewFloatingSheetViewModel
+import com.android.wallpaper.picker.wallpapers.domain.interactor.CategoryWallpapersInteractor
 import com.android.wallpaper.util.ExtendedWallpaperEffectsUtils
+import com.android.wallpaper.util.wallpaperconnection.LiveWallpaperConnectionUtils
 import com.android.wallpaper.util.wallpaperconnection.WallpaperConnectionUtils
 import com.android.wallpaper.widget.floatingsheetcontent.WallpaperEffectsView2.EffectDownloadClickListener
 import com.android.wallpaper.widget.floatingsheetcontent.WallpaperEffectsView2.EffectSwitchListener
@@ -77,11 +83,15 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** View model for the preview action buttons */
 @ViewModelScoped
@@ -89,14 +99,18 @@ class PreviewActionsViewModel
 @Inject
 constructor(
     private val previewActionsInteractor: PreviewActionsInteractor,
-    private val wallpaperConnectionUtils: WallpaperConnectionUtils,
-    wallpaperPreviewInteractor: WallpaperPreviewInteractor,
+    private val wallpaperConnectionUtils: dagger.Lazy<WallpaperConnectionUtils>,
+    private val liveWallpaperConnectionUtils: dagger.Lazy<LiveWallpaperConnectionUtils>,
+    private val wallpaperPreferences: WallpaperPreferences,
+    private val packageStatusNotifier: PackageStatusNotifier,
+    private val wallpaperPreviewInteractor: WallpaperPreviewInteractor,
+    private val categoryWallpapersInteractor: CategoryWallpapersInteractor,
     liveWallpaperDeleteUtil: LiveWallpaperDeleteUtil,
     extendedEffectsHelper: ExtendedEffectsHelper,
     @ApplicationContext private val context: Context,
     @MainDispatcher private val mainScope: CoroutineScope,
 ) {
-    private val flags = InjectorProvider.getInjector().getFlags()
+    private val flags = BaseFlags.get(context)
     val hideInformationFloatingSheet = MutableStateFlow(false)
 
     /** [INFORMATION] */
@@ -176,6 +190,26 @@ constructor(
         previewActionsInteractor.downloadableWallpaperModel.map {
             it.status == DownloadStatus.READY_TO_DOWNLOAD
         }
+    val onDownloadButtonClicked: Flow<(() -> Unit)?> =
+        isDownloadButtonEnabled.map {
+            if (it) {
+                { downloadWallpaper() }
+            } else {
+                null
+            }
+        }
+
+    val isDownloadComplete: Flow<Boolean> =
+        previewActionsInteractor.downloadableWallpaperModel
+            // 1. Ensure we only react to changes in status
+            .distinctUntilChanged()
+            // 2. Ignore the initial status
+            .drop(1)
+            // 3. Map the DownloadStatus to a Boolean: true only if it is DOWNLOADED
+            .map { it.status == DownloadStatus.DOWNLOADED }
+            // 4. Use distinctUntilChanged again to prevent re-emissions of 'true'
+            //    if the status somehow transitions from DOWNLOADED -> DOWNLOADED.
+            .distinctUntilChanged()
 
     fun downloadWallpaper() {
         previewActionsInteractor.downloadWallpaper()
@@ -209,22 +243,86 @@ constructor(
     private val _isDeleteChecked: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isDeleteChecked: Flow<Boolean> = _isDeleteChecked.asStateFlow()
 
+    private val _isDeleting: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val isDeleting: StateFlow<Boolean> = _isDeleting.asStateFlow()
+
     // View model for delete confirmation dialog. Note that null means the dialog should show;
     // otherwise, the dialog should hide.
     val deleteConfirmationDialogViewModel: Flow<DeleteConfirmationDialogViewModel?> =
-        combine(isDeleteChecked, liveWallpaperDeleteIntent, creativeWallpaperDeleteUri) {
-            isChecked,
-            intent,
-            uri ->
+        combine(
+            isDeleteChecked,
+            liveWallpaperDeleteIntent,
+            creativeWallpaperDeleteUri,
+            previewActionsInteractor.wallpaperModel,
+        ) { isChecked, intent, uri, wallpaperModel ->
             if (isChecked && (intent != null || uri != null)) {
+                val liveWallpaperData: LiveWallpaperData? =
+                    (wallpaperModel as? LiveWallpaperModel)?.liveWallpaperData
+                val description: WallpaperDescription? = liveWallpaperData?.description
+                val wallpaperComponent: String =
+                    liveWallpaperData?.systemWallpaperInfo?.packageName ?: ""
                 DeleteConfirmationDialogViewModel(
                     onDismiss = { _isDeleteChecked.value = false },
                     liveWallpaperDeleteIntent = intent,
                     creativeWallpaperDeleteUri = uri,
+                    wallpaperComponent = wallpaperComponent,
+                    description = description,
+                    onDelete =
+                        if (BaseFlags.get(context).isRefactorWallpaperPreviewScreenEnabled()) {
+                            {
+                                _isDeleting.value = true
+                                if (uri != null) {
+                                    deleteWithUri(uri, description)
+                                } else if (intent != null) {
+                                    deleteWithIntent(intent, wallpaperComponent)
+                                }
+                                wallpaperPreviewInteractor.wallpaperModel.value
+                                    ?.commonWallpaperData
+                                    ?.id
+                                    ?.collectionId
+                                    ?.let {
+                                        categoryWallpapersInteractor.refreshCategoryWallpapers(it)
+                                    }
+                                _isDeleting.value = false
+                            }
+                        } else {
+                            null
+                        },
                 )
             } else {
                 null
             }
+        }
+
+    private fun deleteWithUri(uri: Uri, description: WallpaperDescription?) {
+        context.contentResolver.delete(uri, null, null)
+        if (BaseFlags.get(context).isEnableRecentWallpaperDeletion()) {
+            description?.let { wallpaperPreferences.removeRecentWallpaper(it) }
+        }
+    }
+
+    private suspend fun deleteWithIntent(intent: Intent, wallpaperComponent: String) =
+        suspendCancellableCoroutine<Unit> { continuation ->
+            val deletePackageListener =
+                object : PackageStatusNotifier.Listener {
+                    override fun onPackageChanged(packageName: String?, status: Int) {
+                        if (status == CHANGED && packageName == wallpaperComponent) {
+                            // Remove listener once condition is met
+                            packageStatusNotifier.removeListener(this)
+                            if (continuation.isActive) {
+                                continuation.resume(Unit) { _, _, _ -> }
+                            }
+                        }
+                    }
+                }
+
+            packageStatusNotifier.addListener(deletePackageListener, intent.action)
+            continuation.invokeOnCancellation {
+                // This is to prevent memory leak when the user navigates away while the deletion is
+                // still in progress.
+                packageStatusNotifier.removeListener(deletePackageListener)
+            }
+            context.startService(intent)
         }
 
     val onDeleteClicked: Flow<(() -> Unit)?> =
@@ -475,8 +573,40 @@ constructor(
                                 wallpaper,
                                 launcher,
                                 context,
-                                wallpaperConnectionUtils,
-                                flags,
+                                wallpaperConnectionUtils.get(),
+                            )
+                        }
+                    }
+                } else {
+                    fun(_: ActivityResultLauncher<Intent>) {
+                        if (!isChecked) {
+                            uncheckAllOthersExcept(EFFECTS)
+                        }
+                        _isEffectsChecked.value = !isChecked
+                    }
+                }
+            } else {
+                null
+            }
+        }
+
+    val onEffectsClicked2: Flow<((ActivityResultLauncher<Intent>) -> Unit)?> =
+        combine(
+            isEffectsVisible,
+            isEffectsChecked,
+            isExtendedEffectAvailable,
+            previewActionsInteractor.wallpaperModel.filterNotNull(),
+        ) { isVisible, isChecked, extendedEffectAvailable, wallpaper ->
+            if (isVisible) {
+                if (extendedEffectAvailable) {
+                    // Could be static wallpaper with uri or actual extended effect wallpaper
+                    { launcher ->
+                        mainScope.launch {
+                            ExtendedWallpaperEffectsUtils.startExtendedWallpaperEffects2(
+                                wallpaper,
+                                launcher,
+                                context,
+                                liveWallpaperConnectionUtils.get(),
                             )
                         }
                     }
@@ -688,10 +818,8 @@ constructor(
             return intent
         }
 
-        fun LiveWallpaperModel.isNewCreativeWallpaper(): Boolean {
-            return if (
-                InjectorProvider.getInjector().getFlags().isNewCreativeWallpaperCategoryEnabled()
-            ) {
+        fun LiveWallpaperModel.isNewCreativeWallpaper(context: Context): Boolean {
+            return if (BaseFlags.get(context).isNewCreativeWallpaperCategoryEnabled()) {
                 creativeWallpaperData?.isNewCreativeWallpaper ?: false
             } else {
                 creativeWallpaperData?.deleteUri?.toString()?.isEmpty() == true

@@ -56,6 +56,8 @@
     <string name="start_rotation_progress_message" msgid="7872623873682262083">"Téléchargement du premier fond d\'écran…"</string>
     <string name="start_rotation_error_message" msgid="3053799836719618972">"Impossible de télécharger le premier fond d\'écran. Veuillez vérifier les paramètres du réseau, puis réessayer."</string>
     <string name="start_rotation_dialog_body" msgid="7903554799046364916">"Le fond d\'écran change automatiquement chaque jour"</string>
+    <string name="collapse_content_description" msgid="47845329734521980">"Réduire"</string>
+    <string name="expand_content_description" msgid="2422558308356416382">"Développer"</string>
     <string name="settings_button_label" msgid="8724734130079207955">"Paramètres"</string>
     <string name="explore" msgid="7468719504199497281">"Découvrir"</string>
     <string name="next_wallpaper" msgid="3911873152952596232">"Fond d\'écran suivant"</string>
@@ -77,8 +79,7 @@
     <string name="folded_device_state_description" msgid="4972608448265616264">"Plié"</string>
     <string name="unfolded_device_state_description" msgid="3071975681472460627">"Déplié"</string>
     <string name="full_preview_check_button_description" msgid="700484353763952975">"Modification du fond d\'écran terminée"</string>
-    <!-- no translation found for suggestion_chip_close_button_description (7851748639476922658) -->
-    <skip />
+    <string name="suggestion_chip_close_button_description" msgid="7063924604587228866">"Fermer l\'annonce du pack de thèmes"</string>
     <string name="refreshing_daily_wallpaper_dialog_message" msgid="1975910873362855761">"Actualisation du fond d\'écran quotidien…"</string>
     <string name="refresh_daily_wallpaper_failed_message" msgid="4749879993812557166">"Échec de l\'actualisation du fond d\'écran quotidien. Veuillez vérifier votre connexion réseau, puis réessayer."</string>
     <string name="on_device_wallpapers_category_title" msgid="805819102071369004">"Fonds d\'écran sur l\'appareil"</string>
@@ -119,6 +120,7 @@
     <string name="home_wallpaper_preview_card_content_description" msgid="4059418716070821630">"Aperçu du fond d\'écran d\'accueil"</string>
     <string name="collection_not_exist_msg" msgid="3504852962885064842">"Cette collection n\'existe pas"</string>
     <string name="wallpaper_exit_split_screen" msgid="1928870664619591636">"Veuillez quitter le mode Écran partagé et réessayer"</string>
+    <string name="wallpaper_preview_error" msgid="8230796042388952229">"Impossible d\'afficher l\'aperçu du fond d\'écran"</string>
     <string name="set_wallpaper_dialog_set_button" msgid="5760149969510325088">"Définir"</string>
     <string name="cancel" msgid="4970902691067201584">"Annuler"</string>
     <string name="hide_ui_preview_text" msgid="6766076482511252295">"Masquer l\'aperçu de l\'UI"</string>
@@ -136,7 +138,7 @@
     <string name="apply_wallpaper_title_text" msgid="2100301064316744087">"Appliquer le fond d\'écran ?"</string>
     <string name="accessibility_customize_hidden" msgid="6320568529768181691">"Panneau de personnalisation masqué"</string>
     <string name="accessibility_customize_shown" msgid="590964727831547651">"Panneau de personnalisation affiché"</string>
-    <string name="accessibility_info_hidden" msgid="2288603712350168107">"Panneau d\'information masqué"</string>
+    <string name="accessibility_info_hidden" msgid="2288603712350168107">"Panneau d\'informations masqué"</string>
     <string name="accessibility_info_shown" msgid="6626025722456105632">"Panneau d\'information affiché"</string>
     <string name="settings_snackbar_description" msgid="890168814524778486">"Veuillez activer \"Fichiers et contenus multimédias\" dans les paramètres."</string>
     <string name="settings_snackbar_enable" msgid="5992112808061426068">"Activer"</string>
@@ -147,11 +149,13 @@
     <string name="reset_confirmation_dialog_title" msgid="3391905685838213712">"Réinitialiser les modifications ?"</string>
     <string name="reset_confirmation_dialog_message" msgid="888669268626289603">"Vos modifications ne seront pas enregistrées"</string>
     <string name="more_wallpapers" msgid="8116268433411881705">"Autres fonds d\'écran"</string>
-    <string name="view_all_wallpapers" msgid="1555854274767599522">"&gt;\nTout afficher"</string>
+    <string name="view_all_wallpapers" msgid="4480657694212439906">"Tout afficher"</string>
     <string name="wallpapers" msgid="7133442512006469886">"Fonds d\'écran"</string>
+    <string name="featured" msgid="4849103753187453107">"À la une"</string>
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"%1$s, %2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"Fond d\'écran"</string>
     <string name="small_preview_tooltip" msgid="1920430079013352071">"Appuyez pour modifier votre photo"</string>
+    <string name="desktop_preview_tooltip" msgid="4357421684112142371">"Sélectionnez pour modifier"</string>
     <string name="full_preview_tooltip" msgid="4648994028015322759">"Ajustez la position, l\'échelle et l\'angle de vos photos"</string>
     <string name="discard_changes_dialog_message" msgid="8462485277292103457">"Supprimer les modifications ?"</string>
     <string name="discard_changes_dialog_button_keep_editing" msgid="9118931326834547216">"Poursuivre les modifications"</string>

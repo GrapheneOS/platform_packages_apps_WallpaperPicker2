@@ -24,11 +24,14 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Point
+import android.graphics.Rect
 import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.WallpaperInfoContract.WALLPAPER_DESCRIPTION_CONTENT_HANDLING
 import com.android.wallpaper.module.ExtendedEffectsHelper
@@ -39,11 +42,13 @@ import com.android.wallpaper.picker.data.WallpaperModel.StaticWallpaperModel
 import com.android.wallpaper.picker.preview.ui.fragment.SmallPreviewFragment.Companion.PREVIEW_RESULT_REGISTRY
 import com.android.wallpaper.picker.preview.ui.util.ContentHandlingUtil
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
+import com.android.wallpaper.util.wallpaperconnection.LiveWallpaperConnectionUtils
 import com.android.wallpaper.util.wallpaperconnection.WallpaperConnectionUtils
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.launch
 
 /** This class provides utility methods to facilitate the extended wallpaper effects flow */
 object ExtendedWallpaperEffectsUtils {
@@ -51,6 +56,7 @@ object ExtendedWallpaperEffectsUtils {
 
     /** Parameters of the Intent that starts the editor activity */
     const val PHOTO_URI = "PHOTO_URI"
+    const val PHOTO_CROPS = "PHOTO_CROPS"
     const val SOURCE_BITMAP_SCREEN = "SOURCE_BITMAP_SCREEN"
 
     private lateinit var extendedEffectsHelper: ExtendedEffectsHelper
@@ -78,38 +84,144 @@ object ExtendedWallpaperEffectsUtils {
         lifecycleOwner: LifecycleOwner,
         wallpaperPreviewViewModel: WallpaperPreviewViewModel,
         context: Context?,
+        exitActivityOnCancel: Boolean = false,
     ): ActivityResultLauncher<Intent> {
         return activity.activityResultRegistry.register(
             PREVIEW_RESULT_REGISTRY,
             lifecycleOwner,
             object : ActivityResultContract<Intent, Int>() {
+                // Locally keep the reference of exitActivityOnCancel, because when the user
+                // confirms an effect and navigates back to the preview screen, we no longer have
+                // to exit activity when cancelling.
+                var exitActivityOnCancel = exitActivityOnCancel
+
                 override fun createIntent(context: Context, input: Intent): Intent {
                     return input
                 }
 
                 override fun parseResult(resultCode: Int, intent: Intent?): Int {
                     if (resultCode == RESULT_OK) {
-                        wallpaperPreviewViewModel.wallpaper.value?.let { unpackedWallpaperModel ->
-                            context?.let { unpackedContext ->
+                        this.exitActivityOnCancel = false
+                        context?.let { unpackedContext ->
+                            val updateModel = { model: LiveWallpaperModel ->
+                                wallpaperPreviewViewModel.setShouldUpdateSelectedPreviewTab(true)
+                                wallpaperPreviewViewModel.setPreviewWallpaperModel(model)
+                            }
+                            val description =
+                                intent
+                                    ?.extras
+                                    ?.getParcelable(
+                                        WALLPAPER_DESCRIPTION_CONTENT_HANDLING,
+                                        WallpaperDescription::class.java,
+                                    )
+
+                            if (wallpaperPreviewViewModel.wallpaper.value != null) {
                                 ContentHandlingUtil.updatePreview(
                                     context = unpackedContext.applicationContext,
-                                    wallpaperModel = unpackedWallpaperModel,
-                                    wallpaperDescription =
-                                        intent
-                                            ?.extras
-                                            ?.getParcelable(
-                                                WALLPAPER_DESCRIPTION_CONTENT_HANDLING,
-                                                WallpaperDescription::class.java,
-                                            ),
-                                ) { wallpaperModel ->
-                                    wallpaperPreviewViewModel.setShouldUpdateSelectedPreviewTab(
-                                        true
+                                    wallpaperModel = wallpaperPreviewViewModel.wallpaper.value!!,
+                                    wallpaperDescription = description,
+                                    updateModel,
+                                )
+                            } else {
+                                val convertedLiveWallpaperModel: LiveWallpaperModel? =
+                                    description?.toLiveWallpaperModel(
+                                        unpackedContext.applicationContext
                                     )
-                                    wallpaperPreviewViewModel.setPreviewWallpaperModel(
-                                        wallpaperModel
+                                if (convertedLiveWallpaperModel != null) {
+                                    updateModel(convertedLiveWallpaperModel)
+                                } else {
+                                    Log.e(
+                                        TAG,
+                                        "Failed to convert description to live wallpaper model",
                                     )
                                 }
                             }
+                        }
+                    } else {
+                        if (this.exitActivityOnCancel) activity.finishAfterTransition()
+                    }
+                    return resultCode
+                }
+            },
+        ) {}
+    }
+
+    fun registerExtendedWallpaperEffectsActivityLauncher2(
+        activity: FragmentActivity,
+        getApplicationContext: () -> Context?,
+        lifecycleOwner: LifecycleOwner,
+        wallpaperPreviewViewModel: WallpaperPreviewViewModel,
+        exitActivityOnCancel: Boolean = false,
+        liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils,
+        cleanWallpaperPreview: () -> Unit,
+    ): ActivityResultLauncher<Intent> {
+        return activity.activityResultRegistry.register(
+            PREVIEW_RESULT_REGISTRY,
+            lifecycleOwner,
+            object : ActivityResultContract<Intent, Int>() {
+                // Locally keep the reference of exitActivityOnCancel, because when the user
+                // confirms an effect and navigates back to the preview screen, we no longer have
+                // to exit activity when cancelling.
+                var exitActivityOnCancel = exitActivityOnCancel
+
+                override fun createIntent(context: Context, input: Intent): Intent {
+                    return input
+                }
+
+                override fun parseResult(resultCode: Int, intent: Intent?): Int {
+                    if (resultCode == RESULT_OK) {
+                        this.exitActivityOnCancel = false
+                        // RESULT_OK means we are updating the preview. We should clean wallpaper
+                        // preview since the old wallpaper can no longer show.
+                        cleanWallpaperPreview()
+                        getApplicationContext()?.let { appContext ->
+                            val updateModel = { model: LiveWallpaperModel ->
+                                activity.lifecycleScope.launch {
+                                    liveWallpaperConnectionUtils.disconnect(
+                                        model.liveWallpaperData.systemWallpaperInfo.packageName
+                                    )
+                                    wallpaperPreviewViewModel.setShouldUpdateSelectedPreviewTab(
+                                        true
+                                    )
+                                    wallpaperPreviewViewModel.setPreviewWallpaperModel(model)
+                                }
+                                Unit
+                            }
+                            val description =
+                                intent
+                                    ?.extras
+                                    ?.getParcelable(
+                                        WALLPAPER_DESCRIPTION_CONTENT_HANDLING,
+                                        WallpaperDescription::class.java,
+                                    )
+
+                            if (wallpaperPreviewViewModel.wallpaper.value != null) {
+                                ContentHandlingUtil.updatePreview(
+                                    context = appContext,
+                                    wallpaperModel = wallpaperPreviewViewModel.wallpaper.value!!,
+                                    wallpaperDescription = description,
+                                    updateModel,
+                                )
+                            } else {
+                                val convertedLiveWallpaperModel: LiveWallpaperModel? =
+                                    description?.toLiveWallpaperModel(appContext)
+                                if (convertedLiveWallpaperModel != null) {
+                                    updateModel(convertedLiveWallpaperModel)
+                                } else {
+                                    Log.e(
+                                        TAG,
+                                        "Failed to convert description to live wallpaper model",
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        if (this.exitActivityOnCancel) {
+                            activity.finishAfterTransition()
+                        } else if (
+                            wallpaperPreviewViewModel.wallpaper.value is LiveWallpaperModel
+                        ) {
+                            wallpaperPreviewViewModel.reEmitWallpaperModel()
                         }
                     }
                     return resultCode
@@ -118,12 +230,8 @@ object ExtendedWallpaperEffectsUtils {
         ) {}
     }
 
-    private fun isExtendedEffectWallpaperModel(
-        model: WallpaperModel?,
-        context: Context,
-        flags: BaseFlags,
-    ): Boolean =
-        flags.isExtendedWallpaperEnabled() &&
+    private fun isExtendedEffectWallpaperModel(model: WallpaperModel?, context: Context): Boolean =
+        BaseFlags.get(context).isExtendedWallpaperEnabled() &&
             model is LiveWallpaperModel &&
             model.liveWallpaperData.isEffectWallpaper &&
             isExtendedEffectWallpaper(
@@ -136,13 +244,32 @@ object ExtendedWallpaperEffectsUtils {
         launcher: ActivityResultLauncher<Intent>,
         context: Context,
         wallpaperConnectionUtils: WallpaperConnectionUtils,
-        flags: BaseFlags,
     ) {
-        val isExtendedEffect = isExtendedEffectWallpaperModel(wallpaper, context, flags)
+        val isExtendedEffect = isExtendedEffectWallpaperModel(wallpaper, context)
         launchExtendedWallpaperEffects(wallpaper, launcher, isExtendedEffect, context)
         if (isExtendedEffect) {
             // Disconnect engine if it's live extended effect wallpaper
             wallpaperConnectionUtils.disconnect(
+                (wallpaper as LiveWallpaperModel)
+                    .liveWallpaperData
+                    .systemWallpaperInfo
+                    .component
+                    .packageName
+            )
+        }
+    }
+
+    suspend fun startExtendedWallpaperEffects2(
+        wallpaper: WallpaperModel,
+        launcher: ActivityResultLauncher<Intent>,
+        context: Context,
+        liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils,
+    ) {
+        val isExtendedEffect = isExtendedEffectWallpaperModel(wallpaper, context)
+        launchExtendedWallpaperEffects(wallpaper, launcher, isExtendedEffect, context)
+        if (isExtendedEffect) {
+            // Disconnect engine if it's live extended effect wallpaper
+            liveWallpaperConnectionUtils.disconnect(
                 (wallpaper as LiveWallpaperModel)
                     .liveWallpaperData
                     .systemWallpaperInfo
@@ -166,11 +293,12 @@ object ExtendedWallpaperEffectsUtils {
                 WALLPAPER_DESCRIPTION_CONTENT_HANDLING,
                 (wallpaper as LiveWallpaperModel).liveWallpaperData.description,
             )
-        } else if (BaseFlags.get().isRecentWallpapersFromSystemEnabled(context)) {
+        } else {
             Log.d(TAG, "destination: ${wallpaper.commonWallpaperData.destination}")
             when (wallpaper.commonWallpaperData.destination) {
                 Destination.NOT_APPLIED -> {
-                    (wallpaper as StaticWallpaperModel).imageWallpaperData?.uri?.let { photoUri ->
+                    wallpaper as StaticWallpaperModel
+                    wallpaper.imageWallpaperData?.uri?.let { photoUri ->
                         Log.d(TAG, "Using photoUri: $photoUri")
                         context.grantUriPermission(
                             extendedWallpaperPackageName,
@@ -178,6 +306,11 @@ object ExtendedWallpaperEffectsUtils {
                             Intent.FLAG_GRANT_READ_URI_PERMISSION,
                         )
                         extendedWallpaperIntent.putExtra(PHOTO_URI, photoUri)
+                        val parcelableMap =
+                            HashMap<Point, Rect>(
+                                wallpaper.staticWallpaperData.cropHints ?: emptyMap()
+                            )
+                        extendedWallpaperIntent.putExtra(PHOTO_CROPS, parcelableMap)
                     }
                 }
 
@@ -191,17 +324,6 @@ object ExtendedWallpaperEffectsUtils {
                     Log.d(TAG, "Using lock screen bitmap")
                     extendedWallpaperIntent.putExtra(SOURCE_BITMAP_SCREEN, FLAG_LOCK)
                 }
-            }
-        } else {
-            val photoUri = (wallpaper as StaticWallpaperModel).imageWallpaperData?.uri
-            Log.d("ExtendedWallpaperEffectsUtils", "PhotoURI is: $photoUri")
-            photoUri?.let {
-                context.grantUriPermission(
-                    extendedWallpaperPackageName,
-                    photoUri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                )
-                extendedWallpaperIntent.putExtra("PHOTO_URI", it)
             }
         }
         try {

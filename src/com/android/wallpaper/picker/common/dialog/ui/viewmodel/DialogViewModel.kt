@@ -28,4 +28,5 @@ data class DialogViewModel(
     val message: Text? = null,
     val buttons: List<ButtonViewModel> = emptyList(),
     val onDismissed: (() -> Unit)? = null,
+    val onCanceled: (() -> Unit)? = null,
 )

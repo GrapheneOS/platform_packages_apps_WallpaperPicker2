@@ -25,7 +25,9 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import com.android.wallpaper.R
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.module.logging.UserEventLogger
+import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity
 import com.android.wallpaper.util.LaunchSourceUtils.LAUNCH_SOURCE_SETTINGS
 import com.android.wallpaper.util.LaunchSourceUtils.LAUNCH_SOURCE_SETTINGS_HOMEPAGE
@@ -113,19 +115,28 @@ object ActivityUtils {
         isViewAsHome: Boolean,
         requestCode: Int,
         isMultiPanesEnabled: Boolean,
+        wallpaperLaunchSource: String,
         @UserEventLogger.SetWallpaperEntryPoint setWallpaperEntryPoint: Int,
     ) {
         val context = activity.applicationContext
 
         val previewIntent =
-            WallpaperPreviewActivity.newIntent(
-                context,
-                true,
-                isViewAsHome,
-                isMultiPanesEnabled,
-                isCreativeCategories,
-                shouldNavigateToExtendedWallpaperEffects,
-            )
+            WallpaperPreviewActivity.intentBuilder(context, true)
+                .viewAsHome(isViewAsHome)
+                .newTask(isMultiPanesEnabled)
+                .refreshCategory(isCreativeCategories)
+                .navigateToExtendedEffects(shouldNavigateToExtendedWallpaperEffects)
+                .entryPoint(setWallpaperEntryPoint)
+                .wallpaperLaunchSource(wallpaperLaunchSource)
+                .build()
+                .also {
+                    if (BaseFlags.get(context).enableMagicFlow()) {
+                        it.putExtra(
+                            CustomizationPickerActivity.CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID,
+                            activity.taskId,
+                        )
+                    }
+                }
 
         startActivityForResultSafely(activity, previewIntent, requestCode)
     }
@@ -216,7 +227,12 @@ object ActivityUtils {
      */
     @JvmStatic
     fun isLaunchedFromLauncher(intent: Intent): Boolean {
-        return LaunchSourceUtils.LAUNCH_SOURCE_LAUNCHER ==
-            intent.getStringExtra(WALLPAPER_LAUNCH_SOURCE)
+        return isLaunchedFromLauncher(intent.getStringExtra(WALLPAPER_LAUNCH_SOURCE))
+    }
+
+    /** Returns `true` if the launch source is the home screen (launcher); `false` otherwise. */
+    @JvmStatic
+    fun isLaunchedFromLauncher(launchSource: String?): Boolean {
+        return LaunchSourceUtils.LAUNCH_SOURCE_LAUNCHER == launchSource
     }
 }
