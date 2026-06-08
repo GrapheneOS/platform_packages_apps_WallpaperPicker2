@@ -217,7 +217,17 @@ object ExtendedWallpaperEffectsUtils {
                         }
                     } else {
                         if (this.exitActivityOnCancel) {
-                            activity.finishAfterTransition()
+                            if (
+                                getApplicationContext()?.let { appContext ->
+                                    BaseFlags.get(appContext).enableMagicFlow()
+                                } == true
+                            ) {
+                                activity.window.decorView.post {
+                                    activity.onBackPressedDispatcher.onBackPressed()
+                                }
+                            } else {
+                                activity.finishAfterTransition()
+                            }
                         } else if (
                             wallpaperPreviewViewModel.wallpaper.value is LiveWallpaperModel
                         ) {
