@@ -18,7 +18,6 @@ package com.android.wallpaper.config
 import android.content.Context
 import android.server.Flags.enableThemeService
 import com.android.systemui.shared.Flags.extendedWallpaperEffects
-import com.android.systemui.shared.Flags.extendibleThemeManager
 import com.android.systemui.shared.Flags.workspaceItemsLabelHidden
 import com.android.systemui.shared.customization.data.content.CustomizationProviderClient
 import com.android.systemui.shared.customization.data.content.CustomizationProviderClientImpl
@@ -85,8 +84,6 @@ abstract class BaseFlags {
         creativeWallpaperFieldCollectionWallpaper()
 
     open fun isExtendedWallpaperEnabled() = extendedWallpaperEffects()
-
-    open fun isExtendibleThemeManager() = extendibleThemeManager()
 
     open fun isComposeRefactorEnabled() = composeRefactorFlag()
 
