@@ -19,6 +19,8 @@ import android.content.Context
 import com.android.systemui.shared.customization.data.content.CustomizationProviderClient
 import com.android.systemui.shared.customization.data.content.FakeCustomizationProviderClient
 import com.android.wallpaper.config.BaseFlags
+import com.android.wallpaper.config.DefaultDirectSetWallpaperUtils
+import com.android.wallpaper.config.DirectSetWallpaperUtils
 import com.android.wallpaper.effects.EffectsController
 import com.android.wallpaper.effects.FakeEffectsController
 import com.android.wallpaper.module.DefaultThirdPartyLiveWallpaperModelFactory
@@ -190,6 +192,12 @@ abstract class WallpaperPicker2TestModule {
     @Binds
     @Singleton
     abstract fun bindWallpaperPreferences(impl: TestWallpaperPreferences): WallpaperPreferences
+
+    @Binds
+    @Singleton
+    abstract fun bindDirectSetWallpaperUtils(
+        impl: DefaultDirectSetWallpaperUtils
+    ): DirectSetWallpaperUtils
 
     @Binds
     @Singleton
