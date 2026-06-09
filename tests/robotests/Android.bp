@@ -36,6 +36,7 @@ android_robolectric_test {
         "flag-junit",
         "hilt_android_testing",
         "platform-test-annotations",
+        "mockito-robolectric-prebuilt",
     ],
 
     libs: [
