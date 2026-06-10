@@ -151,6 +151,7 @@ fun WallpaperItem(
             modifier =
                 modifier
                     .height(dimensionResource(id = R.dimen.curated_photo_desktop_height))
+                    .clip(shape)
                     .clickable(
                         interactionSource = interactionSource,
                         indication = customIndication,
@@ -165,7 +166,7 @@ fun WallpaperItem(
                         importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     }
                 },
-                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(cornerRadius)),
+                modifier = Modifier.fillMaxSize(),
                 update = { imageView ->
                     item.thumbnailAsset?.let { asset ->
                         asset.loadDrawableWithTransition(
