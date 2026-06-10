@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -135,6 +136,7 @@ fun ContentScope.SinglePreviewPager(
                         previewTarget = previewTarget,
                         modifier =
                             Modifier.fillMaxSize()
+                                .clip(SINGLE.getRoundedCornerShape())
                                 .clickable(
                                     interactionSource = interactionSource,
                                     indication = customIndication,
