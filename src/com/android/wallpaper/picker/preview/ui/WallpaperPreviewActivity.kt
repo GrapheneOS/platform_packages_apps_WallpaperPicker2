@@ -321,8 +321,8 @@ class WallpaperPreviewActivity :
     private fun requestFullscreen(request: Int, onError: ((Throwable) -> Unit)? = null) {
         requestFullscreenMode(
             request,
-            object : OutcomeReceiver<Void, Throwable> {
-                override fun onResult(result: Void) {
+            object : OutcomeReceiver<Void?, Throwable> {
+                override fun onResult(result: Void?) {
                     Log.v(TAG, "requestFullscreenMode $request success")
                 }
 
