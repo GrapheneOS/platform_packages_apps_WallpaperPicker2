@@ -25,6 +25,7 @@ import android.content.pm.ResolveInfo
 import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.platform.test.flag.junit.SetFlagsRule
+import android.stats.style.StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW
 import androidx.activity.viewModels
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ActivityScenario
@@ -33,6 +34,8 @@ import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.module.InjectorProvider
 import com.android.wallpaper.module.WallpaperPreferences
 import com.android.wallpaper.picker.common.preview.data.repository.PersistentWallpaperModelRepository
+import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
+import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.data.CreativeWallpaperData
 import com.android.wallpaper.picker.preview.PreviewTestActivity
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersItemViewModel
@@ -84,6 +87,7 @@ class CategoryWallpapersViewModelTest {
     @Inject lateinit var wallpaperManager: WallpaperManager
     @Inject lateinit var wallpaperPreferences: WallpaperPreferences
     @Inject lateinit var wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker
+    @Inject lateinit var wallpaperRepository: WallpaperRepository
 
     @Before
     fun setUp() {
@@ -541,6 +545,53 @@ class CategoryWallpapersViewModelTest {
                     as CategoryWallpapersItemViewModel.PlainThumbnailsViewModelCategory)
                 .thumbnails
 
+        assertThat(thumbnails.first().isApplied).isTrue()
+    }
+
+    @Test
+    fun sections_staticWallpaperApplied_isAppliedUpdatesImmediately() = runTest {
+        // 1. Set up a wallpaper in the interactor (initially not applied)
+        // Use an ID that exists in FakeWallpaperClient.INITIAL_RECENT_WALLPAPERS (e.g., "one")
+        // so that setRecentWallpaper actually changes the selected wallpaper ID and triggers flow.
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "one",
+                collectionId = "testCollection",
+            )
+        fakeCategoryWallpapersInteractor.setWallpapers(listOf(model))
+
+        // 2. Collect the flow
+        val contentViewModelFlow =
+            collectLastValue(categoryWallpapersViewModel.categoryWallpapersContentViewModel)
+
+        // Verify initially NOT applied
+        var sections = contentViewModelFlow()
+        var thumbnails =
+            (sections?.wallpaperItems?.first()
+                    as CategoryWallpapersItemViewModel.PlainThumbnailsViewModelCategory)
+                .thumbnails
+        assertThat(thumbnails.first().isApplied).isFalse()
+
+        // 3. Trigger wallpaper change.
+        // Update preferences so status checker will return true
+        wallpaperPreferences.setHomeWallpaperRemoteId("one")
+
+        // Trigger repository update to force flow re-emission.
+        // This will sort "one" to the top of recents, changing selectedWallpaperId from "zero" to
+        // "one".
+        wallpaperRepository.setRecentWallpaper(
+            SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
+            WallpaperDestination.HOME,
+            "one",
+        )
+        advanceUntilIdle()
+
+        // 4. Verify VM content updated and shows it is applied
+        sections = contentViewModelFlow()
+        thumbnails =
+            (sections?.wallpaperItems?.first()
+                    as CategoryWallpapersItemViewModel.PlainThumbnailsViewModelCategory)
+                .thumbnails
         assertThat(thumbnails.first().isApplied).isTrue()
     }
 

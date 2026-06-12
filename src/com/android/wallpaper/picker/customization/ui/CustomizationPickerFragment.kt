@@ -190,16 +190,22 @@ class CustomizationPickerFragment :
             clockEditorLauncher =
                 registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result
                     ->
-                    // TODO (b/519256700): handle success/failure for clock generation
-                    if (
-                        result.resultCode != Activity.RESULT_OK ||
-                            result.data?.data == null ||
-                            context == null
-                    ) {
-                        return@registerForActivityResult
-                    }
+                    val isStoreComplete =
+                        result.data?.getBooleanExtra(CLOCK_EDITOR_APPLICATION_RESULT, false)
+                            ?: false
 
-                    result.data?.let { data -> context?.let { ctx -> } }
+                    if (isStoreComplete) {
+                        // Trigger a fresh reload of this activity safely
+                        activity?.let { currentActivity ->
+                            val refreshIntent =
+                                Intent(currentActivity, currentActivity.javaClass).apply {
+                                    flags =
+                                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+                                }
+                            startActivity(refreshIntent)
+                        }
+                    }
                 }
         }
 
@@ -1350,6 +1356,7 @@ class CustomizationPickerFragment :
 
     companion object {
         private const val ANIMATION_DURATION = 200
+        private const val CLOCK_EDITOR_APPLICATION_RESULT = "IS_CLOCK_APPLIED_SUCCESS"
     }
 
     private fun prepareFragmentExitTransitionAnimation() {

@@ -25,6 +25,7 @@ import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFERENCE_CELLULAR_OK
 import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFERENCE_WIFI_ONLY
 import com.android.wallpaper.picker.common.preview.data.repository.PersistentWallpaperModelRepository
+import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.wallpapers.domain.interactor.CategoryWallpapersInteractor
 import com.android.wallpaper.util.LaunchSourceUtils.WALLPAPER_LAUNCH_SOURCE
@@ -99,9 +100,15 @@ constructor(
             categoryWallpapersInteractor.selectedCategoryWallpapers,
             categoryWallpapersInteractor.categoryTitle,
             categoryWallpapersInteractor.isRotationEnabled,
-        ) { wallpapers, title, isRotationEnabled ->
+            categoryWallpapersInteractor.selectedWallpaperId(WallpaperDestination.HOME),
+            categoryWallpapersInteractor.selectedWallpaperId(WallpaperDestination.LOCK),
+        ) { wallpapers, title, isRotationEnabled, homeWallpaperId, lockWallpaperId ->
             if (DEBUG) {
-                Log.d(TAG, "WallpaperModels: ${wallpapers.size}")
+                Log.d(
+                    TAG,
+                    "WallpaperModels combined: size=${wallpapers.size}, title=$title, " +
+                        "home=$homeWallpaperId, lock=$lockWallpaperId",
+                )
             }
 
             val groupedWallpapers =
@@ -142,24 +149,32 @@ constructor(
                     val items =
                         groupedWallpapers[firstEntry]?.map {
                             CategoryWallpapersItemViewModel.ThumbnailsViewModelCategory(
-                                thumbnailAsset = it.commonWallpaperData.thumbAsset,
-                                title = it.commonWallpaperData.title,
-                                contentDescription = it.commonWallpaperData.title,
-                                onClick = {
-                                    viewModelScope.launch {
-                                        persistentWallpaperModelRepository.setWallpaperModel(it)
-                                        if (
-                                            baseFlags.isDesktopStreamlineEnabled() &&
-                                                baseFlags.shouldShowDesktopUi(context) &&
-                                                !wallpaperAppliedStatusChecker.isApplied(it)
-                                        ) {
-                                            categoryWallpapersInteractor.setWallpaperDirectly(it)
-                                        } else {
-                                            _navigateToPreview.send(it)
+                                    thumbnailAsset = it.commonWallpaperData.thumbAsset,
+                                    title = it.commonWallpaperData.title,
+                                    contentDescription = it.commonWallpaperData.title,
+                                    onClick = {
+                                        viewModelScope.launch {
+                                            persistentWallpaperModelRepository.setWallpaperModel(it)
+                                            if (
+                                                baseFlags.isDesktopStreamlineEnabled() &&
+                                                    baseFlags.shouldShowDesktopUi(context) &&
+                                                    !wallpaperAppliedStatusChecker.isApplied(it)
+                                            ) {
+                                                categoryWallpapersInteractor.setWallpaperDirectly(
+                                                    it
+                                                )
+                                            } else {
+                                                _navigateToPreview.send(it)
+                                            }
                                         }
-                                    }
-                                },
-                            )
+                                    },
+                                )
+                                .also { vm ->
+                                    Log.d(
+                                        TAG,
+                                        "Template Wallpaper ID: ${it.commonWallpaperData.id.uniqueId}, isApplied (vm)=${vm.isApplied}, checker=${wallpaperAppliedStatusChecker.isApplied(it)}",
+                                    )
+                                }
                         }
                     items?.let {
                         add(CategoryWallpapersItemViewModel.TemplateThumbnailsViewModelCategory(it))
@@ -179,11 +194,16 @@ constructor(
                     }
                     val items =
                         wallpapers.map {
+                            val isApplied = wallpaperAppliedStatusChecker.isApplied(it)
+                            Log.d(
+                                TAG,
+                                "Plain Wallpaper ID: ${it.commonWallpaperData.id.uniqueId}, checker=$isApplied",
+                            )
                             CategoryWallpapersItemViewModel.ThumbnailsViewModelCategory(
                                 thumbnailAsset = it.commonWallpaperData.thumbAsset,
                                 title = it.commonWallpaperData.title,
                                 contentDescription = getContentDescriptionFromWallpaperModel(it),
-                                isApplied = wallpaperAppliedStatusChecker.isApplied(it),
+                                isApplied = isApplied,
                                 isDownloadable =
                                     (it as? WallpaperModel.StaticWallpaperModel)
                                         ?.downloadableWallpaperData != null,

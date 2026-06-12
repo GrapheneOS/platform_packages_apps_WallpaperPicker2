@@ -63,6 +63,10 @@ constructor(
     override val isWallpapersFetching: StateFlow<Boolean>
         get() = categoryWallpapersRepository.isWallpapersFetching
 
+    override fun selectedWallpaperId(destination: WallpaperDestination): Flow<String> {
+        return wallpaperRepository.selectedWallpaperId(destination)
+    }
+
     override fun clearSelectedCategory() {
         categoryWallpapersRepository.clearSelectedCategory()
     }

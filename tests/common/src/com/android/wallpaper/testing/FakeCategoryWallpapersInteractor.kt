@@ -16,10 +16,13 @@
 
 package com.android.wallpaper.testing
 
+import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
+import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.wallpapers.domain.interactor.CategoryWallpapersInteractor
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,7 +32,9 @@ import kotlinx.coroutines.flow.asStateFlow
  * that depend on it like [CategoryWallpapersFragment]
  */
 @Singleton
-class FakeCategoryWallpapersInteractor @Inject constructor() : CategoryWallpapersInteractor {
+class FakeCategoryWallpapersInteractor
+@Inject
+constructor(private val wallpaperRepository: WallpaperRepository) : CategoryWallpapersInteractor {
     private val fakeWallpapers: List<WallpaperModel> =
         listOf(
             WallpaperModelTestUtils.getStaticWallpaperModel(
@@ -165,6 +170,10 @@ class FakeCategoryWallpapersInteractor @Inject constructor() : CategoryWallpaper
         _selectedCategoryWallpapers.asStateFlow()
 
     override val isWallpapersFetching: StateFlow<Boolean> = MutableStateFlow(false)
+
+    override fun selectedWallpaperId(destination: WallpaperDestination): Flow<String> {
+        return wallpaperRepository.selectedWallpaperId(destination)
+    }
 
     fun setWallpapers(wallpaperModels: List<WallpaperModel>) {
         _selectedCategoryWallpapers.value = wallpaperModels
