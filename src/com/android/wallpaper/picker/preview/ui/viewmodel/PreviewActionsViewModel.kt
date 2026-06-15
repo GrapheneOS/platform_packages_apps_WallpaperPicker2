@@ -52,6 +52,8 @@ import com.android.wallpaper.picker.preview.domain.interactor.PreviewActionsInte
 import com.android.wallpaper.picker.preview.domain.interactor.WallpaperPreviewInteractor
 import com.android.wallpaper.picker.preview.shared.model.DownloadStatus
 import com.android.wallpaper.picker.preview.shared.model.ImageEffectsModel
+import com.android.wallpaper.picker.preview.shared.model.PreviewConfigModel
+import com.android.wallpaper.picker.preview.shared.model.toPreviewConfigModel
 import com.android.wallpaper.picker.preview.ui.util.LiveWallpaperDeleteUtil
 import com.android.wallpaper.picker.preview.ui.viewmodel.Action.CUSTOMIZE
 import com.android.wallpaper.picker.preview.ui.viewmodel.Action.DELETE
@@ -555,6 +557,14 @@ constructor(
             isExtendedEffectAvailable,
         ) { imageEffect, creativeEffect, isExtendedEffect ->
             isExtendedEffect || imageEffect != null || creativeEffect != null
+        }
+
+    val previewConfig: Flow<PreviewConfigModel?> =
+        previewActionsInteractor.wallpaperModel.map { model ->
+            (model as? LiveWallpaperModel)
+                ?.liveWallpaperData
+                ?.description
+                ?.toPreviewConfigModel(context)
         }
 
     val onEffectsClicked: Flow<((ActivityResultLauncher<Intent>) -> Unit)?> =

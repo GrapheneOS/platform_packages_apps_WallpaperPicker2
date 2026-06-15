@@ -17,11 +17,13 @@
 package com.android.wallpaper.picker.preview.ui.view
 
 import android.content.Intent
+import android.graphics.drawable.Drawable
 import android.view.SurfaceView
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.result.ActivityResultLauncher
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,7 +58,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -66,16 +70,19 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
 import com.android.compose.modifiers.height
+import com.android.systemui.shared.Flags
 import com.android.wallpaper.R
 import com.android.wallpaper.model.Screen
 import com.android.wallpaper.model.Screen.HOME_SCREEN
 import com.android.wallpaper.model.Screen.LOCK_SCREEN
 import com.android.wallpaper.model.wallpaper.DeviceDisplayType
 import com.android.wallpaper.module.logging.UserEventLogger
+import com.android.wallpaper.picker.preview.shared.model.PreviewConfigModel
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.Elements
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.Scenes
 import com.android.wallpaper.picker.preview.ui.view.previewpager.FoldablePreviewPager
@@ -93,6 +100,7 @@ import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewMod
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
 import com.android.wallpaper.picker.preview.ui.viewmodel.floatingSheet.PreviewFloatingSheetViewModel
+import com.android.wallpaper.util.ExtendedWallpaperEffectsUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -116,12 +124,14 @@ fun ContentScope.SmallWallpaperPreviewScene(
     onNavigateToEditScreen: (Intent) -> Unit,
     onStartShareActivity: (Intent) -> Unit,
     extendedWallpaperEffectActivityLauncher: ActivityResultLauncher<Intent>,
+    editorActivityLauncher: ActivityResultLauncher<Intent>,
     topBarActionButton: @Composable (Modifier) -> Unit = { modifier ->
         NextButton(viewModel, sceneState, modifier)
     },
 ) {
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
     val systemBarPadding: PaddingValues = WindowInsets.systemBars.asPaddingValues()
+    val context = LocalContext.current
 
     // Sync view model's smallPreviewSelectedTab with the pager state
     when (pagerState.currentPage) {
@@ -169,6 +179,8 @@ fun ContentScope.SmallWallpaperPreviewScene(
     val deleteConfirmationDialogViewModel: DeleteConfirmationDialogViewModel? by
         actionsViewModel.deleteConfirmationDialogViewModel.collectAsStateWithLifecycle(null)
     val isDeleting: Boolean by actionsViewModel.isDeleting.collectAsStateWithLifecycle(false)
+    val previewConfig: PreviewConfigModel? by
+        actionsViewModel.previewConfig.collectAsStateWithLifecycle(null)
 
     val isApplyWallpaperProgressDialogVisible: Boolean by
         viewModel.isSetWallpaperProgressBarVisible.collectAsStateWithLifecycle(false)
@@ -220,7 +232,22 @@ fun ContentScope.SmallWallpaperPreviewScene(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (isEffectsButtonVisible) {
+            if (Flags.photoShuffleFlag() && previewConfig?.effects != null) {
+                previewConfig?.effects?.let {
+                    ActionButtonWithLabel(
+                        drawable = it.drawable,
+                        label = it.label,
+                        onClick = {
+                            viewModel.startIntentOnLaunch?.let { intent ->
+                                ExtendedWallpaperEffectsUtils.launchIntent(
+                                    intent,
+                                    editorActivityLauncher,
+                                )
+                            }
+                        },
+                    )
+                }
+            } else if (isEffectsButtonVisible) {
                 ActionButtonWithLabel(
                     iconDrawableRes = R.drawable.ic_effect,
                     labelRes = R.string.tab_effects,
@@ -288,6 +315,21 @@ fun ContentScope.SmallWallpaperPreviewScene(
                         Modifier.semantics { testTagsAsResourceId = true }
                             .testTag(DELETE_BUTTON_TEST_RES_ID),
                 )
+            }
+
+            if (Flags.photoShuffleFlag()) {
+                previewConfig?.option?.let {
+                    ActionButtonWithLabel(
+                        drawable = it.drawable,
+                        label = it.label,
+                        onClick = {
+                            sceneState.setTargetScene(
+                                Scenes.ConfigurePreview,
+                                animationScope = coroutineScope,
+                            )
+                        },
+                    )
+                }
             }
         }
 
@@ -501,6 +543,39 @@ private fun ActionButtonWithLabel(
                 contentDescription = null, // Handled by the button label
             )
             Text(text = stringResource(labelRes))
+        }
+    }
+}
+
+@Composable
+private fun ActionButtonWithLabel(
+    drawable: Drawable,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme: ColorScheme = MaterialTheme.colorScheme
+
+    Button(
+        modifier = modifier.height(56.dp),
+        onClick = { onClick.invoke() },
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = colorScheme.surfaceContainerHighest,
+                contentColor = colorScheme.primary,
+            ),
+        shape = RoundedCornerShape(percent = 50),
+        contentPadding = PaddingValues(horizontal = 20.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Image(
+                bitmap = drawable.toBitmap().asImageBitmap(),
+                contentDescription = null, // Handled by the button label
+            )
+            Text(text = label)
         }
     }
 }

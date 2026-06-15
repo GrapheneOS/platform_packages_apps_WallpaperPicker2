@@ -43,6 +43,7 @@ import com.android.wallpaper.picker.customization.shared.model.WallpaperDestinat
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2.Companion.PREVIEW_FADE_ALPHA
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2.Companion.PREVIEW_HIDE_ALPHA
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2.Companion.PREVIEW_SHOW_ALPHA
+import com.android.wallpaper.picker.data.LiveWallpaperData
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.StaticWallpaperModel
@@ -62,6 +63,7 @@ import com.android.wallpaper.util.DisplayUtils
 import com.android.wallpaper.util.PreviewUtils
 import com.android.wallpaper.util.WallpaperAppliedStatusChecker
 import com.android.wallpaper.util.WallpaperConnection.WhichPreview
+import com.android.wallpaper.util.wallpaperconnection.LiveWallpaperConnectionUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -97,6 +99,7 @@ constructor(
     @LockScreenPreviewUtils private val lockPreviewUtils: PreviewUtils,
     @ApplicationContext private val context: Context,
     private val wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker,
+    private val liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -178,11 +181,21 @@ constructor(
 
     val startIntentOnLaunch = savedStateHandle.get<Intent>(START_INTENT_ON_LAUNCH)
 
+    // TODO Consolidate this and wallpaperEffectsLaunched since they both launch editor activities
+    var startIntentLaunched = false
+
     private fun getWallpaperPreviewSource(): Screen = if (isViewAsHome) HOME_SCREEN else LOCK_SCREEN
 
     val wallpaper: StateFlow<WallpaperModel?> = interactor.wallpaperModel
 
     val preferredClockSize: Flow<ClockSize?> = interactor.preferredClockSize
+
+    /**
+     * PreviewConfigScene allows specifying a temporary description that is different from the one
+     * in the current model during the option selection process. [previewDescription] tracks that
+     * value until it is either accepted or discarded.
+     */
+    var previewDescription: WallpaperDescription? = null
 
     fun setPreviewWallpaperModel(wallpaperModel: WallpaperModel) {
         interactor.setPreviewWallpaper(wallpaperModel)
@@ -190,6 +203,33 @@ constructor(
 
     fun reEmitWallpaperModel() {
         interactor.reEmitWallpaperModel()
+    }
+
+    // Updates all preview engines to use the given temporary description
+    fun updateCurrentDescription(description: WallpaperDescription) {
+        previewDescription = description
+        liveWallpaperConnectionUtils.getPreviewEngines(description.id).forEach { engine ->
+            engine.updateDescription(description)
+        }
+    }
+
+    // Accepts the temporary description by updating the current preview model to use it
+    fun updatePreviewWithCurrentDescription(liveModel: LiveWallpaperModel) {
+        previewDescription?.let {
+            val updatedModel = liveModel.updateDescription(it)
+            setPreviewWallpaperModel(updatedModel)
+            previewDescription = null
+        }
+    }
+
+    // Rejects the temporary description and resets the preview engines to the one in the current
+    // preview model
+    fun resetCurrentDescription() {
+        (interactor.wallpaperModel.value as? LiveWallpaperModel)
+            ?.liveWallpaperData
+            ?.description
+            ?.let { updateCurrentDescription(it) }
+        previewDescription = null
     }
 
     @UserEventLogger.SetWallpaperEntryPoint
@@ -871,6 +911,29 @@ constructor(
         wallpaper.map { wallpaperModel ->
             wallpaperModel?.let { wallpaperAppliedStatusChecker.isApplied(it) } ?: false
         }
+
+    private fun LiveWallpaperModel.updateDescription(
+        newDescription: WallpaperDescription
+    ): LiveWallpaperModel {
+        val updatedLiveData =
+            LiveWallpaperData(
+                liveWallpaperData.groupName,
+                liveWallpaperData.systemWallpaperInfo,
+                liveWallpaperData.isTitleVisible,
+                liveWallpaperData.isApplied,
+                liveWallpaperData.isEffectWallpaper,
+                liveWallpaperData.effectNames,
+                liveWallpaperData.contextDescription,
+                newDescription,
+                liveWallpaperData.supportsMultipleEngines,
+            )
+        return LiveWallpaperModel(
+            commonWallpaperData,
+            updatedLiveData,
+            creativeWallpaperData,
+            internalLiveWallpaperData,
+        )
+    }
 
     companion object {
         fun WallpaperModel.isCroppable(): Boolean {
