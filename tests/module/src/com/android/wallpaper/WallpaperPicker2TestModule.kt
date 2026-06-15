@@ -218,14 +218,21 @@ abstract class WallpaperPicker2TestModule {
         @Provides
         @Singleton
         fun provideFlags(): BaseFlags {
-            return object : BaseFlags() {
-                override fun getCachedFlags(
-                    context: Context
-                ): List<CustomizationProviderClient.Flag> {
-                    // TODO (b/465812777) Properly inject FakeCustomizationProviderClient
-                    return runBlocking { FakeCustomizationProviderClient().queryFlags() }
-                }
-            }
+            return TestBaseFlags()
         }
     }
+}
+
+open class TestBaseFlags : BaseFlags() {
+    var desktopStreamlineEnabled = false
+
+    override fun shouldShowDesktopUi(context: Context) =
+        context.resources.configuration.screenWidthDp >= 600
+
+    override fun getCachedFlags(context: Context): List<CustomizationProviderClient.Flag> {
+        // TODO (b/465812777) Properly inject FakeCustomizationProviderClient
+        return runBlocking { FakeCustomizationProviderClient().queryFlags() }
+    }
+
+    override fun isDesktopStreamlineEnabled() = desktopStreamlineEnabled
 }
