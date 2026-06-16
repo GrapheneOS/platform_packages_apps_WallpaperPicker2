@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -243,6 +244,7 @@ fun ContentScope.FoldablePreviewPager(
                                 previewTarget = previewTarget,
                                 modifier =
                                     Modifier.fillMaxSize()
+                                        .clip(FOLDED.getRoundedCornerShape())
                                         .clickable(
                                             interactionSource = interactionSource,
                                             indication = customIndication,
@@ -279,6 +281,7 @@ fun ContentScope.FoldablePreviewPager(
                                 previewTarget = previewTargetUnfolded,
                                 modifier =
                                     Modifier.fillMaxSize()
+                                        .clip(UNFOLDED.getRoundedCornerShape())
                                         .clickable(
                                             interactionSource = interactionSourceUnfolded,
                                             indication = customIndicationUnfolded,
