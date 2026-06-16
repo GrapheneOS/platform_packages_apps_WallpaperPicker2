@@ -29,6 +29,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -528,11 +531,23 @@ fun ThumbnailCard(
     modifier: Modifier = Modifier,
     showLabel: Boolean = false,
 ) {
+    val context = LocalContext.current
+    val isDesktop = remember {
+        BaseFlags.get(context).isDesktopStreamlineEnabled() &&
+            BaseFlags.get(context).shouldShowDesktopUi(context)
+    }
+    val interactionSource =
+        remember(isDesktop) { if (isDesktop) MutableInteractionSource() else null }
+    val isHovered = interactionSource?.collectIsHoveredAsState()?.value == true
+    val isFocused = interactionSource?.collectIsFocusedAsState()?.value == true
+    val shouldShowEditButton = isHovered || isFocused
+
     Card(
         onClick = { thumbnail.onClick?.invoke() },
         modifier = modifier.testTag(THUMBNAIL_TEST_TAG),
         shape = RoundedCornerShape(dimensionResource(id = R.dimen.grid_item_all_radius_small)),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        interactionSource = interactionSource,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             AssetImageView(thumbnail = thumbnail, modifier = Modifier.fillMaxSize())
@@ -562,10 +577,14 @@ fun ThumbnailCard(
                     modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
                 )
             } else if (thumbnail.isApplied) {
-                LayerListImage(
-                    id = R.drawable.wallpaper_check_circle_24dp,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
-                )
+                if (shouldShowEditButton) {
+                    EditButton(modifier = Modifier.align(Alignment.Center))
+                } else {
+                    LayerListImage(
+                        id = R.drawable.wallpaper_check_circle_24dp,
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                    )
+                }
             }
         }
     }
@@ -640,5 +659,32 @@ fun AssetImageView(
             },
             modifier = Modifier.fillMaxSize(),
         )
+    }
+}
+
+@Composable
+private fun EditButton(modifier: Modifier = Modifier) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.tertiary,
+        contentColor = MaterialTheme.colorScheme.onTertiary,
+        shadowElevation = 1.dp,
+        modifier = modifier.height(40.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_edit),
+                contentDescription = null,
+                modifier = Modifier.padding(end = 8.dp).size(18.dp),
+            )
+            Text(
+                text = stringResource(id = R.string.edit_live_wallpaper),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
     }
 }

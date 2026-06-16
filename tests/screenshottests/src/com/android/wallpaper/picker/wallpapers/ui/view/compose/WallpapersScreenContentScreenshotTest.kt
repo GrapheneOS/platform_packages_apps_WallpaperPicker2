@@ -33,14 +33,18 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.requestFocus
 import androidx.test.platform.app.InstrumentationRegistry
+import com.android.wallpaper.TestBaseFlags
 import com.android.wallpaper.asset.Asset
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersContentViewModel
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersItemViewModel
 import com.android.wallpaper.screenshottests.WallpaperPickerGoldenPathManager
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import javax.inject.Inject
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -69,6 +73,8 @@ class WallpapersScreenContentScreenshotTest(emulationSpec: DeviceEmulationSpec) 
         )
 
     @get:Rule(order = 2) val setFlagsRule = SetFlagsRule()
+
+    @Inject lateinit var baseFlags: BaseFlags
 
     @Before
     fun setUp() {
@@ -104,12 +110,25 @@ class WallpapersScreenContentScreenshotTest(emulationSpec: DeviceEmulationSpec) 
         }
     }
 
+    @Test
+    fun wallpapersScreenContent_thumbnailCardHovered() {
+        (baseFlags as TestBaseFlags).desktopStreamlineEnabled = true
+        screenshotTest(
+            goldenIdentifier = "wallpapersScreenContent_thumbnailCardHovered",
+            viewModel = createMockViewModel(isBlueWallpaperApplied = true),
+        ) { composeRule ->
+            composeRule
+                .onAllNodesWithContentDescription("Blue Wallpaper Content")
+                .onFirst()
+                .performMouseInput { enter(center) }
+        }
+    }
+
     private fun screenshotTest(
         goldenIdentifier: String,
+        viewModel: CategoryWallpapersContentViewModel = createMockViewModel(),
         focusAction: ((composeRule: ComposeContentTestRule) -> Unit)? = null,
     ) {
-        val viewModel = createMockViewModel()
-
         screenshotRule.screenshotTest(
             goldenIdentifier = goldenIdentifier,
             beforeScreenshot = {
@@ -131,7 +150,9 @@ class WallpapersScreenContentScreenshotTest(emulationSpec: DeviceEmulationSpec) 
         }
     }
 
-    private fun createMockViewModel(): CategoryWallpapersContentViewModel {
+    private fun createMockViewModel(
+        isBlueWallpaperApplied: Boolean = false
+    ): CategoryWallpapersContentViewModel {
         val blueAsset = SolidColorAsset(Color.BLUE)
         val redAsset = SolidColorAsset(Color.RED)
         val greenAsset = SolidColorAsset(Color.GREEN)
@@ -144,6 +165,7 @@ class WallpapersScreenContentScreenshotTest(emulationSpec: DeviceEmulationSpec) 
                 thumbnailAsset = blueAsset,
                 title = "Blue Wallpaper",
                 contentDescription = "Blue Wallpaper Content",
+                isApplied = isBlueWallpaperApplied,
             )
         val mockThumbnailRed =
             CategoryWallpapersItemViewModel.ThumbnailsViewModelCategory(
