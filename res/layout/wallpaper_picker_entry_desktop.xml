@@ -55,7 +55,9 @@
             <androidx.compose.ui.platform.ComposeView
                 android:id="@+id/wallpaper_carousel_desktop"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:focusable="true"
+                android:descendantFocusability="afterDescendants" />
         </FrameLayout>
 
         <Button

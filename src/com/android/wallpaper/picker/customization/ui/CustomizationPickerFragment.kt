@@ -1003,10 +1003,14 @@ class CustomizationPickerFragment :
         rootView: View,
         previewPager: ClickableMotionLayout,
     ): PreviewPagerViews {
-        previewPager.addClickableViewId(R.id.preview_card)
-
         // Inflate the clock and attach to the lock preview and bind clock view
         val lockPreview: View = previewPager.requireViewById(R.id.lock_preview)
+        val lockPreviewCard =
+            lockPreview.requireViewById<View>(R.id.preview_card).apply {
+                id = R.id.lock_preview_card
+            }
+        previewPager.addClickableViewId(lockPreviewCard.id)
+
         val lockPreviewContainer: ViewGroup =
             lockPreview.requireViewById(R.id.wallpaper_preview_crop)
         val clockHostView =
@@ -1021,6 +1025,12 @@ class CustomizationPickerFragment :
         lockPreviewContainer.addView(lockPreviewShade)
 
         val homePreview: View = previewPager.requireViewById(R.id.home_preview)
+        val homePreviewCard =
+            homePreview.requireViewById<View>(R.id.preview_card).apply {
+                id = R.id.home_preview_card
+            }
+        previewPager.addClickableViewId(homePreviewCard.id)
+
         val homePreviewContainer: ViewGroup =
             homePreview.requireViewById(R.id.wallpaper_preview_crop)
         // The shade covers the two surface views of the preview and reveals when the preview is
@@ -1039,16 +1049,8 @@ class CustomizationPickerFragment :
         // Sets up focus listeners for the lock preview and home preview to handle accessibility
         // focus events.
         if (isDesktopUi) {
-            setUpPreviewCardFocusListener(
-                lockPreview.requireViewById<View>(R.id.preview_card),
-                previewPager,
-                LOCK_SCREEN,
-            )
-            setUpPreviewCardFocusListener(
-                homePreview.requireViewById<View>(R.id.preview_card),
-                previewPager,
-                HOME_SCREEN,
-            )
+            setUpPreviewCardFocusListener(lockPreviewCard, previewPager, LOCK_SCREEN)
+            setUpPreviewCardFocusListener(homePreviewCard, previewPager, HOME_SCREEN)
 
             val toolbar: View = rootView.findViewById(R.id.toolbar)
             val lockTabContainer: View =
@@ -1071,8 +1073,10 @@ class CustomizationPickerFragment :
                 previewPager.requireViewById(R.id.lock_preview_label_container),
             homePreviewLabelContainer =
                 previewPager.requireViewById(R.id.home_preview_label_container),
-            lockPreview = previewPager.requireViewById(R.id.lock_preview),
-            homePreview = previewPager.requireViewById(R.id.home_preview),
+            lockPreview = lockPreview,
+            homePreview = homePreview,
+            lockPreviewCard = lockPreviewCard,
+            homePreviewCard = homePreviewCard,
             lockPreviewShade = lockPreviewShade,
             homePreviewShade = homePreviewShade,
             clockHostView = clockHostView,
@@ -1134,14 +1138,14 @@ class CustomizationPickerFragment :
         bindPreview(
             screen = LOCK_SCREEN,
             previewPager = previewPagerViews.previewPager,
-            preview = previewPagerViews.lockPreview,
+            previewCard = previewPagerViews.lockPreviewCard,
             isFirstBinding = isFirstBinding,
         )
 
         bindPreview(
             screen = HOME_SCREEN,
             previewPager = previewPagerViews.previewPager,
-            preview = previewPagerViews.homePreview,
+            previewCard = previewPagerViews.homePreviewCard,
             isFirstBinding = isFirstBinding,
         )
     }
@@ -1149,14 +1153,12 @@ class CustomizationPickerFragment :
     private fun bindPreview(
         screen: Screen,
         previewPager: ClickableMotionLayout,
-        preview: View,
+        previewCard: View,
         isFirstBinding: Boolean,
     ) {
         val appContext = context?.applicationContext ?: return
         val activity = activity ?: return
         val previewViewModel = customizationPickerViewModel.basePreviewViewModel
-
-        val previewCard: View = preview.requireViewById(R.id.preview_card)
 
         BasePreviewBinder.bind(
             applicationContext = appContext,
