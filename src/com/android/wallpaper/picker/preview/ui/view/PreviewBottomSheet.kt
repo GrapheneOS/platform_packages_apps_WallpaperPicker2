@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -119,7 +120,13 @@ fun PreviewBottomSheet(
                 } else if (creativeEffectViewModel != null) {
                     CreativeEffectContent(viewModel = creativeEffectViewModel)
                 } else if (customizeViewModel != null) {
-                    Box(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
+                    val customizePaneTitle = stringResource(R.string.tab_customize)
+                    Box(
+                        modifier =
+                            Modifier.fillMaxWidth().wrapContentHeight().semantics {
+                                paneTitle = customizePaneTitle
+                            }
+                    ) {
                         ComposeSliceView(customizeViewModel.customizeSliceUri)
                     }
                 }
@@ -127,11 +134,11 @@ fun PreviewBottomSheet(
 
         if (isDesktopUi) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                val cancelString = stringResource(R.string.cancel)
+                val closeString = stringResource(R.string.close)
                 IconButton(
                     modifier =
                         Modifier.align(Alignment.End).padding(top = 4.dp, end = 4.dp).semantics {
-                            contentDescription = cancelString
+                            contentDescription = closeString
                             role = Role.Button
                         },
                     onClick = onDismissRequest,
@@ -166,7 +173,8 @@ fun CreativeEffectContent(
     var isChecked: Boolean by remember { mutableStateOf(action?.toggled ?: false) }
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp),
+        modifier =
+            modifier.fillMaxWidth().padding(horizontal = 24.dp).semantics { paneTitle = title },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(

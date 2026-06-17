@@ -31,6 +31,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
@@ -62,32 +64,65 @@ fun PreviewBottomSheetInformationContent(
                 }
             }
 
-    Column(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
-        informationTexts.title?.let { title ->
-            Text(
-                text = title,
-                modifier = Modifier.fillMaxWidth(),
-                fontSize = 20.sp,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+    val title = informationTexts.title
+    val subtitle1 = informationTexts.subtitle1
+    val subtitle2 = informationTexts.subtitle2
+    val singleSubtitle = subtitle1 ?: subtitle2
+
+    val paneTitleText =
+        when {
+            title != null && subtitle1 != null && subtitle2 != null -> {
+                stringResource(
+                    R.string.wallpaper_description_pane_title_with_two_subtitles,
+                    title,
+                    subtitle1,
+                    subtitle2,
+                )
+            }
+            title != null && singleSubtitle != null -> {
+                stringResource(
+                    R.string.wallpaper_description_pane_title_with_subtitle,
+                    title,
+                    singleSubtitle,
+                )
+            }
+            title != null -> {
+                stringResource(R.string.wallpaper_description_pane_title_without_subtitle, title)
+            }
+            else -> stringResource(R.string.tab_info)
         }
 
-        informationTexts.subtitle1?.let { subtitle ->
-            Text(
-                text = subtitle,
-                modifier = Modifier.fillMaxWidth(),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    Column(
+        modifier =
+            Modifier.fillMaxWidth().wrapContentHeight().semantics { paneTitle = paneTitleText }
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+            informationTexts.title?.let { title ->
+                Text(
+                    text = title,
+                    modifier = Modifier.fillMaxWidth(),
+                    fontSize = 20.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
 
-        informationTexts.subtitle2?.let { subtitle ->
-            Text(
-                text = subtitle,
-                modifier = Modifier.fillMaxWidth(),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            informationTexts.subtitle1?.let { subtitle ->
+                Text(
+                    text = subtitle,
+                    modifier = Modifier.fillMaxWidth(),
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            informationTexts.subtitle2?.let { subtitle ->
+                Text(
+                    text = subtitle,
+                    modifier = Modifier.fillMaxWidth(),
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         onExploreButtonClicked?.let {
