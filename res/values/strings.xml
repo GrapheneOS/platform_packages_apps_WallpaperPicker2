@@ -356,6 +356,14 @@
 
     <!-- Label for the 'Info' tab of view pager in wallpaper preview activity. [CHAR_LIMIT=25] -->
     <string name="tab_info">Info</string>
+    <!-- Accessibility pane title for wallpaper info when it has both title and subtitle. [CHAR_LIMIT=NONE] -->
+    <string name="wallpaper_description_pane_title_with_subtitle">Wallpaper Description. %1$s. %2$s</string>
+    <!-- Accessibility pane title for wallpaper info when it has title and two subtitles. [CHAR_LIMIT=NONE] -->
+    <string name="wallpaper_description_pane_title_with_two_subtitles">Wallpaper Description. %1$s. %2$s. %3$s</string>
+    <!-- Accessibility pane title for wallpaper info when it only has title. [CHAR_LIMIT=NONE] -->
+    <string name="wallpaper_description_pane_title_without_subtitle">Wallpaper Description. %1$s</string>
+    <!-- Label for a button to close a dialog or pane. [CHAR_LIMIT=20] -->
+    <string name="close">Close</string>
     <!-- Label for the 'Customize' tab of view pager in wallpaper preview activity.
          [CHAR_LIMIT=25] -->
     <string name="tab_customize">Customize</string>

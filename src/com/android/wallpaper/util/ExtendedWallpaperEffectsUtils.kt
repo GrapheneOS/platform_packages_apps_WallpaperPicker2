@@ -231,6 +231,8 @@ object ExtendedWallpaperEffectsUtils {
                         } else if (
                             wallpaperPreviewViewModel.wallpaper.value is LiveWallpaperModel
                         ) {
+                            // clear the preview bindings before reconnecting the live wallpapers
+                            cleanWallpaperPreview()
                             wallpaperPreviewViewModel.reEmitWallpaperModel()
                         }
                     }
