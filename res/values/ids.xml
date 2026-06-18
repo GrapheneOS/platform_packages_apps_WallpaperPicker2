@@ -26,4 +26,8 @@
 
     <!-- View id for the  unfolded preview view in the small preview screen -->
     <item name="small_preview_unfolded_preview" type="id" />
+
+    <!-- View IDs for preview cards -->
+    <item name="lock_preview_card" type="id" />
+    <item name="home_preview_card" type="id" />
 </resources>
