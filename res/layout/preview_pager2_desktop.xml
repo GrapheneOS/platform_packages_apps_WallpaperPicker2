@@ -40,7 +40,9 @@
             android:minHeight="48dp"
             android:minWidth="96dp"
             android:paddingBottom="@dimen/customization_picker_preview_label_padding_bottom"
-            android:accessibilityHeading="true">
+            android:accessibilityHeading="true"
+            android:focusable="true"
+            android:focusedByDefault="true">
             <TextView
                 android:id="@+id/lock_preview_label"
                 android:layout_width="wrap_content"
@@ -61,7 +63,8 @@
             android:minHeight="48dp"
             android:minWidth="96dp"
             android:paddingBottom="@dimen/customization_picker_preview_label_padding_bottom"
-            android:accessibilityHeading="true">
+            android:accessibilityHeading="true"
+            android:focusable="true">
             <TextView
                 android:id="@+id/home_preview_label"
                 android:layout_width="wrap_content"

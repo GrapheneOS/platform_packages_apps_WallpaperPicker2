@@ -34,8 +34,8 @@ object PreviewPagerBinder {
         viewModel: CustomizationPickerViewModel2,
         lifecycleOwner: LifecycleOwner,
     ) {
-        val lockPreviewCard = previewPagerViews.lockPreview.requireViewById<View>(R.id.preview_card)
-        val homePreviewCard = previewPagerViews.homePreview.requireViewById<View>(R.id.preview_card)
+        val lockPreviewCard = previewPagerViews.lockPreviewCard
+        val homePreviewCard = previewPagerViews.homePreviewCard
 
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -47,6 +47,19 @@ object PreviewPagerBinder {
                         }
                         lockPreviewCard.isFocusable = isInteractable
                         homePreviewCard.isFocusable = isInteractable
+
+                        if (isInteractable) {
+                            // Enforce fixed focus flow using standard nextFocusForwardId:
+                            // Home Label -> Lock Preview -> Home Preview
+                            previewPagerViews.homePreviewLabelContainer.nextFocusForwardId =
+                                lockPreviewCard.id
+                            lockPreviewCard.nextFocusForwardId = homePreviewCard.id
+                        } else {
+                            previewPagerViews.homePreviewLabelContainer.nextFocusForwardId =
+                                View.NO_ID
+                            lockPreviewCard.nextFocusForwardId = View.NO_ID
+                            homePreviewCard.nextFocusForwardId = View.NO_ID
+                        }
                     }
                 }
             }

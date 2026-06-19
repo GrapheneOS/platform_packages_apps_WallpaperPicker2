@@ -28,6 +28,8 @@ data class PreviewPagerViews(
     val homePreviewLabelContainer: View,
     val lockPreview: View,
     val homePreview: View,
+    val lockPreviewCard: View,
+    val homePreviewCard: View,
     val lockPreviewShade: View,
     val homePreviewShade: View,
     val clockHostView: View?,

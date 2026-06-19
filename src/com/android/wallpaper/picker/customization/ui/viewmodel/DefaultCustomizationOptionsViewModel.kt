@@ -44,12 +44,13 @@ constructor(
     override val wallpaperCarouselViewModel: WallpaperCarouselViewModel =
         wallpaperCarouselViewModelFactory.create(viewModelScope)
 
+    private val initialOption =
+        initialDeepLinkDestination?.let {
+            customizationOptionUtil.getCustomizationOptionFromDestination(it)
+        }
+
     private val _selectedOptionState: MutableStateFlow<CustomizationOption?> =
-        MutableStateFlow(
-            initialDeepLinkDestination?.let {
-                customizationOptionUtil.getCustomizationOptionFromDestination(it)
-            }
-        )
+        MutableStateFlow(initialOption)
     override val selectedOption = _selectedOptionState.asStateFlow()
 
     private val _discardChangesDialogViewModel: MutableStateFlow<DiscardChangesDialogViewModel?> =
@@ -71,10 +72,11 @@ constructor(
     }
 
     override fun handleBackPressed(): Boolean {
-        if (initialDeepLinkDestination != null) {
-            // If initial deep link destination is not null. We should navigate back to the previous
-            // app or activity, instead of navigating back the main screen. Thus we return false to
-            // have the parent activity handle the navigation to the previous app or activity.
+        if (_selectedOptionState.value == initialOption) {
+            // If the current screen is the initial deep link destination, we should navigate back
+            // to the previous app or activity, instead of navigating back the main screen. Thus we
+            // return false to have the parent activity handle the navigation to the previous app or
+            // activity.
             return false
         }
         return unselectOption()
