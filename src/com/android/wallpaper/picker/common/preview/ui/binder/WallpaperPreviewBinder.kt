@@ -201,7 +201,7 @@ object WallpaperPreviewBinder {
                                     parentCoroutineScope = this,
                                     onPreviewReady = { onPreviewReady?.invoke(screen) },
                                 )
-                                // TODO (b/348462236): investigate cinematic wallpaper toggle case
+                                // TODO (b/367753950): investigate cinematic wallpaper toggle case
                                 // Previously all live wallpaper services are shut down to enable
                                 // static photos wallpaper to show up when cinematic effect is
                                 // toggled off, using WallpaperConnectionUtils.disconnectAllServices
