@@ -129,8 +129,6 @@ constructor(
 
         traceAsync(TAG, "connect") {
             // Update the creative wallpaper uri before starting the service.
-            // We call this regardless of liveWallpaperContentHandling() because it's possible that
-            // the flag is true here but false in the code we're calling.
             wallpaperModel.creativeWallpaperData?.configPreviewUri?.let {
                 val uriKey =
                     wallpaperInfo.engineKey(
