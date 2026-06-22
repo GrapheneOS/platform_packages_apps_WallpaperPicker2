@@ -83,12 +83,12 @@ object OptionItemBinder2 {
         if (textView != null && viewModel.isTextUserVisible) {
             TextViewBinder.bind(view = textView, viewModel = viewModel.text)
         } else {
-            // Use the text as the content description of the foreground if we don't have a TextView
-            // dedicated to for the text.
-            ContentDescriptionViewBinder.bind(
-                view = foregroundView ?: backgroundView ?: view,
-                viewModel = viewModel.text,
-            )
+            // Use the text as the content description of the root view (container)
+            // instead of the icon (foreground) so that it is announced correctly
+            // (name first, then role) when the clickable container is focused.
+            ContentDescriptionViewBinder.bind(view = view, viewModel = viewModel.text)
+            foregroundView?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            backgroundView?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         textView?.isVisible = viewModel.isTextUserVisible
 
