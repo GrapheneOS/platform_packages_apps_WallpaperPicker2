@@ -35,7 +35,6 @@ import android.graphics.RectF;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.Looper;
-import android.os.ParcelFileDescriptor;
 import android.os.RemoteException;
 import android.service.wallpaper.IWallpaperConnection;
 import android.service.wallpaper.IWallpaperEngine;
@@ -345,13 +344,6 @@ public class WallpaperConnection extends IWallpaperConnection.Stub implements Se
     @Nullable
     public IWallpaperEngine getEngine() {
         return mEngine;
-    }
-
-    /**
-     * @see IWallpaperConnection#setWallpaper(String)
-     */
-    public ParcelFileDescriptor setWallpaper(String name) {
-        return null;
     }
 
     @Override
