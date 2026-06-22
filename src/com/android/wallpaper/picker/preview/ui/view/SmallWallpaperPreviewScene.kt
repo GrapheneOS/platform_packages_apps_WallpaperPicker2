@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
@@ -389,7 +390,7 @@ private fun SmallPreviewTopToolbar(
         Spacer(modifier = Modifier.width(12.dp))
 
         Text(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).semantics { heading() },
             text = stringResource(R.string.preview),
             fontSize = 20.sp,
             color = colorScheme.onSurface,
