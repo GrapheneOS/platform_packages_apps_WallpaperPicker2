@@ -18,9 +18,11 @@ package com.android.wallpaper.picker.wallpapers.ui.view.viewmodel
 
 import android.content.Context
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFERENCE_CELLULAR_OK
 import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFERENCE_WIFI_ONLY
@@ -152,22 +154,7 @@ constructor(
                                     thumbnailAsset = it.commonWallpaperData.thumbAsset,
                                     title = it.commonWallpaperData.title,
                                     contentDescription = it.commonWallpaperData.title,
-                                    onClick = {
-                                        viewModelScope.launch {
-                                            persistentWallpaperModelRepository.setWallpaperModel(it)
-                                            if (
-                                                baseFlags.isDesktopStreamlineEnabled() &&
-                                                    baseFlags.shouldShowDesktopUi(context) &&
-                                                    !wallpaperAppliedStatusChecker.isApplied(it)
-                                            ) {
-                                                categoryWallpapersInteractor.setWallpaperDirectly(
-                                                    it
-                                                )
-                                            } else {
-                                                _navigateToPreview.send(it)
-                                            }
-                                        }
-                                    },
+                                    onClick = { selectWallpaper(it) },
                                 )
                                 .also { vm ->
                                     Log.d(
@@ -207,20 +194,7 @@ constructor(
                                 isDownloadable =
                                     (it as? WallpaperModel.StaticWallpaperModel)
                                         ?.downloadableWallpaperData != null,
-                                onClick = {
-                                    viewModelScope.launch {
-                                        persistentWallpaperModelRepository.setWallpaperModel(it)
-                                        if (
-                                            baseFlags.isDesktopStreamlineEnabled() &&
-                                                baseFlags.shouldShowDesktopUi(context) &&
-                                                !wallpaperAppliedStatusChecker.isApplied(it)
-                                        ) {
-                                            categoryWallpapersInteractor.setWallpaperDirectly(it)
-                                        } else {
-                                            _navigateToPreview.send(it)
-                                        }
-                                    }
-                                },
+                                onClick = { selectWallpaper(it) },
                             )
                         }
                     val isResizeable: Boolean =
@@ -339,6 +313,36 @@ constructor(
     private fun updateNetworkPreferences(isWifi: Boolean) {
         _networkPreference.value =
             if (isWifi) NETWORK_PREFERENCE_WIFI_ONLY else NETWORK_PREFERENCE_CELLULAR_OK
+    }
+
+    private fun selectWallpaper(wallpaperModel: WallpaperModel) {
+        viewModelScope.launch {
+            persistentWallpaperModelRepository.setWallpaperModel(wallpaperModel)
+            if (
+                baseFlags.isDesktopStreamlineEnabled() &&
+                    baseFlags.shouldShowDesktopUi(context) &&
+                    !wallpaperAppliedStatusChecker.isApplied(wallpaperModel)
+            ) {
+                val success = categoryWallpapersInteractor.setWallpaperDirectly(wallpaperModel)
+                if (success) {
+                    Toast.makeText(
+                            context,
+                            R.string.wallpaper_set_successfully_message,
+                            Toast.LENGTH_SHORT,
+                        )
+                        .show()
+                } else {
+                    Toast.makeText(
+                            context,
+                            R.string.set_wallpaper_error_message,
+                            Toast.LENGTH_SHORT,
+                        )
+                        .show()
+                }
+            } else {
+                _navigateToPreview.send(wallpaperModel)
+            }
+        }
     }
 
     companion object {
