@@ -17,7 +17,8 @@
 package com.android.wallpaper.picker.preview.ui.view.previewpager
 
 import android.view.SurfaceView
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -36,7 +37,9 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -71,6 +74,7 @@ import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewMod
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val MIN_HORIZONTAL_PADDING = 48.dp
@@ -163,6 +167,7 @@ fun ContentScope.FoldablePreviewPager(
                     vertical = (maxHeight - pageHeight) / 2,
                 ),
             pageSpacing = PAGE_SPACING,
+            beyondViewportPageCount = 1,
         ) { page ->
             val screen: Screen = if (page == 0) LOCK_SCREEN else HOME_SCREEN
             val previewTarget: PreviewTarget =
@@ -214,6 +219,153 @@ fun ContentScope.FoldablePreviewPager(
                     }
                     .collectAsStateWithLifecycle(null)
 
+            val foldedPreview = if (page == 0) lockScreenPreview else homeScreenPreview
+            val unfoldedPreview =
+                if (page == 0) lockScreenUnfoldedPreview else homeScreenUnfoldedPreview
+
+            val interactionSource = remember { MutableInteractionSource() }
+            val interactionSourceUnfolded = remember { MutableInteractionSource() }
+            val focusInteraction = remember { mutableStateOf<FocusInteraction.Focus?>(null) }
+            val focusInteractionUnfolded = remember {
+                mutableStateOf<FocusInteraction.Focus?>(null)
+            }
+
+            val screenName =
+                stringResource(
+                    when (screen) {
+                        LOCK_SCREEN -> R.string.lock_screen_message
+                        HOME_SCREEN -> R.string.home_screen_message
+                    }
+                )
+            val foldedState = stringResource(R.string.folded_device_state_description)
+            val unfoldedState = stringResource(R.string.unfolded_device_state_description)
+            val descriptionFormat =
+                stringResource(R.string.wallpaper_preview_card_content_description_non_editable)
+
+            // Set accessibility, click, and focus listeners on the legacy Views
+            DisposableEffect(foldedPreview, unfoldedPreview, onClick, onClickUnfolded, page) {
+                foldedPreview.contentDescription =
+                    String.format(descriptionFormat, screenName, foldedState)
+                unfoldedPreview.contentDescription =
+                    String.format(descriptionFormat, screenName, unfoldedState)
+
+                val delegate =
+                    object : android.view.View.AccessibilityDelegate() {
+                        override fun performAccessibilityAction(
+                            host: android.view.View,
+                            action: Int,
+                            args: android.os.Bundle?,
+                        ): Boolean {
+                            if (
+                                action ==
+                                    android.view.accessibility.AccessibilityNodeInfo
+                                        .ACTION_ACCESSIBILITY_FOCUS
+                            ) {
+                                if (pagerState.currentPage != page) {
+                                    coroutineScope.launch {
+                                        delay(50)
+                                        if (pagerState.currentPage != page) {
+                                            try {
+                                                pagerState.animateScrollToPage(page)
+                                            } catch (e: Exception) {
+                                                // Silent fail
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            return super.performAccessibilityAction(host, action, args)
+                        }
+                    }
+
+                foldedPreview.accessibilityDelegate = delegate
+                unfoldedPreview.accessibilityDelegate = delegate
+
+                // Folded Click
+                foldedPreview.setOnClickListener {
+                    if (pagerState.currentPage != page) {
+                        coroutineScope.launch { pagerState.animateScrollToPage(page) }
+                    }
+                    onClick?.invoke()
+                }
+
+                // Unfolded Click
+                unfoldedPreview.setOnClickListener {
+                    if (pagerState.currentPage != page) {
+                        coroutineScope.launch { pagerState.animateScrollToPage(page) }
+                    }
+                    onClickUnfolded?.invoke()
+                }
+
+                // Folded Focus (Keyboard)
+                foldedPreview.setOnFocusChangeListener { _, hasFocus ->
+                    // Trigger scroll on focus. We introduce a small delay to allow the layout
+                    // and focus pass to settle before initiating the scroll animation.
+                    if (hasFocus && pagerState.currentPage != page) {
+                        coroutineScope.launch {
+                            delay(50)
+                            if (pagerState.currentPage != page) {
+                                try {
+                                    pagerState.animateScrollToPage(page)
+                                } catch (e: Exception) {
+                                    // Silent fail
+                                }
+                            }
+                        }
+                    }
+                    coroutineScope.launch {
+                        if (hasFocus) {
+                            focusInteraction.value =
+                                FocusInteraction.Focus().also { interactionSource.emit(it) }
+                        } else {
+                            focusInteraction.value?.let {
+                                interactionSource.emit(FocusInteraction.Unfocus(it))
+                                focusInteraction.value = null
+                            }
+                        }
+                    }
+                }
+
+                // Unfolded Focus (Keyboard)
+                unfoldedPreview.setOnFocusChangeListener { _, hasFocus ->
+                    // Trigger scroll on focus. We introduce a small delay to allow the layout
+                    // and focus pass to settle before initiating the scroll animation.
+                    if (hasFocus && pagerState.currentPage != page) {
+                        coroutineScope.launch {
+                            delay(50)
+                            if (pagerState.currentPage != page) {
+                                try {
+                                    pagerState.animateScrollToPage(page)
+                                } catch (e: Exception) {
+                                    // Silent fail
+                                }
+                            }
+                        }
+                    }
+                    coroutineScope.launch {
+                        if (hasFocus) {
+                            focusInteractionUnfolded.value =
+                                FocusInteraction.Focus().also { interactionSourceUnfolded.emit(it) }
+                        } else {
+                            focusInteractionUnfolded.value?.let {
+                                interactionSourceUnfolded.emit(FocusInteraction.Unfocus(it))
+                                focusInteractionUnfolded.value = null
+                            }
+                        }
+                    }
+                }
+
+                onDispose {
+                    foldedPreview.accessibilityDelegate = null
+                    foldedPreview.setOnClickListener(null)
+                    foldedPreview.onFocusChangeListener = null
+
+                    unfoldedPreview.accessibilityDelegate = null
+                    unfoldedPreview.setOnClickListener(null)
+                    unfoldedPreview.onFocusChangeListener = null
+                }
+            }
+
             Column(
                 modifier = Modifier.size(pageWidth, pageHeight),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -233,30 +385,14 @@ fun ContentScope.FoldablePreviewPager(
                         modifier = Modifier.fillMaxHeight().aspectRatio(foldedRatio),
                     ) {
                         content {
-                            val interactionSource = remember { MutableInteractionSource() }
                             PreviewScreen(
-                                preview =
-                                    when (screen) {
-                                        LOCK_SCREEN -> lockScreenPreview
-                                        HOME_SCREEN -> homeScreenPreview
-                                    },
+                                preview = foldedPreview,
                                 viewModel = viewModel,
                                 previewTarget = previewTarget,
                                 modifier =
                                     Modifier.fillMaxSize()
                                         .clip(FOLDED.getRoundedCornerShape())
-                                        .clickable(
-                                            interactionSource = interactionSource,
-                                            indication = customIndication,
-                                            onClick = {
-                                                if (pagerState.currentPage != page) {
-                                                    coroutineScope.launch {
-                                                        pagerState.animateScrollToPage(page)
-                                                    }
-                                                }
-                                                onClick?.invoke()
-                                            },
-                                        ),
+                                        .indication(interactionSource, customIndication),
                             )
                         }
                     }
@@ -270,29 +406,16 @@ fun ContentScope.FoldablePreviewPager(
                         modifier = Modifier.fillMaxHeight().aspectRatio(unfoldedRatio),
                     ) {
                         content {
-                            val interactionSourceUnfolded = remember { MutableInteractionSource() }
                             PreviewScreen(
-                                preview =
-                                    when (screen) {
-                                        LOCK_SCREEN -> lockScreenUnfoldedPreview
-                                        HOME_SCREEN -> homeScreenUnfoldedPreview
-                                    },
+                                preview = unfoldedPreview,
                                 viewModel = viewModel,
                                 previewTarget = previewTargetUnfolded,
                                 modifier =
                                     Modifier.fillMaxSize()
                                         .clip(UNFOLDED.getRoundedCornerShape())
-                                        .clickable(
-                                            interactionSource = interactionSourceUnfolded,
-                                            indication = customIndicationUnfolded,
-                                            onClick = {
-                                                if (pagerState.currentPage != page) {
-                                                    coroutineScope.launch {
-                                                        pagerState.animateScrollToPage(page)
-                                                    }
-                                                }
-                                                onClickUnfolded?.invoke()
-                                            },
+                                        .indication(
+                                            interactionSourceUnfolded,
+                                            customIndicationUnfolded,
                                         ),
                             )
                         }
