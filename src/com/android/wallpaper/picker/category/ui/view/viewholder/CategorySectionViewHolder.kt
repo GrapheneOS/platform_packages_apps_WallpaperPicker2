@@ -67,8 +67,11 @@ class CategorySectionViewHolder(itemView: View, private val windowWidth: Int) :
         if (item.sectionTitle != null) {
             sectionTitle.text = item.sectionTitle
             sectionTitle.visibility = View.VISIBLE
+            sectionTitle.setAccessibilityHeading(true)
+            itemView.setAccessibilityHeading(item.tileViewModels.isEmpty())
         } else {
             sectionTitle.visibility = View.GONE
+            itemView.setAccessibilityHeading(false)
         }
 
         if (item.tileViewModels.isEmpty()) {
