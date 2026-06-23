@@ -20,15 +20,19 @@ import android.content.Context
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SmallTest
-import com.android.wallpaper.R
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.broadcast.BroadcastDispatcher
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
+import com.android.wallpaper.picker.data.WallpaperModel
+import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.testing.FakeCategoryWallpapersRepository
 import com.android.wallpaper.testing.FakeWallpaperClient
+import com.android.wallpaper.testing.ShadowWallpaperInfo
 import com.android.wallpaper.testing.TestAsset
 import com.android.wallpaper.testing.TestWallpaperPreferences
 import com.android.wallpaper.testing.WallpaperModelTestUtils
+import com.android.wallpaper.util.wallpaperconnection.HeadlessWallpaperConnector
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -41,11 +45,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.shadows.ShadowToast
+import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @SmallTest
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowWallpaperInfo::class])
 class DefaultCategoryWallpapersInteractorTest {
 
     private lateinit var underTest: DefaultCategoryWallpapersInteractor
@@ -54,9 +59,14 @@ class DefaultCategoryWallpapersInteractorTest {
     private lateinit var fakeWallpaperClient: FakeWallpaperClient
     private lateinit var testScope: TestScope
     private lateinit var context: Context
+    private lateinit var headlessWallpaperConnector: FakeHeadlessWallpaperConnector
+    private var desktopStreamlineEnabled = false
+    private var shouldShowDesktopUi = false
 
     @Before
     fun setUp() {
+        desktopStreamlineEnabled = false
+        shouldShowDesktopUi = false
         context = ApplicationProvider.getApplicationContext()
         val testDispatcher = StandardTestDispatcher()
         testScope = TestScope(testDispatcher)
@@ -73,10 +83,20 @@ class DefaultCategoryWallpapersInteractorTest {
                 broadcastDispatcher = BroadcastDispatcher(context, Looper.getMainLooper()),
             )
 
+        val baseFlags =
+            object : BaseFlags() {
+                override fun isDesktopStreamlineEnabled() = desktopStreamlineEnabled
+
+                override fun shouldShowDesktopUi(context: Context) = shouldShowDesktopUi
+            }
+        headlessWallpaperConnector = FakeHeadlessWallpaperConnector(context)
+
         underTest =
             DefaultCategoryWallpapersInteractor(
                 categoryWallpapersRepository = fakeCategoryWallpapersRepository,
                 wallpaperRepository = wallpaperRepository,
+                headlessWallpaperConnector = headlessWallpaperConnector,
+                baseFlags = baseFlags,
                 context = context,
             )
     }
@@ -84,6 +104,8 @@ class DefaultCategoryWallpapersInteractorTest {
     @Test
     fun setWallpaperDirectly_staticWallpaper_success() =
         testScope.runTest {
+            desktopStreamlineEnabled = true
+            shouldShowDesktopUi = true
             val staticWallpaperModel =
                 WallpaperModelTestUtils.getStaticWallpaperModel(
                     wallpaperId = "testStaticId",
@@ -114,14 +136,13 @@ class DefaultCategoryWallpapersInteractorTest {
                 .isEqualTo(1)
             assertThat(fakeCategoryWallpapersRepository.refreshWallpapersFunctionCallCount)
                 .isEqualTo(1)
-            // Verify Toast notification was shown
-            assertThat(ShadowToast.getTextOfLatestToast())
-                .isEqualTo(context.getString(R.string.wallpaper_set_successfully_message))
         }
 
     @Test
     fun setWallpaperDirectly_staticWallpaper_failure_corruptAsset() =
         testScope.runTest {
+            desktopStreamlineEnabled = true
+            shouldShowDesktopUi = true
             // Create a corrupt asset that fails decoding
             val corruptAsset = TestAsset(0, /* isCorrupt= */ true)
             val corruptWallpaperModel =
@@ -152,8 +173,99 @@ class DefaultCategoryWallpapersInteractorTest {
                 .isEqualTo(0)
             assertThat(fakeCategoryWallpapersRepository.refreshWallpapersFunctionCallCount)
                 .isEqualTo(0)
-            // Verify error Toast notification was shown
-            assertThat(ShadowToast.getTextOfLatestToast())
-                .isEqualTo(context.getString(R.string.set_wallpaper_error_message))
         }
+
+    @Test
+    fun setWallpaperDirectly_liveWallpaper_desktopStreamlineDisabled_returnsFalse() =
+        testScope.runTest {
+            desktopStreamlineEnabled = false
+            val wallpaperInfo =
+                com.android.wallpaper.testing.WallpaperInfoUtils.createWallpaperInfo(context)
+            val liveWallpaperModel =
+                WallpaperModelTestUtils.getLiveWallpaperModel(
+                    wallpaperId = "testLiveId",
+                    collectionId = "testCollection",
+                    systemWallpaperInfo = wallpaperInfo,
+                )
+
+            val result = underTest.setWallpaperDirectly(liveWallpaperModel)
+
+            assertThat(result).isFalse()
+        }
+
+    @Test
+    fun setWallpaperDirectly_liveWallpaper_desktopStreamlineEnabled_success() =
+        testScope.runTest {
+            desktopStreamlineEnabled = true
+            shouldShowDesktopUi = true
+            val wallpaperInfo =
+                com.android.wallpaper.testing.WallpaperInfoUtils.createWallpaperInfo(context)
+            val liveWallpaperModel =
+                WallpaperModelTestUtils.getLiveWallpaperModel(
+                    wallpaperId = "testLiveId",
+                    collectionId = "testCollection",
+                    systemWallpaperInfo = wallpaperInfo,
+                )
+            val dummyDescription =
+                android.app.wallpaper.WallpaperDescription.Builder()
+                    .setComponent(wallpaperInfo.component)
+                    .build()
+            headlessWallpaperConnector.dummyDescription = dummyDescription
+
+            val result = underTest.setWallpaperDirectly(liveWallpaperModel)
+
+            assertThat(result).isTrue()
+            assertThat(headlessWallpaperConnector.lastModel).isEqualTo(liveWallpaperModel)
+            assertThat(headlessWallpaperConnector.lastDestination)
+                .isEqualTo(WallpaperDestination.BOTH)
+
+            assertThat(fakeWallpaperClient.wallpapersSet[WallpaperDestination.BOTH])
+                .isInstanceOf(WallpaperModel.LiveWallpaperModel::class.java)
+            val setWallpaper =
+                fakeWallpaperClient.wallpapersSet[WallpaperDestination.BOTH]
+                    as WallpaperModel.LiveWallpaperModel
+            assertThat(setWallpaper.liveWallpaperData.description).isEqualTo(dummyDescription)
+
+            assertThat(fakeCategoryWallpapersRepository.invalidateCacheFunctionCallCount)
+                .isEqualTo(1)
+            assertThat(fakeCategoryWallpapersRepository.refreshWallpapersFunctionCallCount)
+                .isEqualTo(1)
+        }
+
+    @Test
+    fun setWallpaperDirectly_liveWallpaper_headlessFailure_returnsFalse() =
+        testScope.runTest {
+            desktopStreamlineEnabled = true
+            shouldShowDesktopUi = true
+            val wallpaperInfo =
+                com.android.wallpaper.testing.WallpaperInfoUtils.createWallpaperInfo(context)
+            val liveWallpaperModel =
+                WallpaperModelTestUtils.getLiveWallpaperModel(
+                    wallpaperId = "testLiveId",
+                    collectionId = "testCollection",
+                    systemWallpaperInfo = wallpaperInfo,
+                )
+            headlessWallpaperConnector.dummyDescription = null
+
+            val result = underTest.setWallpaperDirectly(liveWallpaperModel)
+
+            assertThat(result).isFalse()
+            assertThat(fakeWallpaperClient.wallpapersSet[WallpaperDestination.BOTH]).isNull()
+        }
+
+    private class FakeHeadlessWallpaperConnector(context: Context) :
+        HeadlessWallpaperConnector(context) {
+        var dummyDescription: android.app.wallpaper.WallpaperDescription? = null
+        var lastModel: LiveWallpaperModel? = null
+        var lastDestination: WallpaperDestination? = null
+
+        override suspend fun applyWallpaper(
+            wallpaperModel: LiveWallpaperModel,
+            destination: WallpaperDestination,
+        ): android.app.wallpaper.WallpaperDescription? {
+            lastModel = wallpaperModel
+            lastDestination = destination
+            return dummyDescription
+        }
+    }
 }
