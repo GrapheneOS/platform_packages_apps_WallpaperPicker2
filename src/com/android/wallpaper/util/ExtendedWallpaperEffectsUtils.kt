@@ -174,47 +174,14 @@ object ExtendedWallpaperEffectsUtils {
                         // RESULT_OK means we are updating the preview. We should clean wallpaper
                         // preview since the old wallpaper can no longer show.
                         cleanWallpaperPreview()
-                        getApplicationContext()?.let { appContext ->
-                            val updateModel = { model: LiveWallpaperModel ->
-                                activity.lifecycleScope.launch {
-                                    liveWallpaperConnectionUtils.disconnect(
-                                        model.liveWallpaperData.systemWallpaperInfo.packageName
-                                    )
-                                    wallpaperPreviewViewModel.setShouldUpdateSelectedPreviewTab(
-                                        true
-                                    )
-                                    wallpaperPreviewViewModel.setPreviewWallpaperModel(model)
-                                }
-                                Unit
-                            }
-                            val description =
-                                intent
-                                    ?.extras
-                                    ?.getParcelable(
-                                        WALLPAPER_DESCRIPTION_CONTENT_HANDLING,
-                                        WallpaperDescription::class.java,
-                                    )
 
-                            if (wallpaperPreviewViewModel.wallpaper.value != null) {
-                                ContentHandlingUtil.updatePreview(
-                                    context = appContext,
-                                    wallpaperModel = wallpaperPreviewViewModel.wallpaper.value!!,
-                                    wallpaperDescription = description,
-                                    updateModel,
-                                )
-                            } else {
-                                val convertedLiveWallpaperModel: LiveWallpaperModel? =
-                                    description?.toLiveWallpaperModel(appContext)
-                                if (convertedLiveWallpaperModel != null) {
-                                    updateModel(convertedLiveWallpaperModel)
-                                } else {
-                                    Log.e(
-                                        TAG,
-                                        "Failed to convert description to live wallpaper model",
-                                    )
-                                }
-                            }
-                        }
+                        handleSuccessfulResult(
+                            intent,
+                            activity,
+                            getApplicationContext(),
+                            wallpaperPreviewViewModel,
+                            liveWallpaperConnectionUtils,
+                        )
                     } else {
                         if (this.exitActivityOnCancel) {
                             if (
@@ -342,6 +309,93 @@ object ExtendedWallpaperEffectsUtils {
             launcher.launch(extendedWallpaperIntent)
         } catch (ex: ActivityNotFoundException) {
             Log.e(TAG, "Extended Wallpaper Activity is not available", ex)
+        }
+    }
+
+    fun registerIntentLauncher(
+        activity: FragmentActivity,
+        lifecycleOwner: LifecycleOwner,
+        context: Context,
+        wallpaperPreviewViewModel: WallpaperPreviewViewModel,
+        liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils,
+    ): ActivityResultLauncher<Intent> {
+        return activity.activityResultRegistry.register(
+            key = PREVIEW_RESULT_REGISTRY,
+            lifecycleOwner = lifecycleOwner,
+            contract =
+                object : ActivityResultContract<Intent, Int>() {
+                    override fun createIntent(context: Context, input: Intent): Intent {
+                        return input
+                    }
+
+                    override fun parseResult(resultCode: Int, intent: Intent?): Int {
+                        if (resultCode == RESULT_OK) {
+                            handleSuccessfulResult(
+                                intent,
+                                activity,
+                                context,
+                                wallpaperPreviewViewModel,
+                                liveWallpaperConnectionUtils,
+                            )
+                        } else {
+                            activity.finishAfterTransition()
+                        }
+                        return resultCode
+                    }
+                },
+        ) {}
+    }
+
+    fun launchIntent(intent: Intent, launcher: ActivityResultLauncher<Intent>) {
+        try {
+            launcher.launch(intent)
+        } catch (e: ActivityNotFoundException) {
+            Log.e(TAG, "Requested activity not found: $intent", e)
+        }
+    }
+
+    private fun handleSuccessfulResult(
+        intent: Intent?,
+        activity: FragmentActivity,
+        context: Context?,
+        wallpaperPreviewViewModel: WallpaperPreviewViewModel,
+        liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils,
+    ) {
+        context?.let { appContext ->
+            val updateModel = { model: LiveWallpaperModel ->
+                activity.lifecycleScope.launch {
+                    liveWallpaperConnectionUtils.disconnect(
+                        model.liveWallpaperData.systemWallpaperInfo.packageName
+                    )
+                    wallpaperPreviewViewModel.setShouldUpdateSelectedPreviewTab(true)
+                    wallpaperPreviewViewModel.setPreviewWallpaperModel(model)
+                }
+                Unit
+            }
+            val description =
+                intent
+                    ?.extras
+                    ?.getParcelable(
+                        WALLPAPER_DESCRIPTION_CONTENT_HANDLING,
+                        WallpaperDescription::class.java,
+                    )
+
+            if (wallpaperPreviewViewModel.wallpaper.value != null) {
+                ContentHandlingUtil.updatePreview(
+                    context = appContext,
+                    wallpaperModel = wallpaperPreviewViewModel.wallpaper.value!!,
+                    wallpaperDescription = description,
+                    updateModel,
+                )
+            } else {
+                val convertedLiveWallpaperModel: LiveWallpaperModel? =
+                    description?.toLiveWallpaperModel(appContext)
+                if (convertedLiveWallpaperModel != null) {
+                    updateModel(convertedLiveWallpaperModel)
+                } else {
+                    Log.e(TAG, "Failed to convert description to live wallpaper model")
+                }
+            }
         }
     }
 }

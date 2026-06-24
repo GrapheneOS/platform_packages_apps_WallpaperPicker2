@@ -89,6 +89,7 @@ object CategoriesBinder {
                     viewModel.navigationEvents.collect { navigationEvent ->
                         when (navigationEvent) {
                             is CategoriesViewModel.NavigationEvent.NavigateToExtendedWallpaperEffects,
+                            is CategoriesViewModel.NavigationEvent.NavigateToIntent,
                             is CategoriesViewModel.NavigationEvent.NavigateToWallpaperCollection,
                             is CategoriesViewModel.NavigationEvent.NavigateToPreviewScreen,
                             is CategoriesViewModel.NavigationEvent.NavigateToThirdParty -> {

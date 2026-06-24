@@ -156,25 +156,28 @@ constructor(
      */
     val creativeSectionViewModel: Flow<List<TileViewModel>> =
         creativeCategoryInteractor.categories.map { categories ->
-            categories.map { category ->
-                TileViewModel(
-                    defaultDrawable = category.commonCategoryData?.thumbnailDrawable,
-                    thumbnailAsset = category.collectionCategoryData?.thumbAsset,
-                    text = category.commonCategoryData.title,
-                    showTitle = true,
-                    maxCategoriesInRow = SectionCardinality.Triple,
-                    contentDescription = category.commonCategoryData.title,
-                ) {
-                    if (category.collectionCategoryData?.isSingleWallpaperCategory == true) {
-                        navigateToPreviewScreen(
-                            category.collectionCategoryData.wallpaperModels[0],
-                            CategoryType.CreativeCategories,
-                        )
-                    } else {
-                        navigateToWallpaperCollection(category, CategoryType.CreativeCategories)
+            categories
+                .map { category ->
+                    if (category.collectionCategoryData?.launchIntent != null) return@map null
+                    TileViewModel(
+                        defaultDrawable = category.commonCategoryData?.thumbnailDrawable,
+                        thumbnailAsset = category.collectionCategoryData?.thumbAsset,
+                        text = category.commonCategoryData.title,
+                        showTitle = true,
+                        maxCategoriesInRow = SectionCardinality.Triple,
+                        contentDescription = category.commonCategoryData.title,
+                    ) {
+                        if (category.collectionCategoryData?.isSingleWallpaperCategory == true) {
+                            navigateToPreviewScreen(
+                                category.collectionCategoryData.wallpaperModels[0],
+                                CategoryType.CreativeCategories,
+                            )
+                        } else {
+                            navigateToWallpaperCollection(category, CategoryType.CreativeCategories)
+                        }
                     }
                 }
-            }
+                .filterNotNull()
         }
 
     /** This [Flow] maps standalone creative categories to [TileViewModel]. */
