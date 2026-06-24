@@ -207,6 +207,12 @@ constructor(
         }
     }
 
+    private fun navigateToIntent(wallpaperModel: WallpaperModel, intent: Intent) {
+        viewModelScope.launch {
+            _navigationEvents.emit(NavigationEvent.NavigateToIntent(wallpaperModel, intent))
+        }
+    }
+
     private fun navigateToThirdPartyApp(resolveInfo: ResolveInfo) {
         viewModelScope.launch {
             _navigationEvents.emit(NavigationEvent.NavigateToThirdParty(resolveInfo))
@@ -333,23 +339,44 @@ constructor(
             },
         ) { categories, standaloneCategories ->
             val tiles =
-                categories.map { category ->
-                    TileViewModel(
-                        defaultDrawable = null,
-                        thumbnailAsset = category.collectionCategoryData?.thumbAsset,
-                        text = category.commonCategoryData.title,
-                        maxCategoriesInRow = SectionCardinality.Triple,
-                    ) {
-                        if (category.collectionCategoryData?.isSingleWallpaperCategory == true) {
-                            navigateToPreviewScreen(
-                                category.collectionCategoryData.wallpaperModels[0],
-                                CategoryType.CreativeCategories,
-                            )
-                        } else {
-                            navigateToWallpaperCollection(category, CategoryType.CreativeCategories)
+                categories
+                    .map { category ->
+                        category.collectionCategoryData?.launchIntent?.let { intent ->
+                            val model =
+                                category.collectionCategoryData.wallpaperModels.firstOrNull()
+                                    ?: return@map null
+                            TileViewModel(
+                                defaultDrawable = category.commonCategoryData.thumbnailDrawable,
+                                thumbnailAsset = null,
+                                text = category.commonCategoryData.title,
+                                maxCategoriesInRow = SectionCardinality.Triple,
+                            ) {
+                                navigateToIntent(model, intent)
+                            }
                         }
+                            ?: TileViewModel(
+                                defaultDrawable = null,
+                                thumbnailAsset = category.collectionCategoryData?.thumbAsset,
+                                text = category.commonCategoryData.title,
+                                maxCategoriesInRow = SectionCardinality.Triple,
+                            ) {
+                                if (
+                                    category.collectionCategoryData?.isSingleWallpaperCategory ==
+                                        true
+                                ) {
+                                    navigateToPreviewScreen(
+                                        category.collectionCategoryData.wallpaperModels[0],
+                                        CategoryType.CreativeCategories,
+                                    )
+                                } else {
+                                    navigateToWallpaperCollection(
+                                        category,
+                                        CategoryType.CreativeCategories,
+                                    )
+                                }
+                            }
                     }
-                }
+                    .filterNotNull()
 
             if (tiles.isEmpty()) {
                 return@combine null
@@ -531,6 +558,9 @@ constructor(
         data class NavigateToThirdParty(val resolveInfo: ResolveInfo) : NavigationEvent()
 
         data class NavigateToExtendedWallpaperEffects(val wallpaperModel: WallpaperModel?) :
+            NavigationEvent()
+
+        data class NavigateToIntent(val wallpaperModel: WallpaperModel, val launchIntent: Intent) :
             NavigationEvent()
     }
 

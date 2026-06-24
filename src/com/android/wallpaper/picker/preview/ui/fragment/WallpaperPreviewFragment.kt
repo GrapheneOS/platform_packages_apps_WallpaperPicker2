@@ -234,6 +234,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         MutableStateFlow<((event: MotionEvent) -> Unit)?> =
         MutableStateFlow(null)
     private var launchExtendedEffectWallpaperJob: Job? = null
+    private var startIntentOnLaunchJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -385,6 +386,18 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                         )
                     }
             }
+        } else if (wallpaperPreviewViewModel.startIntentOnLaunch != null) {
+            val intent = wallpaperPreviewViewModel.startIntentOnLaunch!!
+            val launcher =
+                ExtendedWallpaperEffectsUtils.registerIntentLauncher(
+                    requireActivity(),
+                    viewLifecycleOwner,
+                    requireContext(),
+                    wallpaperPreviewViewModel,
+                    liveWallpaperConnectionUtils,
+                )
+            startIntentOnLaunchJob =
+                mainScope.launch { ExtendedWallpaperEffectsUtils.launchIntent(intent, launcher) }
         }
 
         return ComposeView(requireContext()).apply {
@@ -434,6 +447,8 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         }
         launchExtendedEffectWallpaperJob?.cancel()
         launchExtendedEffectWallpaperJob = null
+        startIntentOnLaunchJob?.cancel()
+        startIntentOnLaunchJob = null
         super.onDestroyView()
     }
 

@@ -106,6 +106,7 @@ object ActivityUtils {
      * @param requestCode: A unique code to identify the result when the preview screen closes
      * @param isMultiPanesEnabled: If true, uses a multi-pane layout suitable for large screens like
      *   tablets
+     * @param startIntentOnLaunch: If non-null, Intent to launch when the preview is shown
      */
     @JvmStatic
     fun startWallpaperPreviewActivity(
@@ -117,6 +118,7 @@ object ActivityUtils {
         isMultiPanesEnabled: Boolean,
         wallpaperLaunchSource: String,
         @UserEventLogger.SetWallpaperEntryPoint setWallpaperEntryPoint: Int,
+        startIntentOnLaunch: Intent?,
     ) {
         val context = activity.applicationContext
 
@@ -128,6 +130,7 @@ object ActivityUtils {
                 .navigateToExtendedEffects(shouldNavigateToExtendedWallpaperEffects)
                 .entryPoint(setWallpaperEntryPoint)
                 .wallpaperLaunchSource(wallpaperLaunchSource)
+                .startIntentOnLaunch(startIntentOnLaunch)
                 .build()
                 .also {
                     if (BaseFlags.get(context).enableMagicFlow()) {
