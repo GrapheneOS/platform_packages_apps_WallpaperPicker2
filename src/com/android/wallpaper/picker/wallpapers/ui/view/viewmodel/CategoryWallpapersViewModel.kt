@@ -217,11 +217,12 @@ constructor(
                 Log.d(TAG, "here is the list of wallpaperItems yo: ${wallpaperItems}")
             }
 
-            val isNewUIEnabled =
-                baseFlags.isCollabsableSectionInAiEnabled() && !templates.isNullOrEmpty()
+            val isCollapsableSectionUi =
+                (baseFlags.shouldShowDesktopUi(context) ||
+                    baseFlags.isCollabsableSectionInAiEnabled()) && !templates.isNullOrEmpty()
 
             val wallpaperItem =
-                if (isNewUIEnabled) {
+                if (isCollapsableSectionUi) {
                     wallpaperItems + templates
                 } else {
                     templates + wallpaperItems
@@ -229,7 +230,7 @@ constructor(
 
             return@combine CategoryWallpapersContentViewModel(
                 rotationEnabled = isRotationEnabled,
-                isNewUIEnabled = isNewUIEnabled,
+                isCollapsableSectionUi = isCollapsableSectionUi,
                 startRotation = { this@CategoryWallpapersViewModel.startRotation() },
                 onShowRotationDialog = { onRotationStartClick() },
                 onCancelRotationDialog = { onCancelRotationDialog() },
