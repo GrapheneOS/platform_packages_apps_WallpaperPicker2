@@ -95,14 +95,10 @@
     <string name="stretch_wallpaper_position" msgid="5002680983147456935">"Nyújtás"</string>
     <string name="preview" msgid="1774602101743861071">"Előnézet"</string>
     <string name="tab_info" msgid="818614080690111416">"Információ"</string>
-    <!-- no translation found for wallpaper_description_pane_title_with_subtitle (8149496000054817272) -->
-    <skip />
-    <!-- no translation found for wallpaper_description_pane_title_with_two_subtitles (1468521799039641044) -->
-    <skip />
-    <!-- no translation found for wallpaper_description_pane_title_without_subtitle (4406520869020710550) -->
-    <skip />
-    <!-- no translation found for close (6078060765140260619) -->
-    <skip />
+    <string name="wallpaper_description_pane_title_with_subtitle" msgid="8149496000054817272">"Háttérkép leírása. %1$s. %2$s"</string>
+    <string name="wallpaper_description_pane_title_with_two_subtitles" msgid="1468521799039641044">"Háttérkép leírása. %1$s. %2$s. %3$s"</string>
+    <string name="wallpaper_description_pane_title_without_subtitle" msgid="4406520869020710550">"Háttérkép leírása. %1$s"</string>
+    <string name="close" msgid="6078060765140260619">"Bezárás"</string>
     <string name="tab_customize" msgid="2533745409174959960">"Személyre szabás"</string>
     <string name="tab_effects" msgid="3213606157589233901">"Effektek"</string>
     <string name="tab_share" msgid="6676269624804601227">"Megosztás"</string>
