@@ -16,19 +16,11 @@
 
 package com.android.wallpaper.picker.wallpapers.domain.interactor
 
-import android.content.Context
-import android.stats.style.StyleEnums
-import android.util.Log
-import com.android.wallpaper.config.DirectSetWallpaperUtils
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
+import com.android.wallpaper.picker.customization.domain.interactor.WallpaperInteractor
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.data.WallpaperModel
-import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.wallpapers.data.repository.CategoryWallpapersRepository
-import com.android.wallpaper.util.decodeBitmap
-import com.android.wallpaper.util.decodeRawDimensions
-import com.android.wallpaper.util.wallpaperconnection.HeadlessWallpaperConnector
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -44,9 +36,7 @@ class DefaultCategoryWallpapersInteractor
 constructor(
     private val categoryWallpapersRepository: CategoryWallpapersRepository,
     private val wallpaperRepository: WallpaperRepository,
-    private val headlessWallpaperConnector: HeadlessWallpaperConnector,
-    private val directSetWallpaperUtils: DirectSetWallpaperUtils,
-    @ApplicationContext private val context: Context,
+    private val wallpaperInteractor: WallpaperInteractor,
 ) : CategoryWallpapersInteractor {
     override val selectedCategoryWallpapers: StateFlow<List<WallpaperModel>>
         get() = categoryWallpapersRepository.selectedCategoryWallpapers
@@ -86,79 +76,11 @@ constructor(
     }
 
     override suspend fun setWallpaperDirectly(wallpaperModel: WallpaperModel): Boolean {
-        if (
-            !directSetWallpaperUtils.isDirectSetEnabled(context) ||
-                !directSetWallpaperUtils.shouldDirectSet(wallpaperModel)
-        ) {
-            Log.e(
-                TAG,
-                "Unexpected call to setWallpaperDirectly: direct set is disabled or not allowed.",
-            )
-            return false
+        val success = wallpaperInteractor.setWallpaperDirectly(wallpaperModel)
+        if (success) {
+            refreshCategoryWallpapers(wallpaperModel.commonWallpaperData.id.collectionId)
         }
-        return try {
-            when (wallpaperModel) {
-                is LiveWallpaperModel -> {
-                    val description =
-                        headlessWallpaperConnector.applyWallpaper(
-                            wallpaperModel,
-                            WallpaperDestination.BOTH,
-                        )
-                    if (description == null) {
-                        Log.e(
-                            TAG,
-                            "Failed to retrieve wallpaper description from headless connector.",
-                        )
-                        return false
-                    }
-
-                    val sourceLiveData = wallpaperModel.liveWallpaperData
-                    val updatedLiveData = sourceLiveData.copy(description = description)
-                    val updatedWallpaperModel =
-                        wallpaperModel.copy(liveWallpaperData = updatedLiveData)
-
-                    wallpaperRepository.setLiveWallpaper(
-                        setWallpaperEntryPoint = StyleEnums.SET_WALLPAPER_ENTRY_POINT_UNSPECIFIED,
-                        destination = WallpaperDestination.BOTH,
-                        wallpaperModel = updatedWallpaperModel,
-                    )
-                    refreshCategoryWallpapers(wallpaperModel.commonWallpaperData.id.collectionId)
-                    true
-                }
-                is WallpaperModel.StaticWallpaperModel -> {
-                    val asset = wallpaperModel.staticWallpaperData.asset
-                    val dimensions =
-                        asset.decodeRawDimensions()
-                            ?: run {
-                                Log.e(TAG, "Failed decoding dimensions")
-                                return false
-                            }
-                    val bitmap =
-                        asset.decodeBitmap(dimensions)
-                            ?: run {
-                                Log.e(TAG, "Failed decoding bitmap")
-                                return false
-                            }
-
-                    wallpaperRepository.setStaticWallpaper(
-                        // TODO(b/514524105): Use a proper logging entry point instead of
-                        // UNSPECIFIED.
-                        setWallpaperEntryPoint = StyleEnums.SET_WALLPAPER_ENTRY_POINT_UNSPECIFIED,
-                        destination = WallpaperDestination.BOTH,
-                        wallpaperModel = wallpaperModel,
-                        bitmap = bitmap,
-                        wallpaperSize = dimensions,
-                        asset = asset,
-                        fullPreviewCropModels = null,
-                    )
-                    refreshCategoryWallpapers(wallpaperModel.commonWallpaperData.id.collectionId)
-                    true
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to set wallpaper directly", e)
-            false
-        }
+        return success
     }
 
     companion object {

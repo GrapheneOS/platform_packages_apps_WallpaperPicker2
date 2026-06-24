@@ -16,7 +16,9 @@
 
 package com.android.wallpaper.picker.customization.ui.util
 
+import android.content.Context
 import android.net.Uri
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.category.PhotoCategoryModel
 
@@ -27,6 +29,21 @@ object PhotoMediaUtils {
         val path = uri.encodedPath ?: return null
         val segments = path.split('/')
         return segments.find { it.contains("mediakey") }?.substringAfter("mediakey%3A%2Flocal%253A")
+    }
+
+    /**
+     * Returns the appropriate comparator for [PhotoCategoryModel] based on desktop streamline
+     * flags.
+     */
+    fun distinctPhotosChanged(
+        context: Context
+    ): (PhotoCategoryModel?, PhotoCategoryModel?) -> Boolean {
+        val flags = BaseFlags.get(context)
+        return if (flags.isDesktopStreamlineEnabled() && flags.shouldShowDesktopUi(context)) {
+            distinctUrisChanged()
+        } else {
+            distinctMediaKeyChanged()
+        }
     }
 
     /**
@@ -73,6 +90,50 @@ object PhotoMediaUtils {
                         .orEmpty()
 
                 oldKeys == newKeys
+            }
+        }
+    }
+
+    /**
+     * Returns a lambda suitable for use with Flow's distinctUntilChanged operator to determine
+     * whether two {@link PhotoCategoryModel} instances have the same set of URIs.
+     *
+     * <p>The comparison is done by:
+     * <ul>
+     * <li>Extracting URIs from {@link WallpaperModel.StaticWallpaperModel} instances inside the
+     *   {@link PhotoCategoryModel}'s collectionCategoryData.wallpaperModels list.</li>
+     * <li>Comparing the resulting sets of URIs for equality.</li>
+     * </ul>
+     *
+     * @return a lambda that returns true if the old and new models have the same set of URIs, false
+     *   otherwise.
+     */
+    fun distinctUrisChanged(): (PhotoCategoryModel?, PhotoCategoryModel?) -> Boolean {
+        return { old, new ->
+            if (old == null && new == null) true
+            else if (old == null || new == null) false
+            else {
+                val oldUris =
+                    old.categoryModel.collectionCategoryData
+                        ?.wallpaperModels
+                        ?.mapNotNull {
+                            val static = it as? WallpaperModel.StaticWallpaperModel
+                            static?.imageWallpaperData?.uri
+                        }
+                        ?.toSet()
+                        .orEmpty()
+
+                val newUris =
+                    new.categoryModel.collectionCategoryData
+                        ?.wallpaperModels
+                        ?.mapNotNull {
+                            val static = it as? WallpaperModel.StaticWallpaperModel
+                            static?.imageWallpaperData?.uri
+                        }
+                        ?.toSet()
+                        .orEmpty()
+
+                oldUris == newUris
             }
         }
     }

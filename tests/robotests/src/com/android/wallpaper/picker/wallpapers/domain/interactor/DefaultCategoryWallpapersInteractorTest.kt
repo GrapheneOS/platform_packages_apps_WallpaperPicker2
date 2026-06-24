@@ -22,6 +22,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SmallTest
 import com.android.wallpaper.picker.broadcast.BroadcastDispatcher
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
+import com.android.wallpaper.picker.customization.domain.interactor.WallpaperInteractor
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
@@ -83,13 +84,19 @@ class DefaultCategoryWallpapersInteractorTest {
         directSetWallpaperUtils = FakeDirectSetWallpaperUtils()
         headlessWallpaperConnector = FakeHeadlessWallpaperConnector(context)
 
+        val wallpaperInteractor =
+            WallpaperInteractor(
+                repository = wallpaperRepository,
+                directSetWallpaperUtils = directSetWallpaperUtils,
+                headlessWallpaperConnector = headlessWallpaperConnector,
+                context = context,
+            )
+
         underTest =
             DefaultCategoryWallpapersInteractor(
                 categoryWallpapersRepository = fakeCategoryWallpapersRepository,
                 wallpaperRepository = wallpaperRepository,
-                headlessWallpaperConnector = headlessWallpaperConnector,
-                directSetWallpaperUtils = directSetWallpaperUtils,
-                context = context,
+                wallpaperInteractor = wallpaperInteractor,
             )
     }
 

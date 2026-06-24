@@ -23,11 +23,14 @@ import android.content.pm.ResolveInfo
 import android.service.wallpaper.WallpaperService
 import android.stats.style.StyleEnums
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.android.wallpaper.R
 import com.android.wallpaper.asset.ContentUriAsset
 import com.android.wallpaper.config.BaseFlags
+import com.android.wallpaper.config.DirectSetWallpaperUtils
+import com.android.wallpaper.model.Screen
 import com.android.wallpaper.module.PackageStatusNotifier
 import com.android.wallpaper.module.PackageStatusNotifier.PackageStatus
 import com.android.wallpaper.module.logging.UserEventLogger
@@ -39,6 +42,7 @@ import com.android.wallpaper.picker.category.domain.interactor.CuratedPhotosInte
 import com.android.wallpaper.picker.category.domain.interactor.MyPhotosInteractor
 import com.android.wallpaper.picker.category.domain.interactor.ThirdPartyCategoryInteractor
 import com.android.wallpaper.picker.category.ui.view.SectionCardinality
+import com.android.wallpaper.picker.customization.domain.interactor.WallpaperInteractor
 import com.android.wallpaper.picker.customization.shared.model.CategoryType
 import com.android.wallpaper.picker.customization.ui.util.PhotoMediaUtils
 import com.android.wallpaper.picker.data.WallpaperModel
@@ -46,6 +50,7 @@ import com.android.wallpaper.picker.data.category.CategoryModel
 import com.android.wallpaper.picker.di.modules.BackgroundDispatcher
 import com.android.wallpaper.picker.network.domain.NetworkStatusInteractor
 import com.android.wallpaper.picker.wallpapers.domain.interactor.CategoryWallpapersInteractor
+import com.android.wallpaper.util.WallpaperAppliedStatusChecker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -75,6 +80,9 @@ constructor(
     @ApplicationContext private val context: Context,
     private val broadcastDispatcher: BroadcastDispatcher,
     @BackgroundDispatcher private val bgScope: CoroutineScope,
+    private val wallpaperInteractor: WallpaperInteractor,
+    private val directSetWallpaperUtils: DirectSetWallpaperUtils,
+    private val wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker,
 ) : ViewModel() {
 
     private val _navigationEvents = MutableSharedFlow<NavigationEvent>()
@@ -192,6 +200,39 @@ constructor(
                     setWallpaperEntryPoint,
                 )
             )
+        }
+    }
+
+    private fun onWallpaperSelected(
+        wallpaperModel: WallpaperModel,
+        categoryType: CategoryType,
+        @UserEventLogger.SetWallpaperEntryPoint entryPoint: Int,
+    ) {
+        viewModelScope.launch {
+            if (
+                directSetWallpaperUtils.isDirectSetEnabled(context) &&
+                    directSetWallpaperUtils.shouldDirectSet(wallpaperModel) &&
+                    !wallpaperAppliedStatusChecker.isApplied(wallpaperModel)
+            ) {
+                val success = wallpaperInteractor.setWallpaperDirectly(wallpaperModel)
+                if (success) {
+                    Toast.makeText(
+                            context,
+                            R.string.wallpaper_set_successfully_message,
+                            Toast.LENGTH_SHORT,
+                        )
+                        .show()
+                } else {
+                    Toast.makeText(
+                            context,
+                            R.string.set_wallpaper_error_message,
+                            Toast.LENGTH_SHORT,
+                        )
+                        .show()
+                }
+            } else {
+                navigateToPreviewScreen(wallpaperModel, categoryType, entryPoint)
+            }
         }
     }
 
@@ -394,60 +435,68 @@ constructor(
         }
 
     private val myPhotosSectionViewModel: Flow<SectionViewModel> =
-        curatedPhotosInteractor.category
-            .distinctUntilChanged(PhotoMediaUtils.distinctMediaKeyChanged())
-            .map { category ->
-                val tileViewModels =
-                    category
-                        ?.categoryModel
-                        ?.collectionCategoryData
-                        ?.wallpaperModels
-                        ?.withIndex()
-                        ?.map { wallpaperModel ->
-                            val staticWallpaperModel =
-                                wallpaperModel.value as? WallpaperModel.StaticWallpaperModel
-                            val total =
-                                category.categoryModel.collectionCategoryData.wallpaperModels.size
+        combine(
+            curatedPhotosInteractor.category.distinctUntilChanged(
+                PhotoMediaUtils.distinctPhotosChanged(context)
+            ),
+            wallpaperInteractor.wallpaperUpdateEvents(Screen.HOME_SCREEN),
+        ) { category, _ ->
+            val tileViewModels =
+                category
+                    ?.categoryModel
+                    ?.collectionCategoryData
+                    ?.wallpaperModels
+                    ?.withIndex()
+                    ?.map { wallpaperModel ->
+                        val staticWallpaperModel =
+                            wallpaperModel.value as? WallpaperModel.StaticWallpaperModel
+                        val total =
+                            category.categoryModel.collectionCategoryData.wallpaperModels.size
+                        val isApplied =
+                            staticWallpaperModel?.let {
+                                wallpaperAppliedStatusChecker.isApplied(it)
+                            } ?: false
 
-                            TileViewModel(
-                                defaultDrawable = null,
-                                thumbnailAsset =
-                                    ContentUriAsset(
-                                        context,
-                                        staticWallpaperModel?.imageWallpaperData?.uri,
-                                    ),
-                                text = category.categoryModel.commonCategoryData.title,
-                                maxCategoriesInRow = SectionCardinality.Single,
-                                contentDescription =
-                                    context.getString(
-                                        R.string.carousel_content_description_photos,
-                                        wallpaperModel.index + 1,
-                                        total,
-                                    ),
-                            ) {
-                                navigateToPreviewScreen(
-                                    wallpaperModel.value,
-                                    CategoryType.MyPhotosCategories,
-                                    StyleEnums
-                                        .SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW_SUGGESTED_PHOTOS_CATEGORY_SCREEN,
-                                )
-                            }
-                        } ?: emptyList()
+                        TileViewModel(
+                            defaultDrawable = null,
+                            thumbnailAsset =
+                                ContentUriAsset(
+                                    context,
+                                    staticWallpaperModel?.imageWallpaperData?.uri,
+                                ),
+                            text = category.categoryModel.commonCategoryData.title,
+                            maxCategoriesInRow = SectionCardinality.Single,
+                            contentDescription =
+                                context.getString(
+                                    R.string.carousel_content_description_photos,
+                                    wallpaperModel.index + 1,
+                                    total,
+                                ),
+                            isApplied = isApplied,
+                        ) {
+                            onWallpaperSelected(
+                                wallpaperModel.value,
+                                CategoryType.MyPhotosCategories,
+                                StyleEnums
+                                    .SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW_SUGGESTED_PHOTOS_CATEGORY_SCREEN,
+                            )
+                        }
+                    } ?: emptyList()
 
-                val isSuggestedPhotoCarouselVisible = tileViewModels.size >= 3
-                PhotosViewModel(
-                    tileViewModels = tileViewModels,
-                    columnCount = context.resources.getInteger(R.integer.category_span_count),
-                    sectionTitle = context.getString(R.string.choose_a_curated_photo_section_title),
-                    displayType = DisplayType.Carousel,
-                    status = category?.status,
-                    isDismissed = curatedPhotosInteractor.dismissBanner.value,
-                    pendingIntent = category?.pendingIntent,
-                    isSuggestedPhotoCarouselVisible = isSuggestedPhotoCarouselVisible,
-                ) {
-                    navigateToPhotosPicker(null)
-                }
+            val isSuggestedPhotoCarouselVisible = tileViewModels.size >= 3
+            PhotosViewModel(
+                tileViewModels = tileViewModels,
+                columnCount = context.resources.getInteger(R.integer.category_span_count),
+                sectionTitle = context.getString(R.string.choose_a_curated_photo_section_title),
+                displayType = DisplayType.Carousel,
+                status = category?.status,
+                isDismissed = curatedPhotosInteractor.dismissBanner.value,
+                pendingIntent = category?.pendingIntent,
+                isSuggestedPhotoCarouselVisible = isSuggestedPhotoCarouselVisible,
+            ) {
+                navigateToPhotosPicker(null)
             }
+        }
 
     // The ordering of addition of viewModels here decides the final ordering how sections would
     // appear in the categories page.

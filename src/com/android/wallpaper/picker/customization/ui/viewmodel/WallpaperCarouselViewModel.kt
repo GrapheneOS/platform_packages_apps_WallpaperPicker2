@@ -19,15 +19,19 @@ package com.android.wallpaper.picker.customization.ui.viewmodel
 import android.content.Context
 import android.stats.style.StyleEnums
 import android.stats.style.StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW_SUGGESTED_PHOTOS_HOME_SCREEN
+import android.widget.Toast
 import com.android.wallpaper.R
 import com.android.wallpaper.asset.ContentUriAsset
 import com.android.wallpaper.config.BaseFlags
+import com.android.wallpaper.config.DirectSetWallpaperUtils
+import com.android.wallpaper.model.Screen
 import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.category.domain.interactor.CreativeCategoryInteractor
 import com.android.wallpaper.picker.category.domain.interactor.CuratedPhotosInteractor
 import com.android.wallpaper.picker.category.domain.interactor.OnDeviceWallpapersInteractor
 import com.android.wallpaper.picker.category.ui.view.SectionCardinality
 import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
+import com.android.wallpaper.picker.customization.domain.interactor.WallpaperInteractor
 import com.android.wallpaper.picker.customization.shared.model.CategoryType
 import com.android.wallpaper.picker.customization.ui.util.PhotoMediaUtils
 import com.android.wallpaper.picker.data.WallpaperModel
@@ -50,12 +54,14 @@ import kotlinx.coroutines.launch
 class WallpaperCarouselViewModel
 @AssistedInject
 constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
     private var curatedPhotosInteractor: CuratedPhotosInteractor,
     creativeCategoryInteractor: CreativeCategoryInteractor,
     onDeviceWallpapersInteractor: OnDeviceWallpapersInteractor,
     @Assisted private val viewModelScope: CoroutineScope,
     private val wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker,
+    private val wallpaperInteractor: WallpaperInteractor,
+    private val directSetWallpaperUtils: DirectSetWallpaperUtils,
 ) {
     private val carouselItemsMinCount =
         context.resources.getInteger(R.integer.wallpaper_carousel_items_min_count)
@@ -67,61 +73,57 @@ constructor(
     }
 
     val curatedPhotoCarouselItems: Flow<List<TileViewModel>> =
-        curatedPhotosInteractor.category
-            .distinctUntilChanged(PhotoMediaUtils.distinctMediaKeyChanged())
-            .map { category ->
-                category
-                    ?.categoryModel
-                    ?.collectionCategoryData
-                    ?.wallpaperModels
-                    ?.withIndex()
-                    ?.map { wallpaperModelWithIndex ->
-                        val staticWallpaperModel =
-                            wallpaperModelWithIndex.value as? WallpaperModel.StaticWallpaperModel
-                        val total =
-                            category.categoryModel.collectionCategoryData.wallpaperModels.size
-                        val isApplied =
-                            staticWallpaperModel?.let {
-                                wallpaperAppliedStatusChecker.isApplied(it)
-                            } ?: false
+        combine(
+            curatedPhotosInteractor.category.distinctUntilChanged(
+                PhotoMediaUtils.distinctPhotosChanged(context)
+            ),
+            wallpaperInteractor.wallpaperUpdateEvents(Screen.HOME_SCREEN),
+        ) { category, _ ->
+            category?.categoryModel?.collectionCategoryData?.wallpaperModels?.withIndex()?.map {
+                wallpaperModelWithIndex ->
+                val staticWallpaperModel =
+                    wallpaperModelWithIndex.value as? WallpaperModel.StaticWallpaperModel
+                val total = category.categoryModel.collectionCategoryData.wallpaperModels.size
+                val isApplied =
+                    staticWallpaperModel?.let { wallpaperAppliedStatusChecker.isApplied(it) }
+                        ?: false
 
-                        TileViewModel(
-                            defaultDrawable = null,
-                            thumbnailAsset =
-                                ContentUriAsset(
-                                    context,
-                                    staticWallpaperModel?.imageWallpaperData?.uri,
-                                ),
-                            text = category.categoryModel.commonCategoryData.title,
-                            showTitle = false,
-                            maxCategoriesInRow = SectionCardinality.Single,
-                            contentDescription =
-                                context.getString(
-                                    R.string.carousel_content_description_photos,
-                                    wallpaperModelWithIndex.index + 1,
-                                    total,
-                                ),
-                            isApplied = isApplied,
-                        ) {
-                            navigateToPreviewScreen(
-                                wallpaperModelWithIndex.value,
-                                CategoryType.CuratedPhotos,
-                                SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW_SUGGESTED_PHOTOS_HOME_SCREEN,
-                            )
-                        }
-                    } ?: emptyList()
-            }
+                TileViewModel(
+                    defaultDrawable = null,
+                    thumbnailAsset =
+                        ContentUriAsset(context, staticWallpaperModel?.imageWallpaperData?.uri),
+                    text = category.categoryModel.commonCategoryData.title,
+                    showTitle = false,
+                    maxCategoriesInRow = SectionCardinality.Single,
+                    contentDescription =
+                        context.getString(
+                            R.string.carousel_content_description_photos,
+                            wallpaperModelWithIndex.index + 1,
+                            total,
+                        ),
+                    isApplied = isApplied,
+                ) {
+                    onWallpaperSelected(
+                        wallpaperModelWithIndex.value,
+                        CategoryType.CuratedPhotos,
+                        SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW_SUGGESTED_PHOTOS_HOME_SCREEN,
+                    )
+                }
+            } ?: emptyList()
+        }
 
     /**
      * This [Flow] maps on device [WallpaperModel] to [TileViewModel]. It is consumed by the
      * carousel in the case there is an insufficient number of curated photos
      */
     val defaultWallpapersTileVieModels: Flow<List<TileViewModel>> =
-        onDeviceWallpapersInteractor.defaultWallpapers.distinctUntilChanged().map {
-            wallpaperModelList ->
+        combine(
+            onDeviceWallpapersInteractor.defaultWallpapers.distinctUntilChanged(),
+            wallpaperInteractor.wallpaperUpdateEvents(Screen.HOME_SCREEN),
+        ) { wallpaperModelList, _ ->
             val totalWallpaperModels = wallpaperModelList.size
             wallpaperModelList.withIndex()?.map { wallpaperModel ->
-                val defaultWallpaperContentDesscription =
+                val defaultWallpaperContentDescription =
                     if (wallpaperModel.value.commonWallpaperData.title == null) {
                         context.getString(
                             R.string.carousel_content_description_default_wallpapers,
@@ -141,11 +143,15 @@ constructor(
                     thumbnailAsset = staticWallpaperModel?.commonWallpaperData?.thumbAsset,
                     text = wallpaperModel.value.commonWallpaperData.title ?: "",
                     showTitle = false,
-                    contentDescription = defaultWallpaperContentDesscription,
+                    contentDescription = defaultWallpaperContentDescription,
                     maxCategoriesInRow = SectionCardinality.Single,
                     isApplied = isApplied,
                 ) {
-                    navigateToPreviewScreen(wallpaperModel.value, CategoryType.Default)
+                    onWallpaperSelected(
+                        wallpaperModel.value,
+                        CategoryType.Default,
+                        StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
+                    )
                 }
             } ?: emptyList()
         }
@@ -168,9 +174,10 @@ constructor(
                         contentDescription = category.commonCategoryData.title,
                     ) {
                         if (category.collectionCategoryData?.isSingleWallpaperCategory == true) {
-                            navigateToPreviewScreen(
+                            onWallpaperSelected(
                                 category.collectionCategoryData.wallpaperModels[0],
                                 CategoryType.CreativeCategories,
+                                StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
                             )
                         } else {
                             navigateToWallpaperCollection(category, CategoryType.CreativeCategories)
@@ -254,6 +261,39 @@ constructor(
                     entryPoint = setWallpaperEntryPoint,
                 )
             )
+        }
+    }
+
+    private fun onWallpaperSelected(
+        wallpaperModel: WallpaperModel,
+        categoryType: CategoryType,
+        @UserEventLogger.SetWallpaperEntryPoint entryPoint: Int,
+    ) {
+        viewModelScope.launch {
+            if (
+                directSetWallpaperUtils.isDirectSetEnabled(context) &&
+                    directSetWallpaperUtils.shouldDirectSet(wallpaperModel) &&
+                    !wallpaperAppliedStatusChecker.isApplied(wallpaperModel)
+            ) {
+                val success = wallpaperInteractor.setWallpaperDirectly(wallpaperModel)
+                if (success) {
+                    Toast.makeText(
+                            context,
+                            R.string.wallpaper_set_successfully_message,
+                            Toast.LENGTH_SHORT,
+                        )
+                        .show()
+                } else {
+                    Toast.makeText(
+                            context,
+                            R.string.set_wallpaper_error_message,
+                            Toast.LENGTH_SHORT,
+                        )
+                        .show()
+                }
+            } else {
+                navigateToPreviewScreen(wallpaperModel, categoryType, entryPoint)
+            }
         }
     }
 
