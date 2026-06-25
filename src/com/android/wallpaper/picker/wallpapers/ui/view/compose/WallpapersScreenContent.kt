@@ -579,12 +579,11 @@ fun ThumbnailCard(
             } else if (thumbnail.isApplied) {
                 if (shouldShowEditButton) {
                     EditButton(modifier = Modifier.align(Alignment.Center))
-                } else {
-                    LayerListImage(
-                        id = R.drawable.wallpaper_check_circle_24dp,
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
-                    )
                 }
+                LayerListImage(
+                    id = R.drawable.wallpaper_check_circle_24dp,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                )
             }
         }
     }
