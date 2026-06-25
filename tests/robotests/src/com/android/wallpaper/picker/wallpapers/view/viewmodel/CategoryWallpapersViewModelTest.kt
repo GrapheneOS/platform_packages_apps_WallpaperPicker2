@@ -41,6 +41,7 @@ import com.android.wallpaper.picker.preview.PreviewTestActivity
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersItemViewModel
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersViewModel
 import com.android.wallpaper.testing.FakeCategoryWallpapersInteractor
+import com.android.wallpaper.testing.FakeDirectSetWallpaperUtils
 import com.android.wallpaper.testing.ShadowWallpaperInfo
 import com.android.wallpaper.testing.TestInjector
 import com.android.wallpaper.testing.WallpaperModelTestUtils
@@ -88,6 +89,9 @@ class CategoryWallpapersViewModelTest {
     @Inject lateinit var wallpaperPreferences: WallpaperPreferences
     @Inject lateinit var wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker
     @Inject lateinit var wallpaperRepository: WallpaperRepository
+
+    private val fakeDirectSetWallpaperUtils =
+        FakeDirectSetWallpaperUtils().apply { isDirectSetEnabled = true }
 
     @Before
     fun setUp() {
@@ -609,6 +613,7 @@ class CategoryWallpapersViewModelTest {
                 persistentWallpaperModelRepository = persistentWallpaperModelRepository,
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 baseFlags = testBaseFlags,
+                directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
                 savedStateHandle = SavedStateHandle(),
                 context = appContext,
             )
@@ -664,6 +669,7 @@ class CategoryWallpapersViewModelTest {
                 persistentWallpaperModelRepository = persistentWallpaperModelRepository,
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 baseFlags = testBaseFlags,
+                directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
                 savedStateHandle = SavedStateHandle(),
                 context = appContext,
             )
@@ -708,6 +714,132 @@ class CategoryWallpapersViewModelTest {
         assertWithMessage("Navigate to preview event")
             .that(navigateToPreview())
             .isEqualTo(staticWallpaperModel)
+    }
+
+    @Test
+    fun setWallpaperDirectly_liveWallpaper_allowedPackage_success() = runTest {
+        // 1. Enable desktop streamline flags and direct set
+        val testBaseFlags = TestBaseFlags()
+        testBaseFlags.isDesktopStreamlineEnabledValue = true
+        testBaseFlags.shouldShowDesktopUiValue = true
+        fakeDirectSetWallpaperUtils.isDirectSetEnabled = true
+        fakeDirectSetWallpaperUtils.nonDirectSetPackage = "com.test.blocked.package"
+
+        // Manually construct VM
+        val testViewModel =
+            CategoryWallpapersViewModel(
+                categoryWallpapersInteractor = fakeCategoryWallpapersInteractor,
+                persistentWallpaperModelRepository = persistentWallpaperModelRepository,
+                wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
+                baseFlags = testBaseFlags,
+                directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
+                savedStateHandle = SavedStateHandle(),
+                context = appContext,
+            )
+
+        // 2. Set up fake live wallpaper in interactor (allowed package)
+        val allowedComponentName =
+            android.content.ComponentName("com.test.allowed.package", "TestClass")
+        val wallpaperInfo =
+            com.android.wallpaper.testing.WallpaperInfoUtils.createWallpaperInfo(
+                appContext,
+                allowedComponentName,
+            )
+        val liveWallpaperModel =
+            WallpaperModelTestUtils.getLiveWallpaperModel(
+                wallpaperId = "testLiveId",
+                collectionId = "testCollection",
+                groupName = "",
+                systemWallpaperInfo = wallpaperInfo,
+            )
+        fakeCategoryWallpapersInteractor.setWallpapers(listOf(liveWallpaperModel))
+
+        // 3. Collect and find click handler
+        val navigateToPreview = collectLastValue(testViewModel.navigateToPreview)
+        val categories =
+            collectLastValue(testViewModel.categoryWallpapersContentViewModel)()?.wallpaperItems
+        assertThat(categories).isNotNull()
+        val category =
+            categories?.get(0) as? CategoryWallpapersItemViewModel.PlainThumbnailsViewModelCategory
+        val thumbnail = category?.thumbnails?.get(0)
+        val onClick = thumbnail?.onClick
+        assertThat(onClick).isNotNull()
+
+        // 4. Click the thumbnail
+        onClick?.invoke()
+        advanceUntilIdle()
+
+        // 5. Verify direct-set was triggered on the interactor
+        assertWithMessage("Direct set wallpaper on interactor")
+            .that(fakeCategoryWallpapersInteractor.lastDirectSetWallpaper)
+            .isEqualTo(liveWallpaperModel)
+
+        // 6. Verify the preview flow was NOT triggered
+        assertWithMessage("Navigate to preview event").that(navigateToPreview()).isNull()
+    }
+
+    @Test
+    fun setWallpaperDirectly_liveWallpaper_blockedPackage_navigatesToPreview() = runTest {
+        // 1. Enable desktop streamline flags and direct set
+        val testBaseFlags = TestBaseFlags()
+        testBaseFlags.isDesktopStreamlineEnabledValue = true
+        testBaseFlags.shouldShowDesktopUiValue = true
+        fakeDirectSetWallpaperUtils.isDirectSetEnabled = true
+        fakeDirectSetWallpaperUtils.nonDirectSetPackage = "com.test.blocked.package"
+
+        // Manually construct VM
+        val testViewModel =
+            CategoryWallpapersViewModel(
+                categoryWallpapersInteractor = fakeCategoryWallpapersInteractor,
+                persistentWallpaperModelRepository = persistentWallpaperModelRepository,
+                wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
+                baseFlags = testBaseFlags,
+                directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
+                savedStateHandle = SavedStateHandle(),
+                context = appContext,
+            )
+
+        // 2. Set up fake live wallpaper in interactor (blocked package)
+        val blockedComponentName =
+            android.content.ComponentName("com.test.blocked.package", "TestClass")
+        val wallpaperInfo =
+            com.android.wallpaper.testing.WallpaperInfoUtils.createWallpaperInfo(
+                appContext,
+                blockedComponentName,
+            )
+        val liveWallpaperModel =
+            WallpaperModelTestUtils.getLiveWallpaperModel(
+                wallpaperId = "testLiveId",
+                collectionId = "testCollection",
+                groupName = "",
+                systemWallpaperInfo = wallpaperInfo,
+            )
+        fakeCategoryWallpapersInteractor.setWallpapers(listOf(liveWallpaperModel))
+
+        // 3. Collect and find click handler
+        val navigateToPreview = collectLastValue(testViewModel.navigateToPreview)
+        val categories =
+            collectLastValue(testViewModel.categoryWallpapersContentViewModel)()?.wallpaperItems
+        assertThat(categories).isNotNull()
+        val category =
+            categories?.get(0) as? CategoryWallpapersItemViewModel.PlainThumbnailsViewModelCategory
+        val thumbnail = category?.thumbnails?.get(0)
+        val onClick = thumbnail?.onClick
+        assertThat(onClick).isNotNull()
+
+        // 4. Click the thumbnail
+        onClick?.invoke()
+        advanceUntilIdle()
+
+        // 5. Verify direct-set was NOT triggered on the interactor
+        assertWithMessage("Direct set wallpaper on interactor")
+            .that(fakeCategoryWallpapersInteractor.lastDirectSetWallpaper)
+            .isNull()
+
+        // 6. Verify the preview flow WAS triggered
+        assertWithMessage("Navigate to preview event")
+            .that(navigateToPreview())
+            .isEqualTo(liveWallpaperModel)
     }
 
     class TestBaseFlags : BaseFlags() {
