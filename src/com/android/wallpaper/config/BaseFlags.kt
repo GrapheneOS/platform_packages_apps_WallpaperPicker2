@@ -17,6 +17,7 @@ package com.android.wallpaper.config
 
 import android.content.Context
 import android.server.Flags.enableThemeService
+import com.android.systemui.shared.Flags.enableAiClocksSuggestion
 import com.android.systemui.shared.Flags.extendedWallpaperEffects
 import com.android.systemui.shared.Flags.workspaceItemsLabelHidden
 import com.android.systemui.shared.customization.data.content.CustomizationProviderClient
@@ -188,6 +189,10 @@ abstract class BaseFlags {
 
     open fun enableMagicFlow(): Boolean {
         return false
+    }
+
+    open fun isAiClocksSuggestion(): Boolean {
+        return enableAiClocksSuggestion()
     }
 
     @EntryPoint

@@ -69,6 +69,8 @@ import com.android.wallpaper.testing.FakeWallpaperModelFactory
 import com.android.wallpaper.testing.TestInjector
 import com.android.wallpaper.testing.TestPartnerProvider
 import com.android.wallpaper.testing.TestWallpaperPreferences
+import com.android.wallpaper.util.DefaultWallpaperAnalysisHelper
+import com.android.wallpaper.util.WallpaperAnalysisHelper
 import com.android.wallpaper.util.WallpaperModelConversionHelper
 import com.android.wallpaper.util.converter.PhotosErrorConvertor
 import com.android.wallpaper.util.converter.WallpaperModelFactory
@@ -86,6 +88,12 @@ import kotlinx.coroutines.runBlocking
     replaces = [WallpaperPicker2AppModule::class],
 )
 abstract class WallpaperPicker2TestModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindWallpaperAnalysisHelper(
+        impl: DefaultWallpaperAnalysisHelper
+    ): WallpaperAnalysisHelper
 
     @Binds
     @Singleton

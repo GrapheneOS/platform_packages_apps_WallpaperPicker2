@@ -68,7 +68,9 @@ import com.android.wallpaper.picker.preview.ui.util.DefaultImageEffectDialogUtil
 import com.android.wallpaper.picker.preview.ui.util.ImageEffectDialogUtil
 import com.android.wallpaper.picker.wallpapers.data.repository.DefaultRotationInitializerFactory
 import com.android.wallpaper.picker.wallpapers.data.repository.RotationInitializerFactory
+import com.android.wallpaper.util.DefaultWallpaperAnalysisHelper
 import com.android.wallpaper.util.DefaultWallpaperModelConversionHelper
+import com.android.wallpaper.util.WallpaperAnalysisHelper
 import com.android.wallpaper.util.WallpaperModelConversionHelper
 import com.android.wallpaper.util.converter.DefaultPhotosErrorConvertor
 import com.android.wallpaper.util.converter.DefaultWallpaperModelFactory
@@ -84,6 +86,12 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class WallpaperPicker2AppModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindWallpaperAnalysisHelper(
+        impl: DefaultWallpaperAnalysisHelper
+    ): WallpaperAnalysisHelper
 
     @Binds @Singleton abstract fun bindBannerProvider(impl: DefaultBannerProvider): BannerProvider
 

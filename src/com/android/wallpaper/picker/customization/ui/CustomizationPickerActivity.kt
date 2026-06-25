@@ -53,8 +53,10 @@ import com.android.wallpaper.picker.di.modules.MainDispatcher
 import com.android.wallpaper.util.ActivityUtils
 import com.android.wallpaper.util.DisplayUtils
 import com.android.wallpaper.util.LaunchSourceUtils.WALLPAPER_LAUNCH_SOURCE
+import com.android.wallpaper.util.WallpaperAnalysisHelper
 import com.android.wallpaper.util.converter.WallpaperModelFactory
 import com.android.wallpaper.util.wallpaperconnection.WallpaperConnectionUtils
+import dagger.Lazy
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -84,6 +86,7 @@ class CustomizationPickerActivity :
     @Inject lateinit var colorUpdateViewModel: ColorUpdateViewModel
     @Inject lateinit var clockViewFactory: ClockViewFactory
     @Inject lateinit var logger: UserEventLogger
+    @Inject lateinit var wallpaperAnalysisHelper: Lazy<WallpaperAnalysisHelper>
 
     private var configuration: Configuration? = null
     private val categoriesViewModel: CategoriesViewModel by viewModels()
@@ -92,6 +95,14 @@ class CustomizationPickerActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enforcePortraitForHandheldAndFoldedDisplay()
+
+        if (
+            BaseFlags.get(applicationContext).isAiClocksEnabled() &&
+                BaseFlags.get(applicationContext).isAiClocksSuggestion()
+        ) {
+            // Start wallpaper analysis on app startup.
+            wallpaperAnalysisHelper.get().analyzeWallpaperOnStartup(applicationContext)
+        }
 
         DailyLoggingAlarmScheduler.setAlarm(applicationContext)
 
