@@ -220,7 +220,7 @@ class WallpapersScreenContentScreenshotTest(emulationSpec: DeviceEmulationSpec) 
                     CategoryWallpapersItemViewModel.PrimaryHeaderViewModelCategory("Header Title"),
                     mockPlainSection,
                 ),
-            isNewUIEnabled = true,
+            isCollapsableSectionUi = true,
         )
     }
 

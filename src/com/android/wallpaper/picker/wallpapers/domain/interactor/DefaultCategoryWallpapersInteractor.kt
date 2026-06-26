@@ -19,7 +19,7 @@ package com.android.wallpaper.picker.wallpapers.domain.interactor
 import android.content.Context
 import android.stats.style.StyleEnums
 import android.util.Log
-import com.android.wallpaper.config.BaseFlags
+import com.android.wallpaper.config.DirectSetWallpaperUtils
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.data.WallpaperModel
@@ -45,7 +45,7 @@ constructor(
     private val categoryWallpapersRepository: CategoryWallpapersRepository,
     private val wallpaperRepository: WallpaperRepository,
     private val headlessWallpaperConnector: HeadlessWallpaperConnector,
-    private val baseFlags: BaseFlags,
+    private val directSetWallpaperUtils: DirectSetWallpaperUtils,
     @ApplicationContext private val context: Context,
 ) : CategoryWallpapersInteractor {
     override val selectedCategoryWallpapers: StateFlow<List<WallpaperModel>>
@@ -86,12 +86,13 @@ constructor(
     }
 
     override suspend fun setWallpaperDirectly(wallpaperModel: WallpaperModel): Boolean {
-        // Guardrail: This function should only be reached if the desktop streamline
-        // feature flag is active and we are showing the desktop UI.
-        if (!baseFlags.isDesktopStreamlineEnabled() || !baseFlags.shouldShowDesktopUi(context)) {
+        if (
+            !directSetWallpaperUtils.isDirectSetEnabled(context) ||
+                !directSetWallpaperUtils.shouldDirectSet(wallpaperModel)
+        ) {
             Log.e(
                 TAG,
-                "Unexpected call to setWallpaperDirectly: desktop streamline is disabled or desktop UI is not shown.",
+                "Unexpected call to setWallpaperDirectly: direct set is disabled or not allowed.",
             )
             return false
         }

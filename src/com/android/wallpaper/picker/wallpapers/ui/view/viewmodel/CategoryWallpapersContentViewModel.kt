@@ -29,7 +29,7 @@ data class CategoryWallpapersContentViewModel(
     val title: String,
     val wallpaperItems: List<CategoryWallpapersItemViewModel>,
     // temporary flag to gate UI changes
-    val isNewUIEnabled: Boolean = false,
+    val isCollapsableSectionUi: Boolean = false,
     val startRotation: (suspend () -> Unit)? = null,
     val onShowRotationDialog: (() -> Unit)? = null,
     val onCancelRotationDialog: (() -> Unit)? = null,

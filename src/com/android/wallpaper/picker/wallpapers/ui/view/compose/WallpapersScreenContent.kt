@@ -223,7 +223,7 @@ private fun WallpapersScreenMainContent(
                             SecondaryHeader(
                                 title = item.title,
                                 isExpanded = expanded,
-                                isNewUi = viewModel.isNewUIEnabled,
+                                isNewUi = viewModel.isCollapsableSectionUi,
                                 onToggle = { expanded = !expanded },
                                 horizontalPadding = 0.dp,
                             )
@@ -231,13 +231,24 @@ private fun WallpapersScreenMainContent(
                     }
 
                     is CategoryWallpapersItemViewModel.TemplateThumbnailsViewModelCategory -> {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            HorizontalGridSection(
-                                thumbnails = item.thumbnailAssets,
-                                viewModel = viewModel,
-                                maxRows = 2,
-                                contentPadding = PaddingValues(horizontal = 0.dp),
-                            )
+                        if (viewModel.isCollapsableSectionUi) {
+                            items(item.thumbnailAssets) { thumbnail ->
+                                ThumbnailCard(
+                                    thumbnail = thumbnail,
+                                    viewModel = viewModel,
+                                    modifier = Modifier.padding(4.dp).aspectRatio(1f),
+                                    showLabel = true,
+                                )
+                            }
+                        } else {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                HorizontalGridSection(
+                                    thumbnails = item.thumbnailAssets,
+                                    viewModel = viewModel,
+                                    maxRows = 2,
+                                    contentPadding = PaddingValues(horizontal = 0.dp),
+                                )
+                            }
                         }
                     }
 
@@ -552,7 +563,7 @@ fun ThumbnailCard(
         Box(modifier = Modifier.fillMaxSize()) {
             AssetImageView(thumbnail = thumbnail, modifier = Modifier.fillMaxSize())
             if (showLabel) {
-                if (viewModel.isNewUIEnabled) {
+                if (viewModel.isCollapsableSectionUi) {
                     Text(
                         text = thumbnail.title ?: stringResource(R.string.default_wallpaper_title),
                         modifier =

@@ -24,6 +24,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
+import com.android.wallpaper.config.DirectSetWallpaperUtils
 import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFERENCE_CELLULAR_OK
 import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFERENCE_WIFI_ONLY
 import com.android.wallpaper.picker.common.preview.data.repository.PersistentWallpaperModelRepository
@@ -55,6 +56,7 @@ constructor(
     private val persistentWallpaperModelRepository: PersistentWallpaperModelRepository,
     private val wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker,
     private val baseFlags: BaseFlags,
+    private val directSetWallpaperUtils: DirectSetWallpaperUtils,
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
@@ -217,11 +219,12 @@ constructor(
                 Log.d(TAG, "here is the list of wallpaperItems yo: ${wallpaperItems}")
             }
 
-            val isNewUIEnabled =
-                baseFlags.isCollabsableSectionInAiEnabled() && !templates.isNullOrEmpty()
+            val isCollapsableSectionUi =
+                (baseFlags.shouldShowDesktopUi(context) ||
+                    baseFlags.isCollabsableSectionInAiEnabled()) && !templates.isNullOrEmpty()
 
             val wallpaperItem =
-                if (isNewUIEnabled) {
+                if (isCollapsableSectionUi) {
                     wallpaperItems + templates
                 } else {
                     templates + wallpaperItems
@@ -229,7 +232,7 @@ constructor(
 
             return@combine CategoryWallpapersContentViewModel(
                 rotationEnabled = isRotationEnabled,
-                isNewUIEnabled = isNewUIEnabled,
+                isCollapsableSectionUi = isCollapsableSectionUi,
                 startRotation = { this@CategoryWallpapersViewModel.startRotation() },
                 onShowRotationDialog = { onRotationStartClick() },
                 onCancelRotationDialog = { onCancelRotationDialog() },
@@ -319,8 +322,8 @@ constructor(
         viewModelScope.launch {
             persistentWallpaperModelRepository.setWallpaperModel(wallpaperModel)
             if (
-                baseFlags.isDesktopStreamlineEnabled() &&
-                    baseFlags.shouldShowDesktopUi(context) &&
+                directSetWallpaperUtils.isDirectSetEnabled(context) &&
+                    directSetWallpaperUtils.shouldDirectSet(wallpaperModel) &&
                     !wallpaperAppliedStatusChecker.isApplied(wallpaperModel)
             ) {
                 val success = categoryWallpapersInteractor.setWallpaperDirectly(wallpaperModel)
