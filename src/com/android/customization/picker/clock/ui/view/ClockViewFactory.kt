@@ -39,4 +39,6 @@ interface ClockViewFactory {
     fun onDestroy()
 
     fun unregisterTimeTicker(owner: LifecycleOwner)
+
+    fun refreshSettings()
 }

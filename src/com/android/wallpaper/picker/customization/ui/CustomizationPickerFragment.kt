@@ -195,6 +195,7 @@ class CustomizationPickerFragment :
                             ?: false
 
                     if (isStoreComplete) {
+                        clockViewFactory.refreshSettings()
                         // Trigger a fresh reload of this activity safely
                         activity?.let { currentActivity ->
                             val refreshIntent =
