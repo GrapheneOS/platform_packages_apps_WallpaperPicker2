@@ -58,4 +58,6 @@ class DefaultClockViewFactory @Inject constructor() : ClockViewFactory {
     override fun unregisterTimeTicker(owner: LifecycleOwner) {
         TODO("Not yet implemented")
     }
+
+    override fun refreshSettings() {}
 }
