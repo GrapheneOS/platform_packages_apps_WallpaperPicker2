@@ -64,6 +64,7 @@ fun ContentScope.DesktopPreviewScene(
     onNavigateToEditScreen: (Intent) -> Unit,
     onStartShareActivity: (Intent) -> Unit,
     extendedWallpaperEffectActivityLauncher: ActivityResultLauncher<Intent>,
+    editorActivityLauncher: ActivityResultLauncher<Intent>,
     onWallpaperApplied: () -> Unit,
 ) {
     LaunchedEffect(Unit) {
@@ -85,6 +86,7 @@ fun ContentScope.DesktopPreviewScene(
         onNavigateToEditScreen = onNavigateToEditScreen,
         onStartShareActivity = onStartShareActivity,
         extendedWallpaperEffectActivityLauncher = extendedWallpaperEffectActivityLauncher,
+        editorActivityLauncher = editorActivityLauncher,
         topBarActionButton = { modifier ->
             ApplyButton(
                 viewModel = viewModel,

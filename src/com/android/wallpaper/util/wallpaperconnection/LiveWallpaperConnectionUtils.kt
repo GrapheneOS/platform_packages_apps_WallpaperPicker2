@@ -35,6 +35,7 @@ import java.lang.ref.WeakReference
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
@@ -74,6 +75,24 @@ constructor(
                     "refactor_wallpaper_preview_screen_flag is turned on."
             )
         }
+    }
+
+    /** Returns a list of all of the currently active preview engines. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun getPreviewEngines(id: String?): List<IWallpaperEngine> {
+        return connectionMap
+            .map { (key, connection) ->
+                if (key.descriptionId != id) return@map null
+                val c =
+                    try {
+                        connection.getCompleted()
+                    } catch (e: IllegalStateException) {
+                        null
+                    }
+                c?.wallpaperEngine?.get()
+            }
+            .filterNotNull()
+            .toList()
     }
 
     /**
