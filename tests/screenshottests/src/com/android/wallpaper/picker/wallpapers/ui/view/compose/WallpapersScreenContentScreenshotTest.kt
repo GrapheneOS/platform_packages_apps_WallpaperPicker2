@@ -88,21 +88,30 @@ class WallpapersScreenContentScreenshotTest(emulationSpec: DeviceEmulationSpec) 
 
     @Test
     fun wallpapersScreenContent_backButtonFocused() {
-        screenshotTest("wallpapersScreenContent_backButtonFocused") { composeRule ->
+        screenshotTest(
+            goldenIdentifier = "wallpapersScreenContent_backButtonFocused",
+            clearFocus = false,
+        ) { composeRule ->
             composeRule.onNodeWithContentDescription("Navigate up").requestFocus()
         }
     }
 
     @Test
     fun wallpapersScreenContent_slideshowButtonFocused() {
-        screenshotTest("wallpapersScreenContent_slideshowButtonFocused") { composeRule ->
+        screenshotTest(
+            goldenIdentifier = "wallpapersScreenContent_slideshowButtonFocused",
+            clearFocus = false,
+        ) { composeRule ->
             composeRule.onNodeWithContentDescription("Slideshow").requestFocus()
         }
     }
 
     @Test
     fun wallpapersScreenContent_thumbnailCardFocused() {
-        screenshotTest("wallpapersScreenContent_thumbnailCardFocused") { composeRule ->
+        screenshotTest(
+            goldenIdentifier = "wallpapersScreenContent_thumbnailCardFocused",
+            clearFocus = false,
+        ) { composeRule ->
             composeRule
                 .onAllNodesWithContentDescription("Blue Wallpaper Content")
                 .onFirst()
@@ -124,13 +133,41 @@ class WallpapersScreenContentScreenshotTest(emulationSpec: DeviceEmulationSpec) 
         }
     }
 
+    @Test
+    fun wallpapersScreenContent_newUi_withTemplates() {
+        screenshotTest(
+            goldenIdentifier = "wallpapersScreenContent_newUi_withTemplates",
+            viewModel =
+                createMockViewModel(
+                    isCollapsableSectionUi = true,
+                    includeTemplates = true,
+                    numWallpapers = 3,
+                ),
+        )
+    }
+
+    @Test
+    fun wallpapersScreenContent_oldUi_withTemplates() {
+        screenshotTest(
+            goldenIdentifier = "wallpapersScreenContent_oldUi_withTemplates",
+            viewModel =
+                createMockViewModel(
+                    isCollapsableSectionUi = false,
+                    includeTemplates = true,
+                    numWallpapers = 3,
+                ),
+        )
+    }
+
     private fun screenshotTest(
         goldenIdentifier: String,
         viewModel: CategoryWallpapersContentViewModel = createMockViewModel(),
+        clearFocus: Boolean = true,
         focusAction: ((composeRule: ComposeContentTestRule) -> Unit)? = null,
     ) {
         screenshotRule.screenshotTest(
             goldenIdentifier = goldenIdentifier,
+            clearFocus = clearFocus,
             beforeScreenshot = {
                 InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
                 focusAction?.invoke(screenshotRule.composeRule)
@@ -151,7 +188,10 @@ class WallpapersScreenContentScreenshotTest(emulationSpec: DeviceEmulationSpec) 
     }
 
     private fun createMockViewModel(
-        isBlueWallpaperApplied: Boolean = false
+        isBlueWallpaperApplied: Boolean = false,
+        isCollapsableSectionUi: Boolean = false,
+        includeTemplates: Boolean = false,
+        numWallpapers: Int = 6,
     ): CategoryWallpapersContentViewModel {
         val blueAsset = SolidColorAsset(Color.BLUE)
         val redAsset = SolidColorAsset(Color.RED)
@@ -198,29 +238,73 @@ class WallpapersScreenContentScreenshotTest(emulationSpec: DeviceEmulationSpec) 
                 contentDescription = "Cyan Wallpaper Content",
             )
 
+        val allThumbnails =
+            listOf(
+                mockThumbnailBlue,
+                mockThumbnailRed,
+                mockThumbnailGreen,
+                mockThumbnailYellow,
+                mockThumbnailMagenta,
+                mockThumbnailCyan,
+            )
         val mockPlainSection =
             CategoryWallpapersItemViewModel.PlainThumbnailsViewModelCategory(
-                thumbnails =
-                    listOf(
-                        mockThumbnailBlue,
-                        mockThumbnailRed,
-                        mockThumbnailGreen,
-                        mockThumbnailYellow,
-                        mockThumbnailMagenta,
-                        mockThumbnailCyan,
-                    ),
+                thumbnails = allThumbnails.take(numWallpapers),
                 areTilesLarge = false,
             )
+
+        val wallpaperItems = buildList {
+            if (includeTemplates) {
+                val templatesList =
+                    listOf(
+                        CategoryWallpapersItemViewModel.PrimaryHeaderViewModelCategory("Templates"),
+                        CategoryWallpapersItemViewModel.TemplateThumbnailsViewModelCategory(
+                            listOf(
+                                CategoryWallpapersItemViewModel.ThumbnailsViewModelCategory(
+                                    thumbnailAsset = SolidColorAsset(Color.BLACK),
+                                    title = "Template 1",
+                                    contentDescription = "Template 1 Content",
+                                ),
+                                CategoryWallpapersItemViewModel.ThumbnailsViewModelCategory(
+                                    thumbnailAsset = SolidColorAsset(Color.GRAY),
+                                    title = "Template 2",
+                                    contentDescription = "Template 2 Content",
+                                ),
+                                CategoryWallpapersItemViewModel.ThumbnailsViewModelCategory(
+                                    thumbnailAsset = SolidColorAsset(Color.LTGRAY),
+                                    title = "Template 3",
+                                    contentDescription = "Template 3 Content",
+                                ),
+                            )
+                        ),
+                    )
+
+                val plainSectionList =
+                    listOf(
+                        CategoryWallpapersItemViewModel.SecondaryHeaderViewModelCategory(
+                            "My Wallpapers"
+                        ),
+                        mockPlainSection,
+                    )
+
+                if (isCollapsableSectionUi) {
+                    addAll(plainSectionList)
+                    addAll(templatesList)
+                } else {
+                    addAll(templatesList)
+                    addAll(plainSectionList)
+                }
+            } else {
+                add(CategoryWallpapersItemViewModel.PrimaryHeaderViewModelCategory("Header Title"))
+                add(mockPlainSection)
+            }
+        }
 
         return CategoryWallpapersContentViewModel(
             rotationEnabled = true,
             title = "Nature Wallpapers",
-            wallpaperItems =
-                listOf(
-                    CategoryWallpapersItemViewModel.PrimaryHeaderViewModelCategory("Header Title"),
-                    mockPlainSection,
-                ),
-            isCollapsableSectionUi = true,
+            wallpaperItems = wallpaperItems,
+            isCollapsableSectionUi = isCollapsableSectionUi,
         )
     }
 
