@@ -193,19 +193,8 @@ class CustomizationPickerFragment :
                     val isStoreComplete =
                         result.data?.getBooleanExtra(CLOCK_EDITOR_APPLICATION_RESULT, false)
                             ?: false
-
                     if (isStoreComplete) {
                         clockViewFactory.refreshSettings()
-                        // Trigger a fresh reload of this activity safely
-                        activity?.let { currentActivity ->
-                            val refreshIntent =
-                                Intent(currentActivity, currentActivity.javaClass).apply {
-                                    flags =
-                                        Intent.FLAG_ACTIVITY_NEW_TASK or
-                                            Intent.FLAG_ACTIVITY_CLEAR_TASK
-                                }
-                            startActivity(refreshIntent)
-                        }
                     }
                 }
         }
