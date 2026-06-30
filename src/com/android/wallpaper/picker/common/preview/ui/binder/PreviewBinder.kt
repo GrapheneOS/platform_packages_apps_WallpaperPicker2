@@ -38,6 +38,8 @@ import android.view.SurfaceView
 import android.view.SurfaceView.SURFACE_LIFECYCLE_FOLLOWS_ATTACHMENT
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import android.view.ViewTreeObserver.OnWindowVisibilityChangeListener
 import androidx.core.os.bundleOf
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
@@ -268,6 +270,9 @@ object PreviewBinder {
             MutableStateFlow(null)
         val workspaceSurfaceControl: MutableStateFlow<SurfaceControl?> = MutableStateFlow(null)
         var surfaceViewCallback: SurfaceViewUtils.SurfaceCallback? = null
+        var viewTreeObserver: ViewTreeObserver? = null
+        var onWindowVisibilityChangeListener: OnWindowVisibilityChangeListener? = null
+
         /**
          * This flag is used specifically for the case of rendering live wallpaper cycle when a
          * surface is destroyed before.
@@ -340,9 +345,18 @@ object PreviewBinder {
                                     destinationFlag = previewTarget.screen.toFlag(),
                                     liveWallpaperConnectionUtils = liveWallpaperConnectionUtils,
                                     onEngineCreated = { engine ->
-                                        preview.viewTreeObserver
-                                            .addOnWindowVisibilityChangeListener { visibility ->
-                                                engine.trySetIsVisible(visibility == View.VISIBLE)
+                                        viewTreeObserver =
+                                            preview.viewTreeObserver.apply {
+                                                addOnWindowVisibilityChangeListener(
+                                                    OnWindowVisibilityChangeListener { visibility ->
+                                                            engine.trySetIsVisible(
+                                                                visibility == View.VISIBLE
+                                                            )
+                                                        }
+                                                        .also {
+                                                            onWindowVisibilityChangeListener = it
+                                                        }
+                                                )
                                             }
                                         if (!wallpaperPreviewOnly) {
                                             // Set up on apply live wallpaper callback
@@ -468,6 +482,15 @@ object PreviewBinder {
         }
         return object : PreviewBinding {
             override fun releasePreview() {
+                val currentObserver = viewTreeObserver
+                val currentOnWindowVisibilityChangeListener = onWindowVisibilityChangeListener
+                if (currentObserver != null && currentOnWindowVisibilityChangeListener != null) {
+                    currentObserver.removeOnWindowVisibilityChangeListener(
+                        currentOnWindowVisibilityChangeListener
+                    )
+                }
+                viewTreeObserver = null
+                onWindowVisibilityChangeListener = null
                 releasePreview()
             }
 
