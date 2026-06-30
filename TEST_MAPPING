@@ -8,7 +8,9 @@
           "exclude-annotation": "org.junit.Ignore"
         }
       ]
-    },
+    }
+  ],
+  "wallpaper-screenshot-tests": [
     {
       "name": "WallpaperPicker2ScreenshotTests",
       "keywords": ["internal"],
