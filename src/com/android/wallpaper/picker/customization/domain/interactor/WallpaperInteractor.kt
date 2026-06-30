@@ -17,16 +17,27 @@
 
 package com.android.wallpaper.picker.customization.domain.interactor
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Point
+import android.stats.style.StyleEnums
+import android.util.Log
 import com.android.wallpaper.asset.Asset
+import com.android.wallpaper.config.DirectSetWallpaperUtils
 import com.android.wallpaper.model.Screen
 import com.android.wallpaper.module.logging.UserEventLogger.SetWallpaperEntryPoint
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.shared.model.LegacyRecentWallpaperModel
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
+import com.android.wallpaper.picker.data.WallpaperModel
+import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.StaticWallpaperModel
 import com.android.wallpaper.picker.preview.shared.model.FullPreviewCropModel
+import com.android.wallpaper.util.decodeBitmap
+import com.android.wallpaper.util.decodeRawDimensions
+import com.android.wallpaper.util.wallpaperconnection.HeadlessWallpaperConnector
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -36,7 +47,14 @@ import kotlinx.coroutines.flow.map
 
 /** Handles business logic for wallpaper-related use-cases. */
 @Singleton
-class WallpaperInteractor @Inject constructor(private val repository: WallpaperRepository) {
+class WallpaperInteractor
+@Inject
+constructor(
+    private val repository: WallpaperRepository,
+    private val directSetWallpaperUtils: DirectSetWallpaperUtils,
+    private val headlessWallpaperConnector: HeadlessWallpaperConnector,
+    @ApplicationContext private val context: Context,
+) {
     val areRecentsAvailable: Boolean = repository.areRecentsAvailable
     val maxOptions = repository.maxOptions
 
@@ -135,5 +153,84 @@ class WallpaperInteractor @Inject constructor(private val repository: WallpaperR
             asset = asset,
             fullPreviewCropModels = fullPreviewCropModels,
         )
+    }
+
+    suspend fun setWallpaperDirectly(wallpaperModel: WallpaperModel): Boolean {
+        if (
+            !directSetWallpaperUtils.isDirectSetEnabled(context) ||
+                !directSetWallpaperUtils.shouldDirectSet(wallpaperModel)
+        ) {
+            Log.e(
+                TAG,
+                "Unexpected call to setWallpaperDirectly: direct set is disabled or not allowed.",
+            )
+            return false
+        }
+        return try {
+            when (wallpaperModel) {
+                is LiveWallpaperModel -> {
+                    val description =
+                        headlessWallpaperConnector.applyWallpaper(
+                            wallpaperModel,
+                            WallpaperDestination.BOTH,
+                        )
+                    if (description == null) {
+                        Log.e(
+                            TAG,
+                            "Failed to retrieve wallpaper description from headless connector.",
+                        )
+                        return false
+                    }
+
+                    val sourceLiveData = wallpaperModel.liveWallpaperData
+                    val updatedLiveData = sourceLiveData.copy(description = description)
+                    val updatedWallpaperModel =
+                        wallpaperModel.copy(liveWallpaperData = updatedLiveData)
+
+                    repository.setLiveWallpaper(
+                        setWallpaperEntryPoint = StyleEnums.SET_WALLPAPER_ENTRY_POINT_UNSPECIFIED,
+                        destination = WallpaperDestination.BOTH,
+                        wallpaperModel = updatedWallpaperModel,
+                    )
+                    true
+                }
+                is StaticWallpaperModel -> {
+                    val asset = wallpaperModel.staticWallpaperData.asset
+                    val dimensions =
+                        runCatching { asset.decodeRawDimensions() }
+                            .getOrElse { e ->
+                                Log.e(TAG, "Failed decoding dimensions", e)
+                                null
+                            } ?: return false
+                    val bitmap =
+                        runCatching { asset.decodeBitmap(dimensions) }
+                            .getOrElse { e ->
+                                Log.e(TAG, "Failed decoding bitmap", e)
+                                null
+                            } ?: return false
+
+                    repository.setStaticWallpaper(
+                        setWallpaperEntryPoint = StyleEnums.SET_WALLPAPER_ENTRY_POINT_UNSPECIFIED,
+                        destination = WallpaperDestination.BOTH,
+                        wallpaperModel = wallpaperModel,
+                        bitmap = bitmap,
+                        wallpaperSize = dimensions,
+                        asset = asset,
+                        fullPreviewCropModels = null,
+                    )
+                    true
+                }
+            }
+        } catch (e: IOException) {
+            Log.e(TAG, "Failed to set wallpaper directly", e)
+            false
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Failed to set wallpaper directly", e)
+            false
+        }
+    }
+
+    companion object {
+        private const val TAG = "WallpaperInteractor"
     }
 }

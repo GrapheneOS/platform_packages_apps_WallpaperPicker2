@@ -17,7 +17,9 @@
 package com.android.wallpaper.picker.preview.ui.viewmodel
 
 import android.content.Context
+import com.android.wallpaper.config.DirectSetWallpaperUtils
 import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
+import com.android.wallpaper.picker.customization.domain.interactor.WallpaperInteractor
 import com.android.wallpaper.picker.customization.ui.viewmodel.WallpaperCarouselViewModel
 import com.android.wallpaper.testing.FakeCreativeWallpaperInteractor
 import com.android.wallpaper.testing.FakeCuratedPhotosInteractorImpl
@@ -56,6 +58,8 @@ class WallpaperCarouselViewModelTest {
     @Inject lateinit var curatedPhotosInteractor: FakeCuratedPhotosInteractorImpl
     @Inject lateinit var creativeCategoryInteractor: FakeCreativeWallpaperInteractor
     @Inject lateinit var wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker
+    @Inject lateinit var wallpaperInteractor: WallpaperInteractor
+    @Inject lateinit var directSetWallpaperUtils: DirectSetWallpaperUtils
     private lateinit var underTest: WallpaperCarouselViewModel
 
     @Before
@@ -71,6 +75,8 @@ class WallpaperCarouselViewModelTest {
                 onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
                 viewModelScope = testScope,
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
+                wallpaperInteractor = wallpaperInteractor,
+                directSetWallpaperUtils = directSetWallpaperUtils,
             )
     }
 

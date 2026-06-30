@@ -27,9 +27,11 @@ import com.android.wallpaper.picker.broadcast.BroadcastDispatcher
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.shared.model.LegacyRecentWallpaperModel
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
+import com.android.wallpaper.testing.FakeDirectSetWallpaperUtils
 import com.android.wallpaper.testing.FakeWallpaperClient
 import com.android.wallpaper.testing.TestWallpaperPreferences
 import com.android.wallpaper.testing.collectLastValue
+import com.android.wallpaper.util.wallpaperconnection.HeadlessWallpaperConnector
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -66,7 +68,10 @@ class WallpaperInteractorTest {
                         wallpaperPreferences = TestWallpaperPreferences(),
                         backgroundDispatcher = testDispatcher,
                         broadcastDispatcher = BroadcastDispatcher(context, Looper.getMainLooper()),
-                    )
+                    ),
+                directSetWallpaperUtils = FakeDirectSetWallpaperUtils(),
+                headlessWallpaperConnector = HeadlessWallpaperConnector(context),
+                context = context,
             )
     }
 
