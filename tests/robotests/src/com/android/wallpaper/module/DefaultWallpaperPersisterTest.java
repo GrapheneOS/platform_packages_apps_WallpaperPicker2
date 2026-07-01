@@ -48,6 +48,7 @@ import com.android.wallpaper.picker.category.wrapper.WallpaperCategoryWrapper;
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository;
 import com.android.wallpaper.picker.customization.domain.interactor.WallpaperInteractor;
 import com.android.wallpaper.testing.FakeCurrentWallpaperInfoFactory;
+import com.android.wallpaper.testing.FakeDirectSetWallpaperUtils;
 import com.android.wallpaper.testing.FakeDisplaysProvider;
 import com.android.wallpaper.testing.FakeWallpaperClient;
 import com.android.wallpaper.testing.FakeWallpaperRefresher;
@@ -60,6 +61,7 @@ import com.android.wallpaper.testing.TestWallpaperPreferences;
 import com.android.wallpaper.testing.TestWallpaperStatusChecker;
 import com.android.wallpaper.util.DisplayUtils;
 import com.android.wallpaper.util.DisplaysProvider;
+import com.android.wallpaper.util.wallpaperconnection.HeadlessWallpaperConnector;
 
 import kotlinx.coroutines.test.TestDispatcher;
 import kotlinx.coroutines.test.TestScope;
@@ -116,7 +118,10 @@ public class DefaultWallpaperPersisterTest {
                                 new TestWallpaperPreferences(),
                                 testDispatcher,
                                 broadcastDispatcher
-                        )
+                        ),
+                        new FakeDirectSetWallpaperUtils(),
+                        new HeadlessWallpaperConnector(mContext),
+                        mContext
                 );
         FakeWallpaperRefresher refresher = new FakeWallpaperRefresher(mPrefs);
         FakeCurrentWallpaperInfoFactory wallpaperInfoFactory =

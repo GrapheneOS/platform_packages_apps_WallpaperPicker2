@@ -24,12 +24,12 @@ import android.graphics.Path
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.Gravity
-import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.ui.platform.ComposeView
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.view.doOnLayout
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
@@ -148,27 +148,19 @@ constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context
             }
         }
 
-        // Use a ViewTreeObserver to get dimensions after the first layout pass
-        viewTreeObserver.addOnGlobalLayoutListener(
-            object : ViewTreeObserver.OnGlobalLayoutListener {
-                override fun onGlobalLayout() {
-                    // Ensure we only run this once
-                    viewTreeObserver.removeOnGlobalLayoutListener(this)
+        doOnLayout {
+            // Capture the fully expanded dimensions (default state)
+            expandedWidth = width
+            expandedHeight = height
 
-                    // Capture the fully expanded dimensions (default state)
-                    expandedWidth = width
-                    expandedHeight = height
-
-                    // Calculate collapsed dimensions based on the button size
-                    collapsedWidth =
-                        collapsedButton.width +
-                            resources.getDimensionPixelSize(
-                                R.dimen.customization_option_container_horizontal_padding
-                            ) * 4
-                    collapsedHeight = collapsedButton.height
-                }
-            }
-        )
+            // Calculate collapsed dimensions based on the button size
+            collapsedWidth =
+                collapsedButton.width +
+                    resources.getDimensionPixelSize(
+                        R.dimen.customization_option_container_horizontal_padding
+                    ) * 4
+            collapsedHeight = collapsedButton.height
+        }
     }
 
     override fun dispatchDraw(canvas: Canvas) {
