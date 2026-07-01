@@ -121,11 +121,12 @@ object ActivityUtils {
         startIntentOnLaunch: Intent?,
     ) {
         val context = activity.applicationContext
+        val isNewTask = isMultiPanesEnabled
 
         val previewIntent =
             WallpaperPreviewActivity.intentBuilder(context, true)
                 .viewAsHome(isViewAsHome)
-                .newTask(isMultiPanesEnabled)
+                .newTask(isNewTask)
                 .refreshCategory(isCreativeCategories)
                 .navigateToExtendedEffects(shouldNavigateToExtendedWallpaperEffects)
                 .entryPoint(setWallpaperEntryPoint)
@@ -133,7 +134,7 @@ object ActivityUtils {
                 .startIntentOnLaunch(startIntentOnLaunch)
                 .build()
                 .also {
-                    if (BaseFlags.get(context).enableMagicFlow()) {
+                    if (BaseFlags.get(context).enableMagicFlow() && isNewTask) {
                         it.putExtra(
                             CustomizationPickerActivity.CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID,
                             activity.taskId,
