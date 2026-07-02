@@ -236,6 +236,20 @@ constructor(
         }
     }
 
+    private fun handleCategorySelection(category: CategoryModel, categoryType: CategoryType) {
+        val baseFlags = BaseFlags.get(context)
+        if (baseFlags.shouldShowDesktopUi(context) && baseFlags.isDesktopStreamlineEnabled()) {
+            navigateToWallpaperCollection(category, categoryType)
+        } else if (category.collectionCategoryData?.isSingleWallpaperCategory == true) {
+            navigateToPreviewScreen(
+                category.collectionCategoryData.wallpaperModels[0],
+                categoryType,
+            )
+        } else {
+            navigateToWallpaperCollection(category, categoryType)
+        }
+    }
+
     private fun navigateToPhotosPicker(wallpaperModel: WallpaperModel?) {
         viewModelScope.launch {
             _navigationEvents.emit(NavigationEvent.NavigateToPhotosPicker(wallpaperModel))
@@ -311,20 +325,10 @@ constructor(
                                     thumbnailAsset = category.collectionCategoryData?.thumbAsset,
                                     text = category.commonCategoryData.title,
                                 ) {
-                                    if (
-                                        category.collectionCategoryData
-                                            ?.isSingleWallpaperCategory == true
-                                    ) {
-                                        navigateToPreviewScreen(
-                                            category.collectionCategoryData.wallpaperModels[0],
-                                            CategoryType.DefaultCategories,
-                                        )
-                                    } else {
-                                        navigateToWallpaperCollection(
-                                            category,
-                                            CategoryType.DefaultCategories,
-                                        )
-                                    }
+                                    handleCategorySelection(
+                                        category,
+                                        CategoryType.DefaultCategories,
+                                    )
                                 }
                             ),
                         columnCount = 1,
@@ -401,20 +405,7 @@ constructor(
                                 text = category.commonCategoryData.title,
                                 maxCategoriesInRow = SectionCardinality.Triple,
                             ) {
-                                if (
-                                    category.collectionCategoryData?.isSingleWallpaperCategory ==
-                                        true
-                                ) {
-                                    navigateToPreviewScreen(
-                                        category.collectionCategoryData.wallpaperModels[0],
-                                        CategoryType.CreativeCategories,
-                                    )
-                                } else {
-                                    navigateToWallpaperCollection(
-                                        category,
-                                        CategoryType.CreativeCategories,
-                                    )
-                                }
+                                handleCategorySelection(category, CategoryType.CreativeCategories)
                             }
                     }
                     .filterNotNull()
