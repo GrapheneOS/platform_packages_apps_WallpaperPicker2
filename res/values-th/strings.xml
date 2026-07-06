@@ -95,8 +95,8 @@
     <string name="stretch_wallpaper_position" msgid="5002680983147456935">"ยืด"</string>
     <string name="preview" msgid="1774602101743861071">"ตัวอย่าง"</string>
     <string name="tab_info" msgid="818614080690111416">"ข้อมูล"</string>
-    <string name="wallpaper_description_pane_title_with_subtitle" msgid="8149496000054817272">"คำอธิบายวอลเปเปอร์ %1$s. %2$s"</string>
-    <string name="wallpaper_description_pane_title_with_two_subtitles" msgid="1468521799039641044">"คำอธิบายวอลเปเปอร์ %1$s. %2$s. %3$s"</string>
+    <string name="wallpaper_description_pane_title_with_subtitle" msgid="8149496000054817272">"คำอธิบายวอลเปเปอร์ %1$s %2$s"</string>
+    <string name="wallpaper_description_pane_title_with_two_subtitles" msgid="1468521799039641044">"คำอธิบายวอลเปเปอร์ %1$s %2$s %3$s"</string>
     <string name="wallpaper_description_pane_title_without_subtitle" msgid="4406520869020710550">"คำอธิบายวอลเปเปอร์ %1$s"</string>
     <string name="close" msgid="6078060765140260619">"ปิด"</string>
     <string name="tab_customize" msgid="2533745409174959960">"ปรับแต่ง"</string>
