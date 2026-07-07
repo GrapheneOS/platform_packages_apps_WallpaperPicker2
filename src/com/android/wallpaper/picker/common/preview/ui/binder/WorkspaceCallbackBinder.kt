@@ -18,6 +18,8 @@ package com.android.wallpaper.picker.common.preview.ui.binder
 
 import android.os.Bundle
 import android.os.Message
+import android.os.RemoteException
+import android.util.Log
 import androidx.lifecycle.LifecycleOwner
 import com.android.customization.picker.clock.ui.view.ClockViewFactory
 import com.android.wallpaper.model.Screen
@@ -46,13 +48,20 @@ interface WorkspaceCallbackBinder {
     fun unbind()
 
     companion object {
+
+        const val TAG = "WorkspaceCallbackBinder"
+
         fun Message.sendMessage(what: Int, data: Bundle) {
-            this.replyTo.send(
-                Message().apply {
-                    this.what = what
-                    this.data = data
-                }
-            )
+            try {
+                this.replyTo.send(
+                    Message().apply {
+                        this.what = what
+                        this.data = data
+                    }
+                )
+            } catch (e: RemoteException) {
+                Log.e(TAG, "Failed to send message $what to workspace", e)
+            }
         }
     }
 }
