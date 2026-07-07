@@ -48,6 +48,11 @@ import com.android.wallpaper.util.CuratedPhotosTimeUtil
 import kotlinx.coroutines.launch
 
 object CustomizationPickerBinder2 {
+
+    interface CustomizationPickerBinding {
+        fun onDestroy()
+    }
+
     /**
      * @return Callback for the [CustomizationPickerActivity] to set
      *   [CustomizationPickerViewModel2]'s screen state to null, which infers to the main screen. We
@@ -83,7 +88,7 @@ object CustomizationPickerBinder2 {
         curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
         userEventLogger: UserEventLogger,
         iconStyleViewUtil: IconStyleViewUtil,
-    ) {
+    ): CustomizationPickerBinding {
         val lockCustomizationOptionContainer: LinearLayout =
             view.requireViewById(R.id.lock_customization_option_container)
         val homeCustomizationOptionContainer: LinearLayout =
@@ -164,23 +169,30 @@ object CustomizationPickerBinder2 {
             userEventLogger = userEventLogger,
         )
 
-        customizationOptionsBinder.bind(
-            customizationOptionsData,
-            view,
-            lockScreenCustomizationOptionEntries,
-            homeScreenCustomizationOptionEntries,
-            customizationOptionFloatingSheetViewMap,
-            viewModel,
-            colorUpdateViewModel,
-            lifecycleOwner,
-            navigateToWallpaperCategoriesScreen,
-            navigateToMoreLockScreenSettingsActivity,
-            navigateToColorContrastSettingsActivity,
-            navigateToLockScreenNotificationsSettingsActivity,
-            navigateToPackThemeActivity,
-            navigateToScreenSaverSettingsActivity,
-            iconStyleViewUtil,
-            clockEditorlauncher,
-        )
+        val customizationOptionsBinding =
+            customizationOptionsBinder.bind(
+                customizationOptionsData,
+                view,
+                lockScreenCustomizationOptionEntries,
+                homeScreenCustomizationOptionEntries,
+                customizationOptionFloatingSheetViewMap,
+                viewModel,
+                colorUpdateViewModel,
+                lifecycleOwner,
+                navigateToWallpaperCategoriesScreen,
+                navigateToMoreLockScreenSettingsActivity,
+                navigateToColorContrastSettingsActivity,
+                navigateToLockScreenNotificationsSettingsActivity,
+                navigateToPackThemeActivity,
+                navigateToScreenSaverSettingsActivity,
+                iconStyleViewUtil,
+                clockEditorlauncher,
+            )
+
+        return object : CustomizationPickerBinding {
+            override fun onDestroy() {
+                customizationOptionsBinding.onDestroy()
+            }
+        }
     }
 }
