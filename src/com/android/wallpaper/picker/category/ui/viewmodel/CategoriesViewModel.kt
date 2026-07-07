@@ -57,7 +57,10 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -87,6 +90,9 @@ constructor(
 
     private val _navigationEvents = MutableSharedFlow<NavigationEvent>()
     val navigationEvents = _navigationEvents.asSharedFlow()
+
+    private val _isWallpaperApplying = MutableStateFlow(false)
+    val isWallpaperApplying: StateFlow<Boolean> = _isWallpaperApplying.asStateFlow()
 
     // Calling this method ensures that we are able to trigger loading of categories when user
     // enters the picker main page.
@@ -214,21 +220,26 @@ constructor(
                     directSetWallpaperUtils.shouldDirectSet(wallpaperModel) &&
                     !wallpaperAppliedStatusChecker.isApplied(wallpaperModel)
             ) {
-                val success = wallpaperInteractor.setWallpaperDirectly(wallpaperModel)
-                if (success) {
-                    Toast.makeText(
-                            context,
-                            R.string.wallpaper_set_successfully_message,
-                            Toast.LENGTH_SHORT,
-                        )
-                        .show()
-                } else {
-                    Toast.makeText(
-                            context,
-                            R.string.set_wallpaper_error_message,
-                            Toast.LENGTH_SHORT,
-                        )
-                        .show()
+                _isWallpaperApplying.value = true
+                try {
+                    val success = wallpaperInteractor.setWallpaperDirectly(wallpaperModel)
+                    if (success) {
+                        Toast.makeText(
+                                context,
+                                R.string.wallpaper_set_successfully_message,
+                                Toast.LENGTH_SHORT,
+                            )
+                            .show()
+                    } else {
+                        Toast.makeText(
+                                context,
+                                R.string.set_wallpaper_error_message,
+                                Toast.LENGTH_SHORT,
+                            )
+                            .show()
+                    }
+                } finally {
+                    _isWallpaperApplying.value = false
                 }
             } else {
                 navigateToPreviewScreen(wallpaperModel, categoryType, entryPoint)
@@ -431,7 +442,8 @@ constructor(
                 PhotoMediaUtils.distinctPhotosChanged(context)
             ),
             wallpaperInteractor.wallpaperUpdateEvents(Screen.HOME_SCREEN),
-        ) { category, _ ->
+            isWallpaperApplying,
+        ) { category, _, isApplying ->
             val tileViewModels =
                 category
                     ?.categoryModel
@@ -484,6 +496,7 @@ constructor(
                 isDismissed = curatedPhotosInteractor.dismissBanner.value,
                 pendingIntent = category?.pendingIntent,
                 isSuggestedPhotoCarouselVisible = isSuggestedPhotoCarouselVisible,
+                isWallpaperApplying = isApplying,
             ) {
                 navigateToPhotosPicker(null)
             }

@@ -31,5 +31,6 @@ class PhotosViewModel(
     override val sectionTitle: String? = null,
     override val displayType: CategoriesViewModel.DisplayType =
         CategoriesViewModel.DisplayType.Default,
+    val isWallpaperApplying: Boolean = false,
     override val onSectionClicked: (() -> Unit)? = null,
 ) : SectionViewModel(tileViewModels, columnCount, sectionTitle, displayType, onSectionClicked)

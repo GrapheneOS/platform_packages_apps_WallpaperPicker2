@@ -17,15 +17,22 @@
 package com.android.wallpaper.picker.preview.ui.viewmodel
 
 import android.content.Context
+import android.os.Looper
 import com.android.wallpaper.config.DirectSetWallpaperUtils
+import com.android.wallpaper.module.WallpaperPreferences
+import com.android.wallpaper.picker.broadcast.BroadcastDispatcher
 import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
+import com.android.wallpaper.picker.customization.data.content.WallpaperClient
+import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.domain.interactor.WallpaperInteractor
 import com.android.wallpaper.picker.customization.ui.viewmodel.WallpaperCarouselViewModel
 import com.android.wallpaper.testing.FakeCreativeWallpaperInteractor
 import com.android.wallpaper.testing.FakeCuratedPhotosInteractorImpl
+import com.android.wallpaper.testing.FakeDirectSetWallpaperUtils
 import com.android.wallpaper.testing.FakeOnDeviceWallpapersInteractor
 import com.android.wallpaper.testing.collectLastValue
 import com.android.wallpaper.util.WallpaperAppliedStatusChecker
+import com.android.wallpaper.util.wallpaperconnection.HeadlessWallpaperConnector
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -33,8 +40,10 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -44,6 +53,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 @HiltAndroidTest
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -60,6 +70,11 @@ class WallpaperCarouselViewModelTest {
     @Inject lateinit var wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker
     @Inject lateinit var wallpaperInteractor: WallpaperInteractor
     @Inject lateinit var directSetWallpaperUtils: DirectSetWallpaperUtils
+    @Inject lateinit var wallpaperRepository: WallpaperRepository
+    @Inject lateinit var headlessWallpaperConnector: HeadlessWallpaperConnector
+    @Inject lateinit var wallpaperClient: WallpaperClient
+    @Inject lateinit var wallpaperPreferences: WallpaperPreferences
+    @Inject lateinit var broadcastDispatcher: BroadcastDispatcher
     private lateinit var underTest: WallpaperCarouselViewModel
 
     @Before
@@ -151,5 +166,112 @@ class WallpaperCarouselViewModelTest {
                     .commonCategoryData
                     .title
             )
+    }
+
+    @Test
+    fun onWallpaperSelected_directSetEnabled_appliesWallpaperDirectly() = runTest {
+        val fakeDirectSet = FakeDirectSetWallpaperUtils().apply { isDirectSetEnabled = true }
+        val testWallpaperRepository =
+            WallpaperRepository(
+                scope = testScope.backgroundScope,
+                client = wallpaperClient,
+                wallpaperPreferences = wallpaperPreferences,
+                backgroundDispatcher = testDispatcher,
+                broadcastDispatcher = broadcastDispatcher,
+            )
+        val testWallpaperInteractor =
+            WallpaperInteractor(
+                repository = testWallpaperRepository,
+                directSetWallpaperUtils = fakeDirectSet,
+                headlessWallpaperConnector = headlessWallpaperConnector,
+                context = context,
+            )
+        underTest =
+            WallpaperCarouselViewModel(
+                context = context,
+                curatedPhotosInteractor = curatedPhotosInteractor,
+                creativeCategoryInteractor = creativeCategoryInteractor,
+                onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
+                viewModelScope = testScope,
+                wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
+                wallpaperInteractor = testWallpaperInteractor,
+                directSetWallpaperUtils = fakeDirectSet,
+            )
+        curatedPhotosInteractor.setCategory(FakeCuratedPhotosInteractorImpl.threeCuratedPhotos)
+        val items = collectLastValue(underTest.wallpaperCarouselItems).invoke()
+        val firstItem = items?.firstOrNull()
+        assertThat(firstItem).isNotNull()
+
+        val applyingStates = mutableListOf<Boolean>()
+        val job = launch { underTest.isWallpaperApplying.collect { applyingStates.add(it) } }
+
+        // Trigger click
+        firstItem?.onClicked?.invoke()
+        flushAllTasks()
+
+        // We expect [false, true, false]
+        assertThat(applyingStates).containsExactly(false, true, false).inOrder()
+
+        job.cancel()
+    }
+
+    @Test
+    fun onWallpaperSelected_directSetDisabled_navigatesToPreview() = runTest {
+        val fakeDirectSet = FakeDirectSetWallpaperUtils().apply { isDirectSetEnabled = false }
+        val testWallpaperRepository =
+            WallpaperRepository(
+                scope = testScope.backgroundScope,
+                client = wallpaperClient,
+                wallpaperPreferences = wallpaperPreferences,
+                backgroundDispatcher = testDispatcher,
+                broadcastDispatcher = broadcastDispatcher,
+            )
+        val testWallpaperInteractor =
+            WallpaperInteractor(
+                repository = testWallpaperRepository,
+                directSetWallpaperUtils = fakeDirectSet,
+                headlessWallpaperConnector = headlessWallpaperConnector,
+                context = context,
+            )
+        underTest =
+            WallpaperCarouselViewModel(
+                context = context,
+                curatedPhotosInteractor = curatedPhotosInteractor,
+                creativeCategoryInteractor = creativeCategoryInteractor,
+                onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
+                viewModelScope = testScope,
+                wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
+                wallpaperInteractor = testWallpaperInteractor,
+                directSetWallpaperUtils = fakeDirectSet,
+            )
+        curatedPhotosInteractor.setCategory(FakeCuratedPhotosInteractorImpl.threeCuratedPhotos)
+        val items = collectLastValue(underTest.wallpaperCarouselItems).invoke()
+        val firstItem = items?.firstOrNull()
+        assertThat(firstItem).isNotNull()
+
+        val applyingStates = mutableListOf<Boolean>()
+        val job = launch { underTest.isWallpaperApplying.collect { applyingStates.add(it) } }
+        val navigationEvent = collectLastValue(underTest.navigationEvents)
+
+        // Trigger click
+        firstItem?.onClicked?.invoke()
+        flushAllTasks()
+
+        // We expect it to remain false
+        assertThat(applyingStates).containsExactly(false)
+        // And navigate event should be triggered
+        assertThat(navigationEvent())
+            .isInstanceOf(
+                WallpaperCarouselViewModel.NavigationEvent.NavigateToPreviewScreen::class.java
+            )
+
+        job.cancel()
+    }
+
+    private fun TestScope.flushAllTasks() {
+        for (i in 0 until 5) {
+            advanceUntilIdle()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
     }
 }

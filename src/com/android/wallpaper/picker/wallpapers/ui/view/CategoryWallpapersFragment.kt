@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.Dialog
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -46,6 +47,7 @@ import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity.Companion.CUSTOMIZATION_PICKER_FRAGMENT_TAG
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerFragment
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity
+import com.android.wallpaper.picker.preview.ui.view.ApplyWallpaperProgressDialog
 import com.android.wallpaper.picker.wallpapers.ui.view.compose.LoadingSpinner
 import com.android.wallpaper.picker.wallpapers.ui.view.compose.WallpapersScreenContent
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersViewModel
@@ -72,6 +74,9 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
 
                 val areWallpapersLoading by
                     viewModel.categoryWallpapersIsLoading.collectAsStateWithLifecycle(true)
+
+                val isWallpaperApplying by
+                    viewModel.isWallpaperApplying.collectAsStateWithLifecycle(false)
 
                 val isRotationDialogShowing by
                     viewModel.showRotationDialog.collectAsStateWithLifecycle(false)
@@ -134,6 +139,12 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
                             isLoading = areWallpapersLoading,
                             modifier = Modifier.fillMaxSize(),
                         )
+
+                        if (isWallpaperApplying) {
+                            Dialog(onDismissRequest = { /* Prevent dismissal */ }) {
+                                ApplyWallpaperProgressDialog()
+                            }
+                        }
                     }
                 }
             }

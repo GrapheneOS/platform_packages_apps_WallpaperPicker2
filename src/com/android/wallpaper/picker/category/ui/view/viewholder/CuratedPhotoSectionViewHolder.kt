@@ -28,7 +28,6 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.LifecycleOwner
@@ -73,9 +72,6 @@ class CuratedPhotoSectionViewHolder(
 
     init {
         snapHelper.attachToRecyclerView(sectionTiles)
-        sectionTilesCompose.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
-        )
     }
 
     fun bind(
@@ -308,6 +304,7 @@ class CuratedPhotoSectionViewHolder(
                         items = item.tileViewModels,
                         curatedPhotosTimeUtil = curatedPhotosTimeUtil,
                         userEventLogger = userEventLogger,
+                        isWallpaperApplying = item.isWallpaperApplying,
                     )
                 }
             } else {

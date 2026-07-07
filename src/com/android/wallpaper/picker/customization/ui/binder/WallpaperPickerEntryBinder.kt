@@ -18,6 +18,7 @@ package com.android.wallpaper.picker.customization.ui.binder
 
 import android.content.res.ColorStateList
 import android.widget.TextView
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
@@ -26,6 +27,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
@@ -315,10 +317,13 @@ object WallpaperPickerEntryBinder {
                         if (items.isNotEmpty()) {
                             wallpaperPickerEntryView.setExpandable(expandable = true)
                             wallpaperCarouselDesktop.setContent {
+                                val isWallpaperApplying by
+                                    viewModel.isWallpaperApplying.collectAsStateWithLifecycle()
                                 WallpaperCarouselDesktop(
                                     items = items,
                                     curatedPhotosTimeUtil = curatedPhotosTimeUtil,
                                     userEventLogger = userEventLogger,
+                                    isWallpaperApplying = isWallpaperApplying,
                                 )
                             }
                         } else {
