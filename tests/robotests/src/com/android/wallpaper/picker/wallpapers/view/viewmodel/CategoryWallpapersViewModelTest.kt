@@ -37,6 +37,7 @@ import com.android.wallpaper.picker.common.preview.data.repository.PersistentWal
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.data.CreativeWallpaperData
+import com.android.wallpaper.picker.network.domain.NetworkStatusInteractor
 import com.android.wallpaper.picker.preview.PreviewTestActivity
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersItemViewModel
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersViewModel
@@ -89,6 +90,7 @@ class CategoryWallpapersViewModelTest {
     @Inject lateinit var wallpaperPreferences: WallpaperPreferences
     @Inject lateinit var wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker
     @Inject lateinit var wallpaperRepository: WallpaperRepository
+    @Inject lateinit var networkStatusInteractor: NetworkStatusInteractor
 
     private val fakeDirectSetWallpaperUtils =
         FakeDirectSetWallpaperUtils().apply { isDirectSetEnabled = true }
@@ -614,6 +616,7 @@ class CategoryWallpapersViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 baseFlags = testBaseFlags,
                 directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
+                networkStatusInteractor = networkStatusInteractor,
                 savedStateHandle = SavedStateHandle(),
                 context = appContext,
             )
@@ -670,6 +673,7 @@ class CategoryWallpapersViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 baseFlags = testBaseFlags,
                 directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
+                networkStatusInteractor = networkStatusInteractor,
                 savedStateHandle = SavedStateHandle(),
                 context = appContext,
             )
@@ -733,6 +737,7 @@ class CategoryWallpapersViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 baseFlags = testBaseFlags,
                 directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
+                networkStatusInteractor = networkStatusInteractor,
                 savedStateHandle = SavedStateHandle(),
                 context = appContext,
             )
@@ -795,6 +800,7 @@ class CategoryWallpapersViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 baseFlags = testBaseFlags,
                 directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
+                networkStatusInteractor = networkStatusInteractor,
                 savedStateHandle = SavedStateHandle(),
                 context = appContext,
             )
