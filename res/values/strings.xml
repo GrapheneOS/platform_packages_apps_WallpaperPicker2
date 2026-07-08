@@ -142,6 +142,9 @@
        suggested photos are present. [CHAR LIMIT=30] -->
     <string name="choose_a_photo">Choose a photo</string>
 
+    <!-- Toast message to notify that there's no app available to choose photos. -->
+    <string name="no_photo_picker_app_toast">Can\'t open app to choose photos</string>
+
     <!-- Title of a feature where the wallpaper changes on a daily basis. [CHAR LIMIT=50] -->
     <string name="daily_refresh_tile_title">Daily wallpaper</string>
 

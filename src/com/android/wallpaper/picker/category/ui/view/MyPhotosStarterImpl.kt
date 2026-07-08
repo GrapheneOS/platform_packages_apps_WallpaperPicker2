@@ -21,9 +21,11 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
+import com.android.wallpaper.R
 import com.android.wallpaper.module.InjectorProvider
 import com.android.wallpaper.picker.MyPhotosStarter
 import com.android.wallpaper.picker.MyPhotosStarter.PermissionChangedListener
+import com.google.android.material.snackbar.Snackbar
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -39,28 +41,52 @@ class MyPhotosStarterImpl @Inject constructor() : MyPhotosStarter {
         activity: Activity,
         photoPickerLauncher: ActivityResultLauncher<Intent>,
     ) {
-        showCustomPhotoPicker(photoPickerLauncher)
+        showCustomPhotoPicker(activity, photoPickerLauncher)
     }
 
-    private fun showCustomPhotoPicker(photoPickerLauncher: ActivityResultLauncher<Intent>) {
+    private fun showCustomPhotoPicker(
+        activity: Activity,
+        photoPickerLauncher: ActivityResultLauncher<Intent>,
+    ) {
         val injector = InjectorProvider.getInjector()
         try {
             val intent: Intent = injector.getMyPhotosIntentProvider().getMyPhotosIntent()
             photoPickerLauncher.launch(intent)
         } catch (e: ActivityNotFoundException) {
-            val fallback: Intent? = injector.getMyPhotosIntentProvider().fallbackIntent
-            if (fallback != null) {
-                Log.i(TAG, "Couldn't launch photo picker with main intent, trying with fallback")
-                photoPickerLauncher.launch(fallback)
-            } else {
-                Log.e(
-                    TAG,
-                    "Couldn't launch photo picker with main intent and no fallback is " +
-                        "available",
-                )
-                throw e
+            injector.getMyPhotosIntentProvider().fallbackIntent.let { fallback ->
+                if (fallback != null) {
+                    showWallpaperPicker(activity, photoPickerLauncher, fallback)
+                } else {
+                    Log.e(
+                        TAG,
+                        "Couldn't launch photo picker with main intent and no fallback is " +
+                            "available",
+                        e,
+                    )
+                    showError(activity)
+                }
             }
         }
+    }
+
+    private fun showWallpaperPicker(
+        activity: Activity,
+        photoPickerLauncher: ActivityResultLauncher<Intent>,
+        fallback: Intent,
+    ) {
+        Log.i(TAG, "Couldn't launch photo picker with main intent, trying with fallback")
+        try {
+            photoPickerLauncher.launch(fallback)
+        } catch (e: ActivityNotFoundException) {
+            Log.e(TAG, "Couldn't launch photo picker with fallback intent", e)
+            showError(activity)
+        }
+    }
+
+    private fun showError(activity: Activity) {
+        val view = activity.window.decorView.rootView
+        val msg = activity.getString(R.string.no_photo_picker_app_toast)
+        Snackbar.make(view, msg, Snackbar.LENGTH_SHORT).show()
     }
 
     /**

@@ -21,7 +21,12 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.android.wallpaper.R
 import com.android.wallpaper.WallpaperTestActivity
 import com.android.wallpaper.module.InjectorProvider
 import com.android.wallpaper.picker.MyPhotosStarter.MyPhotosIntentProvider
@@ -31,11 +36,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
-import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.any
 import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
@@ -96,7 +101,7 @@ class MyPhotosStarterImplTest {
     }
 
     @Test
-    fun requestCustomPhotoPicker_invalidMainIntent_noFallbackIntent_throws() {
+    fun requestCustomPhotoPicker_invalidMainIntent_noFallbackIntent_showError() {
         val mainIntent = Intent()
         testInjector.setMyPhotosIntentProvider(
             object : MyPhotosIntentProvider {
@@ -112,9 +117,34 @@ class MyPhotosStarterImplTest {
         val activity = ActivityScenario.launch(WallpaperTestActivity::class.java)
         activity.onActivity { activity ->
             doThrow(ActivityNotFoundException()).whenever(mockLauncher).launch(eq(mainIntent))
-            assertThrows(ActivityNotFoundException::class.java) {
-                myPhotosStarter.requestCustomPhotoPicker(stubListener, activity, mockLauncher)
-            }
+            myPhotosStarter.requestCustomPhotoPicker(stubListener, activity, mockLauncher)
         }
+
+        onView(withId(com.google.android.material.R.id.snackbar_text))
+            .check(matches(withText(R.string.no_photo_picker_app_toast)))
+    }
+
+    @Test
+    fun requestCustomPhotoPicker_invalidMainIntent_invalidFallbackIntent_showError() {
+        val mainIntent = Intent()
+        testInjector.setMyPhotosIntentProvider(
+            object : MyPhotosIntentProvider {
+                override fun getMyPhotosIntent(): Intent {
+                    return mainIntent
+                }
+
+                override fun getFallbackIntent(): Intent? {
+                    return null
+                }
+            }
+        )
+        val activity = ActivityScenario.launch(WallpaperTestActivity::class.java)
+        activity.onActivity { activity ->
+            doThrow(ActivityNotFoundException()).whenever(mockLauncher).launch(any<Intent>())
+            myPhotosStarter.requestCustomPhotoPicker(stubListener, activity, mockLauncher)
+        }
+
+        onView(withId(com.google.android.material.R.id.snackbar_text))
+            .check(matches(withText(R.string.no_photo_picker_app_toast)))
     }
 }
