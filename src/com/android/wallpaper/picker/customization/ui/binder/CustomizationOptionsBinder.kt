@@ -33,11 +33,17 @@ import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPick
 
 interface CustomizationOptionsBinder {
 
+    interface CustomizationOptionsBinding {
+        fun onDestroy()
+    }
+
     /**
      * @param navigateToWallpaperCategoriesScreen This is a callback that should be implemented by
      *   the hosting Fragment or Activity. This callback should navigate to the wallpaper categories
      *   screen. The input [Screen] of this callback indicate the entrypoint to the wallpaper
      *   categories screen.
+     *
+     *     @return a [CustomizationOptionsBinding]
      */
     fun bind(
         customizationOptionsData: CustomizationOptionsData,
@@ -56,7 +62,7 @@ interface CustomizationOptionsBinder {
         navigateToScreenSaverSettingsActivity: () -> Unit,
         iconStyleViewUtil: IconStyleViewUtil,
         clockEditorlauncher: ActivityResultLauncher<Intent>?,
-    )
+    ): CustomizationOptionsBinding
 
     fun bindClockPreview(
         context: Context,

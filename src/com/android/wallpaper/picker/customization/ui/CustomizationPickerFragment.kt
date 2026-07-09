@@ -80,6 +80,7 @@ import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.customization.ui.binder.ColorUpdateBinder
 import com.android.wallpaper.picker.customization.ui.binder.CustomizationOptionsBinder
 import com.android.wallpaper.picker.customization.ui.binder.CustomizationPickerBinder2
+import com.android.wallpaper.picker.customization.ui.binder.CustomizationPickerBinder2.CustomizationPickerBinding
 import com.android.wallpaper.picker.customization.ui.binder.DarkModeUpdateBinder
 import com.android.wallpaper.picker.customization.ui.binder.PackThemeSuggestedEntryBinder
 import com.android.wallpaper.picker.customization.ui.binder.PreviewPagerBinder
@@ -177,6 +178,7 @@ class CustomizationPickerFragment :
     // This boolean indicates if it is an initial Activity creation and will turn from true to false
     // after the enter animation completes.
     private var isInitialCreation = true
+    private var customizationPickerBinding: CustomizationPickerBinding? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -765,140 +767,144 @@ class CustomizationPickerFragment :
         customizationFloatingSheetContainer: FrameLayout,
         packThemeSuggestedChip: PackThemeSuggestedChip?,
     ) {
-        CustomizationPickerBinder2.bind(
-            customizationOptionsData = customizationOptionsData,
-            view = pickerMotionContainer,
-            lockScreenCustomizationOptionEntries = lockScreenCustomizationOptionEntries,
-            homeScreenCustomizationOptionEntries = homeScreenCustomizationOptionEntries,
-            customizationOptionFloatingSheetViewMap = customizationOptionFloatingSheetViewMap,
-            viewModel = customizationPickerViewModel,
-            colorUpdateViewModel = colorUpdateViewModel,
-            customizationOptionsBinder = customizationOptionsBinder,
-            lifecycleOwner = viewLifecycleOwner,
-            expandPrimaryHeader = {
-                if (pickerMotionContainer.currentState == R.id.collapsed_header_primary) {
-                    pickerMotionContainer.transitionToState(R.id.expanded_header_primary)
-                }
-            },
-            navigateToPrimary = {
-                if (pickerMotionContainer.currentState == R.id.secondary) {
-                    // For some reason, for transitioning to R.id.collapsed_header_primary or
-                    // R.id.expanded_header_primary we need to use different methods; otherwise
-                    // there will be unexpected expand or collapse of the preview after the
-                    // transition completes.
-                    if (fullyCollapsed) {
-                        pickerMotionContainer.transitionToState(R.id.collapsed_header_primary)
-                    } else {
-                        pickerMotionContainer.setTransition(
-                            R.id.secondary,
-                            R.id.expanded_header_primary,
-                        )
-                        pickerMotionContainer.transitionToEnd()
+        customizationPickerBinding =
+            CustomizationPickerBinder2.bind(
+                customizationOptionsData = customizationOptionsData,
+                view = pickerMotionContainer,
+                lockScreenCustomizationOptionEntries = lockScreenCustomizationOptionEntries,
+                homeScreenCustomizationOptionEntries = homeScreenCustomizationOptionEntries,
+                customizationOptionFloatingSheetViewMap = customizationOptionFloatingSheetViewMap,
+                viewModel = customizationPickerViewModel,
+                colorUpdateViewModel = colorUpdateViewModel,
+                customizationOptionsBinder = customizationOptionsBinder,
+                lifecycleOwner = viewLifecycleOwner,
+                expandPrimaryHeader = {
+                    if (pickerMotionContainer.currentState == R.id.collapsed_header_primary) {
+                        pickerMotionContainer.transitionToState(R.id.expanded_header_primary)
                     }
-                }
-            },
-            navigateToSecondary = { option ->
-                if (pickerMotionContainer.currentState != R.id.secondary) {
-                    customizationOptionFloatingSheetViewMap[option]?.let { floatingSheetView ->
-                        setCustomizationOptionFloatingSheet(
-                            floatingSheetViewContent = floatingSheetView,
-                            floatingSheetContainer = customizationFloatingSheetContainer,
-                            motionContainer = pickerMotionContainer,
-                            onSetComplete = {
-                                userEventLogger.logEnterScreen(
-                                    userEventLogger.transformCustomizationOptionToScreenForLogging(
-                                        option
+                },
+                navigateToPrimary = {
+                    if (pickerMotionContainer.currentState == R.id.secondary) {
+                        // For some reason, for transitioning to R.id.collapsed_header_primary or
+                        // R.id.expanded_header_primary we need to use different methods; otherwise
+                        // there will be unexpected expand or collapse of the preview after the
+                        // transition completes.
+                        if (fullyCollapsed) {
+                            pickerMotionContainer.transitionToState(R.id.collapsed_header_primary)
+                        } else {
+                            pickerMotionContainer.setTransition(
+                                R.id.secondary,
+                                R.id.expanded_header_primary,
+                            )
+                            pickerMotionContainer.transitionToEnd()
+                        }
+                    }
+                },
+                navigateToSecondary = { option ->
+                    if (pickerMotionContainer.currentState != R.id.secondary) {
+                        customizationOptionFloatingSheetViewMap[option]?.let { floatingSheetView ->
+                            setCustomizationOptionFloatingSheet(
+                                floatingSheetViewContent = floatingSheetView,
+                                floatingSheetContainer = customizationFloatingSheetContainer,
+                                motionContainer = pickerMotionContainer,
+                                onSetComplete = {
+                                    userEventLogger.logEnterScreen(
+                                        userEventLogger
+                                            .transformCustomizationOptionToScreenForLogging(option)
                                     )
-                                )
-                                // Transition to secondary screen after content is set
-                                fullyCollapsed = pickerMotionContainer.progress == 1.0f
-                                pickerMotionContainer.transitionToState(R.id.secondary)
-                            },
-                        )
+                                    // Transition to secondary screen after content is set
+                                    fullyCollapsed = pickerMotionContainer.progress == 1.0f
+                                    pickerMotionContainer.transitionToState(R.id.secondary)
+                                },
+                            )
+                        }
                     }
-                }
-            },
-            navigateToWallpaperCategoriesScreen = { _ ->
-                switchFragment(
-                    CategoriesFragment.newInstance(
-                        destinationScreen =
-                            customizationPickerViewModel.selectedPreviewScreen.value,
-                        wallpaperLaunchSource = arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "",
-                    )
-                )
-            },
-            navigateToMoreLockScreenSettingsActivity = {
-                activity?.startActivity(Intent(Settings.ACTION_LOCKSCREEN_SETTINGS))
-            },
-            navigateToColorContrastSettingsActivity = {
-                activity?.startActivity(
-                    Intent(Settings.ACTION_ACCESSIBILITY_COLOR_CONTRAST_SETTINGS)
-                )
-            },
-            navigateToLockScreenNotificationsSettingsActivity = {
-                activity?.startActivity(Intent(Settings.ACTION_LOCKSCREEN_NOTIFICATIONS_SETTINGS))
-            },
-            navigateToPreviewScreen = { wallpaperModel, setEntryPoint ->
-                persistentWallpaperModelRepository.setWallpaperModel(wallpaperModel)
-                ActivityUtils.startWallpaperPreviewActivity(
-                    activity = requireActivity(),
-                    isCreativeCategories = false,
-                    shouldNavigateToExtendedWallpaperEffects = false,
-                    isViewAsHome = !isDesktopUi,
-                    requestCode =
-                        CustomizationPickerActivity.VIEW_ONLY_PREVIEW_WALLPAPER_REQUEST_CODE,
-                    isMultiPanesEnabled = multiPanesChecker.isMultiPanesEnabled(requireContext()),
-                    setWallpaperEntryPoint = setEntryPoint,
-                    wallpaperLaunchSource = arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "",
-                    startIntentOnLaunch = null,
-                )
-            },
-            navigateToPackThemeActivity = { intent -> context?.startActivity(intent) },
-            navigateToScreenSaverSettingsActivity = {
-                activity?.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS))
-            },
-            navigateToWallpaperCollectionScreen = { categoryModel, categoryType ->
-                if (BaseFlags.get(requireContext()).isWallpapersFragmentEnabled()) {
-                    categoryWallpapersRepository.setSelectedCategory(category = categoryModel)
-                    switchFragment(CategoryWallpapersFragment())
-                } else {
+                },
+                navigateToWallpaperCategoriesScreen = { _ ->
                     switchFragment(
-                        individualPickerFactory.getIndividualPickerInstance(
-                            categoryModel.commonCategoryData.collectionId,
-                            categoryType,
-                            customizationPickerViewModel.selectedPreviewScreen.value,
-                        )
-                    )
-                }
-            },
-            navigateToExtendedWallpaperEffects = {
-                if (BaseFlags.get(pickerMotionContainer.context).isPhotoPickerEnabled()) {
-                    switchFragment(
-                        PhotoPickerFragment.newInstance(
-                            shouldNavigateToExtendedWallpaperEffects = true,
+                        CategoriesFragment.newInstance(
+                            destinationScreen =
+                                customizationPickerViewModel.selectedPreviewScreen.value,
                             wallpaperLaunchSource =
                                 arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "",
                         )
                     )
-                } else {
-                    myPhotosStarterImpl.requestCustomPhotoPicker(
-                        object : MyPhotosStarter.PermissionChangedListener {
-                            override fun onPermissionsGranted() {}
-
-                            override fun onPermissionsDenied(dontAskAgain: Boolean) {}
-                        },
-                        requireActivity(),
-                        extendedWallpaperEffectsLauncher,
+                },
+                navigateToMoreLockScreenSettingsActivity = {
+                    activity?.startActivity(Intent(Settings.ACTION_LOCKSCREEN_SETTINGS))
+                },
+                navigateToColorContrastSettingsActivity = {
+                    activity?.startActivity(
+                        Intent(Settings.ACTION_ACCESSIBILITY_COLOR_CONTRAST_SETTINGS)
                     )
-                }
-            },
-            packThemeSuggestedChip = packThemeSuggestedChip,
-            packThemeSuggestedEntryBinder = packThemeSuggestedEntryBinder,
-            curatedPhotosTimeUtil = curatedPhotosTimeUtil,
-            userEventLogger = userEventLogger,
-            iconStyleViewUtil = iconStyleViewUtil,
-            clockEditorlauncher = clockEditorLauncher,
-        )
+                },
+                navigateToLockScreenNotificationsSettingsActivity = {
+                    activity?.startActivity(
+                        Intent(Settings.ACTION_LOCKSCREEN_NOTIFICATIONS_SETTINGS)
+                    )
+                },
+                navigateToPreviewScreen = { wallpaperModel, setEntryPoint ->
+                    persistentWallpaperModelRepository.setWallpaperModel(wallpaperModel)
+                    ActivityUtils.startWallpaperPreviewActivity(
+                        activity = requireActivity(),
+                        isCreativeCategories = false,
+                        shouldNavigateToExtendedWallpaperEffects = false,
+                        isViewAsHome = !isDesktopUi,
+                        requestCode =
+                            CustomizationPickerActivity.VIEW_ONLY_PREVIEW_WALLPAPER_REQUEST_CODE,
+                        isMultiPanesEnabled =
+                            multiPanesChecker.isMultiPanesEnabled(requireContext()),
+                        setWallpaperEntryPoint = setEntryPoint,
+                        wallpaperLaunchSource = arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "",
+                        startIntentOnLaunch = null,
+                    )
+                },
+                navigateToPackThemeActivity = { intent -> context?.startActivity(intent) },
+                navigateToScreenSaverSettingsActivity = {
+                    activity?.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS))
+                },
+                navigateToWallpaperCollectionScreen = { categoryModel, categoryType ->
+                    if (BaseFlags.get(requireContext()).isWallpapersFragmentEnabled()) {
+                        categoryWallpapersRepository.setSelectedCategory(category = categoryModel)
+                        switchFragment(CategoryWallpapersFragment())
+                    } else {
+                        switchFragment(
+                            individualPickerFactory.getIndividualPickerInstance(
+                                categoryModel.commonCategoryData.collectionId,
+                                categoryType,
+                                customizationPickerViewModel.selectedPreviewScreen.value,
+                            )
+                        )
+                    }
+                },
+                navigateToExtendedWallpaperEffects = {
+                    if (BaseFlags.get(pickerMotionContainer.context).isPhotoPickerEnabled()) {
+                        switchFragment(
+                            PhotoPickerFragment.newInstance(
+                                shouldNavigateToExtendedWallpaperEffects = true,
+                                wallpaperLaunchSource =
+                                    arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "",
+                            )
+                        )
+                    } else {
+                        myPhotosStarterImpl.requestCustomPhotoPicker(
+                            object : MyPhotosStarter.PermissionChangedListener {
+                                override fun onPermissionsGranted() {}
+
+                                override fun onPermissionsDenied(dontAskAgain: Boolean) {}
+                            },
+                            requireActivity(),
+                            extendedWallpaperEffectsLauncher,
+                        )
+                    }
+                },
+                packThemeSuggestedChip = packThemeSuggestedChip,
+                packThemeSuggestedEntryBinder = packThemeSuggestedEntryBinder,
+                curatedPhotosTimeUtil = curatedPhotosTimeUtil,
+                userEventLogger = userEventLogger,
+                iconStyleViewUtil = iconStyleViewUtil,
+                clockEditorlauncher = clockEditorLauncher,
+            )
 
         customizationOptionsBinder.bindDiscardChangesDialog(
             customizationOptionsViewModel =
@@ -944,7 +950,8 @@ class CustomizationPickerFragment :
             //   WallpaperConnectionUtils.
             mainScope.launch { wallpaperConnectionUtils.disconnectAll() }
         }
-
+        customizationPickerBinding?.onDestroy()
+        customizationPickerBinding = null
         super.onDestroyView()
         onBackPressedCallback?.remove()
     }

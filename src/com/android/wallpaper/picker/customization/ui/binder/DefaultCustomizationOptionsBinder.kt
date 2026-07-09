@@ -31,6 +31,7 @@ import com.android.customization.picker.icon.ui.util.IconStyleViewUtil
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.Screen
+import com.android.wallpaper.picker.customization.ui.binder.CustomizationOptionsBinder.CustomizationOptionsBinding
 import com.android.wallpaper.picker.customization.ui.util.CustomizationOptionUtil.CustomizationOption
 import com.android.wallpaper.picker.customization.ui.util.DefaultCustomizationOptionUtil
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
@@ -61,7 +62,7 @@ class DefaultCustomizationOptionsBinder @Inject constructor() : CustomizationOpt
         navigateToScreenSaverSettingsActivity: () -> Unit,
         iconStyleViewUtil: IconStyleViewUtil,
         clockEditorlauncher: ActivityResultLauncher<Intent>?,
-    ) {
+    ): CustomizationOptionsBinding {
         val isPromoUi = BaseFlags.get(view.context).isPromoUi()
         if (isPromoUi) {
             val optionLockWallpapers: View =
@@ -83,6 +84,11 @@ class DefaultCustomizationOptionsBinder @Inject constructor() : CustomizationOpt
                     .second
             optionHomeWallpapers.setOnClickListener {
                 navigateToWallpaperCategoriesScreen.invoke(Screen.HOME_SCREEN)
+            }
+        }
+        return object : CustomizationOptionsBinding {
+            override fun onDestroy() {
+                // Do nothing intended
             }
         }
     }
