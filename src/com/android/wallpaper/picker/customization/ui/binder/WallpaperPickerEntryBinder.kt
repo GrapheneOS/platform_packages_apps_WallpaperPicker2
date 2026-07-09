@@ -177,6 +177,17 @@ object WallpaperPickerEntryBinder {
             lifecycleOwner = lifecycleOwner,
         )
 
+        view.moreWallpapersButton.background?.let { background ->
+            ColorUpdateBinder.bind(
+                setColor = { color ->
+                    DrawableCompat.setTint(DrawableCompat.wrap(background), color)
+                },
+                color = colorUpdateViewModel.colorSurfaceContainer,
+                shouldAnimate = isOnMainScreen,
+                lifecycleOwner = lifecycleOwner,
+            )
+        }
+
         ColorUpdateBinder.bind(
             setColor = { color -> view.suggestedPhotosText.setTextColor(color) },
             color = colorUpdateViewModel.colorSecondary,
