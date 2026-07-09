@@ -60,7 +60,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -131,7 +130,6 @@ fun ContentScope.SmallWallpaperPreviewScene(
 ) {
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
     val systemBarPadding: PaddingValues = WindowInsets.systemBars.asPaddingValues()
-    val context = LocalContext.current
 
     // Sync view model's smallPreviewSelectedTab with the pager state
     when (pagerState.currentPage) {
@@ -145,8 +143,12 @@ fun ContentScope.SmallWallpaperPreviewScene(
     /** [EFFECTS] */
     val isEffectsButtonVisible: Boolean by
         actionsViewModel.isEffectsVisible.collectAsStateWithLifecycle(false)
-    val onEffectsButtonClicked: ((ActivityResultLauncher<Intent>) -> Unit)? by
+    val onEffectsButtonClicked: (() -> Unit)? by
         actionsViewModel.onEffectsClicked2.collectAsStateWithLifecycle(null)
+    val isExtendedEffectButtonVisible: Boolean by
+        actionsViewModel.isExtendedEffectVisible.collectAsStateWithLifecycle(false)
+    val onExtendedEffectButtonClicked: ((launcher: ActivityResultLauncher<Intent>) -> Unit)? by
+        actionsViewModel.onExtendedEffectClicked.collectAsStateWithLifecycle(null)
     /** [INFORMATION] */
     val isInformationButtonVisible: Boolean by
         actionsViewModel.isInformationVisible.collectAsStateWithLifecycle(false)
@@ -184,6 +186,14 @@ fun ContentScope.SmallWallpaperPreviewScene(
 
     val isApplyWallpaperProgressDialogVisible: Boolean by
         viewModel.isSetWallpaperProgressBarVisible.collectAsStateWithLifecycle(false)
+
+    fun resetPreviewReady() {
+        Screen.entries.forEach { screen ->
+            DeviceDisplayType.entries.forEach { deviceDisplayType ->
+                viewModel.setPreviewReady2(PreviewTarget(screen, deviceDisplayType), false)
+            }
+        }
+    }
 
     Column {
         // Status bar space to avoid the top toolbar overlapping with the status bar.
@@ -251,16 +261,17 @@ fun ContentScope.SmallWallpaperPreviewScene(
                 ActionButtonWithLabel(
                     iconDrawableRes = R.drawable.ic_effect,
                     labelRes = R.string.tab_effects,
+                    onClick = { onEffectsButtonClicked?.invoke() },
+                )
+            } else if (isExtendedEffectButtonVisible) {
+                ActionButtonWithLabel(
+                    iconDrawableRes = R.drawable.ic_effect,
+                    labelRes = R.string.tab_effects,
                     onClick = {
-                        Screen.entries.forEach { screen ->
-                            DeviceDisplayType.entries.forEach { deviceDisplayType ->
-                                viewModel.setPreviewReady2(
-                                    PreviewTarget(screen, deviceDisplayType),
-                                    false,
-                                )
-                            }
-                        }
-                        onEffectsButtonClicked?.invoke(extendedWallpaperEffectActivityLauncher)
+                        resetPreviewReady()
+                        onExtendedEffectButtonClicked?.invoke(
+                            extendedWallpaperEffectActivityLauncher
+                        )
                     },
                 )
             }
