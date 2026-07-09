@@ -234,6 +234,11 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
     private val wallpaperPreviewViewModel by activityViewModels<WallpaperPreviewViewModel>()
 
     private var previewBindings: List<PreviewBinder.PreviewBinding>? = null
+    private val isDesktopUi: Boolean by lazy {
+        val context = requireContext()
+        BaseFlags.get(context).isDesktopStreamlineEnabled() &&
+            BaseFlags.get(context).shouldShowDesktopUi(context)
+    }
 
     private val shareActivityResultLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
@@ -541,15 +546,6 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
             // The order of the scene here matters. During transitions the first defined scene will
             // be drawn below the second, scene, which will be drawn below the third one, etc.
             scene(Scenes.SmallPreview) {
-                val context = requireContext()
-                val isWallpaperApplied by
-                    wallpaperPreviewViewModel.isWallpaperApplied.collectAsStateWithLifecycle(false)
-                val isDesktopUi =
-                    remember(isWallpaperApplied) {
-                        BaseFlags.get(context).isDesktopStreamlineEnabled() &&
-                            BaseFlags.get(context).shouldShowDesktopUi(context) &&
-                            isWallpaperApplied
-                    }
                 if (isDesktopUi) {
                     DesktopPreviewScene(
                         viewModel = wallpaperPreviewViewModel,
