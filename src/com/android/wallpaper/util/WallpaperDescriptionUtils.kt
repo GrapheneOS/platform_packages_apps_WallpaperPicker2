@@ -36,7 +36,6 @@ import com.android.wallpaper.picker.data.CommonWallpaperData
 import com.android.wallpaper.picker.data.Destination
 import com.android.wallpaper.picker.data.LiveWallpaperData
 import com.android.wallpaper.picker.data.WallpaperId
-import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.StaticWallpaperModel
 import com.android.wallpaper.util.WallpaperDescriptionUtils.Companion.updateMetadata
@@ -206,7 +205,7 @@ fun WallpaperDescription.toLiveWallpaperModel(context: Context): LiveWallpaperMo
     val wallpaperInfo: WallpaperInfo
     try {
         wallpaperInfo = WallpaperDescriptionUtils.createWallpaperInfoFromDescription(context, this)
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         Log.e(
             WallpaperDescriptionUtils.TAG,
             "WallpaperDescription.toLiveWallpaperModel: failed to create WallpaperInfo",
@@ -214,9 +213,7 @@ fun WallpaperDescription.toLiveWallpaperModel(context: Context): LiveWallpaperMo
         return null
     }
 
-    val uniqueId: String = WallpaperDescriptionUtils.getUniqueId(this.content) ?: ""
-
-    val wallpaperId: WallpaperId =
+    val wallpaperId =
         WallpaperId(
             componentName = this.component!!,
             uniqueId =
@@ -227,14 +224,15 @@ fun WallpaperDescription.toLiveWallpaperModel(context: Context): LiveWallpaperMo
             collectionId = "image_wallpapers",
         )
     val destination: Destination = Destination.NOT_APPLIED
-    return WallpaperModel.LiveWallpaperModel(
+    val title = this.title?.toString()
+    return LiveWallpaperModel(
         commonWallpaperData =
             CommonWallpaperData(
                 id = wallpaperId,
-                title = this.title.toString(),
-                // Attributions is not recoverable from the WallpaperDescription.
+                title = title,
+                // Attributions are not recoverable from the WallpaperDescription.
                 attributions =
-                    listOf(this.title.toString()) +
+                    listOf(title ?: "") +
                         this.description.map { description -> description.toString() },
                 exploreActionUrl = this.contextUri?.toString(),
                 thumbAsset = LiveWallpaperThumbAsset(context, wallpaperInfo),
@@ -258,7 +256,7 @@ fun WallpaperDescription.toLiveWallpaperModel(context: Context): LiveWallpaperMo
                         context,
                         this.component!!,
                     ),
-                // WallpaperDescriptionUtils.getEffects() does not work for thie field as the key is
+                // WallpaperDescriptionUtils.getEffects() does not work for this field as the key is
                 // different.
                 effectNames = this.content.getString("EffectName") ?: "",
                 contextDescription = this.contextDescription,
