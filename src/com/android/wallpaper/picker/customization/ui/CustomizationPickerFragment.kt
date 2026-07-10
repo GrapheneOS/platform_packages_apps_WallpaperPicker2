@@ -55,6 +55,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.transition.Transition
 import com.android.customization.picker.clock.ui.view.ClockViewFactory
 import com.android.customization.picker.icon.ui.util.IconStyleViewUtil
+import com.android.settingslib.activityembedding.ActivityEmbeddingUtils
 import com.android.systemui.customization.clocks.utils.ViewUtils.animateToAlpha
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
@@ -973,8 +974,8 @@ class CustomizationPickerFragment :
         )
 
         // The navButton (close button) should be visible on a customization option screen.
-        // When on the main screen, the nav button (back button) is hidden for large screen devices
-        // with multi-pane layouts.
+        // When on the main screen, the nav button (back button) is hidden when the activity
+        // is embedded in two-pane mode inside Settings.
         viewLifecycleOwner.lifecycleScope.launch {
             customizationPickerViewModel.customizationOptionsViewModel.selectedOption.collect {
                 selectedOption ->
@@ -982,8 +983,7 @@ class CustomizationPickerFragment :
                     if (selectedOption != null) {
                         true
                     } else {
-                        !(multiPanesChecker.isMultiPanesEnabled(requireContext()) &&
-                            displayUtils.isLargeScreenOrUnfoldedDisplay(requireContext()))
+                        !ActivityEmbeddingUtils.isActivityEmbedded(requireActivity())
                     }
             }
         }
