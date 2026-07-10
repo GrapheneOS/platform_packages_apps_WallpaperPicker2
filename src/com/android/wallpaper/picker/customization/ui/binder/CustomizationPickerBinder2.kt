@@ -83,6 +83,7 @@ object CustomizationPickerBinder2 {
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
         navigateToExtendedWallpaperEffects: (() -> Unit)?,
         clockEditorlauncher: ActivityResultLauncher<Intent>?,
+        quickAffordancePickerLauncher: ActivityResultLauncher<Intent>? = null,
         packThemeSuggestedChip: PackThemeSuggestedChip?,
         packThemeSuggestedEntryBinder: PackThemeSuggestedEntryBinder,
         curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
@@ -187,6 +188,7 @@ object CustomizationPickerBinder2 {
                 navigateToScreenSaverSettingsActivity,
                 iconStyleViewUtil,
                 clockEditorlauncher,
+                quickAffordancePickerLauncher,
             )
 
         return object : CustomizationPickerBinding {

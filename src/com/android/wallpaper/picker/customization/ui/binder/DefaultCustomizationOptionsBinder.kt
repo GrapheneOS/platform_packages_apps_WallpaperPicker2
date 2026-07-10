@@ -62,6 +62,7 @@ class DefaultCustomizationOptionsBinder @Inject constructor() : CustomizationOpt
         navigateToScreenSaverSettingsActivity: () -> Unit,
         iconStyleViewUtil: IconStyleViewUtil,
         clockEditorlauncher: ActivityResultLauncher<Intent>?,
+        quickAffordancePickerLauncher: ActivityResultLauncher<Intent>?,
     ): CustomizationOptionsBinding {
         val isPromoUi = BaseFlags.get(view.context).isPromoUi()
         if (isPromoUi) {
