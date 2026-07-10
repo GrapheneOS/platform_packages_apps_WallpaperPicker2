@@ -30,6 +30,7 @@ import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFEREN
 import com.android.wallpaper.picker.common.preview.data.repository.PersistentWallpaperModelRepository
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.data.WallpaperModel
+import com.android.wallpaper.picker.network.domain.NetworkStatusInteractor
 import com.android.wallpaper.picker.wallpapers.domain.interactor.CategoryWallpapersInteractor
 import com.android.wallpaper.util.LaunchSourceUtils.WALLPAPER_LAUNCH_SOURCE
 import com.android.wallpaper.util.WallpaperAppliedStatusChecker
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
@@ -57,11 +59,19 @@ constructor(
     private val wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker,
     private val baseFlags: BaseFlags,
     private val directSetWallpaperUtils: DirectSetWallpaperUtils,
+    private val networkStatusInteractor: NetworkStatusInteractor,
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     val launchSource: String? = savedStateHandle[WALLPAPER_LAUNCH_SOURCE]
+
+    val isConnectionObtained: Flow<Boolean> =
+        if (baseFlags.shouldShowDesktopUi(context)) {
+            networkStatusInteractor.isConnectionObtained
+        } else {
+            emptyFlow()
+        }
 
     private val _navigateToPreview = Channel<WallpaperModel>(Channel.BUFFERED)
     val navigateToPreview: Flow<WallpaperModel> = _navigateToPreview.receiveAsFlow()

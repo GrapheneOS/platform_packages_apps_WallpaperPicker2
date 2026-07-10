@@ -27,6 +27,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
@@ -83,6 +86,29 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
                     viewModel.networkPreference.collectAsStateWithLifecycle(
                         NETWORK_PREFERENCE_WIFI_ONLY
                     )
+
+                val isConnectionObtained by
+                    viewModel.isConnectionObtained.collectAsStateWithLifecycle(null)
+                // Record the initial network connection state when entering the screen or rotating.
+                // We only pop the backstack when the live connection state actually transitions to
+                // a new state relative to initialConnectionState.
+                var initialConnectionState by rememberSaveable { mutableStateOf<Boolean?>(null) }
+                LaunchedEffect(isConnectionObtained) {
+                    val currentState = isConnectionObtained
+                    if (currentState != null) {
+                        if (initialConnectionState == null) {
+                            initialConnectionState = currentState
+                        } else if (currentState != initialConnectionState) {
+                            initialConnectionState = currentState
+                            // Pop a single step (`parentFragmentManager.popBackStack()`) when
+                            // connection tate changes so we return directly to `CategoriesFragment`
+                            // (categories view) right underneath to trigger category refresh or
+                            // purge.
+                            parentFragmentManager.popBackStack()
+                        }
+                    }
+                }
+
                 val launcher =
                     rememberLauncherForActivityResult(
                         contract = ActivityResultContracts.StartActivityForResult()
