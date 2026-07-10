@@ -96,14 +96,6 @@ class CustomizationPickerActivity :
         super.onCreate(savedInstanceState)
         enforcePortraitForHandheldAndFoldedDisplay()
 
-        if (
-            BaseFlags.get(applicationContext).isAiClocksEnabled() &&
-                BaseFlags.get(applicationContext).isAiClocksSuggestion()
-        ) {
-            // Start wallpaper analysis on app startup.
-            wallpaperAnalysisHelper.get().analyzeWallpaperOnStartup(applicationContext)
-        }
-
         DailyLoggingAlarmScheduler.setAlarm(applicationContext)
 
         if (intent != null) {
