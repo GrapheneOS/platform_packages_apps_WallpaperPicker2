@@ -550,13 +550,13 @@ constructor(
                 extendedWallpaperIntent.resolveActivityInfo(context.packageManager, 0) != null
         }
 
+    val isExtendedEffectVisible: Flow<Boolean> = isExtendedEffectAvailable
+
     val isEffectsVisible: Flow<Boolean> =
-        combine(
-            imageEffectFloatingSheetViewModel,
-            creativeEffectFloatingSheetViewModel,
-            isExtendedEffectAvailable,
-        ) { imageEffect, creativeEffect, isExtendedEffect ->
-            isExtendedEffect || imageEffect != null || creativeEffect != null
+        combine(imageEffectFloatingSheetViewModel, creativeEffectFloatingSheetViewModel) {
+            imageEffect,
+            creativeEffect ->
+            imageEffect != null || creativeEffect != null
         }
 
     val previewConfig: Flow<PreviewConfigModel?> =
@@ -600,32 +600,34 @@ constructor(
             }
         }
 
-    val onEffectsClicked2: Flow<((ActivityResultLauncher<Intent>) -> Unit)?> =
-        combine(
-            isEffectsVisible,
-            isEffectsChecked,
-            isExtendedEffectAvailable,
-            previewActionsInteractor.wallpaperModel.filterNotNull(),
-        ) { isVisible, isChecked, extendedEffectAvailable, wallpaper ->
+    val onEffectsClicked2: Flow<(() -> Unit)?> =
+        combine(isEffectsVisible, isEffectsChecked) { isVisible, isChecked ->
             if (isVisible) {
-                if (extendedEffectAvailable) {
-                    // Could be static wallpaper with uri or actual extended effect wallpaper
-                    { launcher ->
-                        mainScope.launch {
-                            ExtendedWallpaperEffectsUtils.startExtendedWallpaperEffects2(
-                                wallpaper,
-                                launcher,
-                                context,
-                                liveWallpaperConnectionUtils.get(),
-                            )
-                        }
+                {
+                    if (!isChecked) {
+                        uncheckAllOthersExcept(EFFECTS)
                     }
-                } else {
-                    fun(_: ActivityResultLauncher<Intent>) {
-                        if (!isChecked) {
-                            uncheckAllOthersExcept(EFFECTS)
-                        }
-                        _isEffectsChecked.value = !isChecked
+                    _isEffectsChecked.value = !isChecked
+                }
+            } else {
+                null
+            }
+        }
+
+    val onExtendedEffectClicked: Flow<((ActivityResultLauncher<Intent>) -> Unit)?> =
+        combine(isExtendedEffectVisible, previewActionsInteractor.wallpaperModel.filterNotNull()) {
+            isVisible,
+            wallpaper ->
+            if (isVisible) {
+                // Could be static wallpaper with uri or actual extended effect wallpaper
+                { launcher ->
+                    mainScope.launch {
+                        ExtendedWallpaperEffectsUtils.startExtendedWallpaperEffects2(
+                            wallpaper,
+                            launcher,
+                            context,
+                            liveWallpaperConnectionUtils.get(),
+                        )
                     }
                 }
             } else {
