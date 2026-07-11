@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.yield
 
 /**
  * This is fake [CategoryWallpapersInteractor] implementation to enable testing lower level classes
@@ -192,6 +193,7 @@ constructor(private val wallpaperRepository: WallpaperRepository) : CategoryWall
 
     override suspend fun setWallpaperDirectly(wallpaperModel: WallpaperModel): Boolean {
         lastDirectSetWallpaper = wallpaperModel
+        yield()
         return setWallpaperDirectlyResult
     }
 }

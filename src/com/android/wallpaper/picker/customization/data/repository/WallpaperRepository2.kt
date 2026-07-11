@@ -23,6 +23,7 @@ import com.android.wallpaper.module.WallpaperPreferences
 import com.android.wallpaper.picker.broadcast.BroadcastDispatcher
 import com.android.wallpaper.picker.customization.data.content.WallpaperClient
 import com.android.wallpaper.picker.di.modules.BackgroundDispatcher
+import com.android.wallpaper.util.WallpaperAnalysisHelper
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
@@ -50,6 +51,7 @@ constructor(
     broadcastDispatcher: BroadcastDispatcher,
     @BackgroundDispatcher private val backgroundDispatcher: CoroutineDispatcher,
     private val preferences: WallpaperPreferences,
+    private val wallpaperAnalysisHelper: WallpaperAnalysisHelper,
 ) {
     private val wallpaperChanged =
         broadcastDispatcher.broadcastFlow(IntentFilter(Intent.ACTION_WALLPAPER_CHANGED)).onStart {
@@ -58,8 +60,12 @@ constructor(
 
     val currentWallpaperModels =
         wallpaperChanged
-            // Turn forceRefresh on to ensure creative wallpapers are updated
-            .map { client.getCurrentWallpaperModels(forceRefresh = true) }
+            .map {
+                // Every time when there is a wallpaper update, analyze the wallpaper.
+                wallpaperAnalysisHelper.analyzeWallpaper()
+                // Turn forceRefresh on to ensure creative wallpapers are updated
+                client.getCurrentWallpaperModels(forceRefresh = true)
+            }
             .flowOn(backgroundDispatcher)
             .shareIn(scope = scope, started = SharingStarted.WhileSubscribed(), replay = 1)
 

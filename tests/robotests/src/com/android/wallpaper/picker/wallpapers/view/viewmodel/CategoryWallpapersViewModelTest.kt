@@ -37,6 +37,7 @@ import com.android.wallpaper.picker.common.preview.data.repository.PersistentWal
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.data.CreativeWallpaperData
+import com.android.wallpaper.picker.network.domain.NetworkStatusInteractor
 import com.android.wallpaper.picker.preview.PreviewTestActivity
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersItemViewModel
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersViewModel
@@ -55,6 +56,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -89,6 +91,7 @@ class CategoryWallpapersViewModelTest {
     @Inject lateinit var wallpaperPreferences: WallpaperPreferences
     @Inject lateinit var wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker
     @Inject lateinit var wallpaperRepository: WallpaperRepository
+    @Inject lateinit var networkStatusInteractor: NetworkStatusInteractor
 
     private val fakeDirectSetWallpaperUtils =
         FakeDirectSetWallpaperUtils().apply { isDirectSetEnabled = true }
@@ -614,6 +617,7 @@ class CategoryWallpapersViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 baseFlags = testBaseFlags,
                 directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
+                networkStatusInteractor = networkStatusInteractor,
                 savedStateHandle = SavedStateHandle(),
                 context = appContext,
             )
@@ -639,6 +643,8 @@ class CategoryWallpapersViewModelTest {
         assertThat(onClick).isNotNull()
 
         // 4. Click the thumbnail
+        val applyingStates = mutableListOf<Boolean>()
+        val job = launch { testViewModel.isWallpaperApplying.collect { applyingStates.add(it) } }
         onClick?.invoke()
         advanceUntilIdle()
 
@@ -653,6 +659,10 @@ class CategoryWallpapersViewModelTest {
 
         // 6. Verify the phone preview flow was NOT triggered
         assertWithMessage("Navigate to preview event").that(navigateToPreview()).isNull()
+
+        // Verify applying states
+        assertThat(applyingStates).containsExactly(false, true, false).inOrder()
+        job.cancel()
     }
 
     @Test
@@ -670,6 +680,7 @@ class CategoryWallpapersViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 baseFlags = testBaseFlags,
                 directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
+                networkStatusInteractor = networkStatusInteractor,
                 savedStateHandle = SavedStateHandle(),
                 context = appContext,
             )
@@ -733,6 +744,7 @@ class CategoryWallpapersViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 baseFlags = testBaseFlags,
                 directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
+                networkStatusInteractor = networkStatusInteractor,
                 savedStateHandle = SavedStateHandle(),
                 context = appContext,
             )
@@ -795,6 +807,7 @@ class CategoryWallpapersViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 baseFlags = testBaseFlags,
                 directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
+                networkStatusInteractor = networkStatusInteractor,
                 savedStateHandle = SavedStateHandle(),
                 context = appContext,
             )

@@ -16,7 +16,6 @@
 
 package com.android.wallpaper.util
 
-import android.content.Context
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -25,11 +24,11 @@ import javax.inject.Singleton
  * WallpaperAnalyzerService.
  */
 interface WallpaperAnalysisHelper {
-    fun analyzeWallpaperOnStartup(context: Context)
+    fun analyzeWallpaper()
 }
 
 /** Default implementation of [WallpaperAnalysisHelper] that does nothing. */
 @Singleton
 class DefaultWallpaperAnalysisHelper @Inject constructor() : WallpaperAnalysisHelper {
-    override fun analyzeWallpaperOnStartup(context: Context) {}
+    override fun analyzeWallpaper() {}
 }

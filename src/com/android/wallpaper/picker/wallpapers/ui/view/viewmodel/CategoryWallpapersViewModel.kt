@@ -30,6 +30,7 @@ import com.android.wallpaper.model.WallpaperRotationInitializer.NETWORK_PREFEREN
 import com.android.wallpaper.picker.common.preview.data.repository.PersistentWallpaperModelRepository
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.data.WallpaperModel
+import com.android.wallpaper.picker.network.domain.NetworkStatusInteractor
 import com.android.wallpaper.picker.wallpapers.domain.interactor.CategoryWallpapersInteractor
 import com.android.wallpaper.util.LaunchSourceUtils.WALLPAPER_LAUNCH_SOURCE
 import com.android.wallpaper.util.WallpaperAppliedStatusChecker
@@ -40,7 +41,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
@@ -57,11 +60,19 @@ constructor(
     private val wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker,
     private val baseFlags: BaseFlags,
     private val directSetWallpaperUtils: DirectSetWallpaperUtils,
+    private val networkStatusInteractor: NetworkStatusInteractor,
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     val launchSource: String? = savedStateHandle[WALLPAPER_LAUNCH_SOURCE]
+
+    val isConnectionObtained: Flow<Boolean> =
+        if (baseFlags.shouldShowDesktopUi(context)) {
+            networkStatusInteractor.isConnectionObtained
+        } else {
+            emptyFlow()
+        }
 
     private val _navigateToPreview = Channel<WallpaperModel>(Channel.BUFFERED)
     val navigateToPreview: Flow<WallpaperModel> = _navigateToPreview.receiveAsFlow()
@@ -268,6 +279,9 @@ constructor(
     val categoryWallpapersIsLoading: Flow<Boolean> =
         categoryWallpapersInteractor.isWallpapersFetching
 
+    private val _isWallpaperApplying = MutableStateFlow(false)
+    val isWallpaperApplying: StateFlow<Boolean> = _isWallpaperApplying.asStateFlow()
+
     override fun onCleared() {
         super.onCleared()
         categoryWallpapersInteractor.clearSelectedCategory()
@@ -326,21 +340,26 @@ constructor(
                     directSetWallpaperUtils.shouldDirectSet(wallpaperModel) &&
                     !wallpaperAppliedStatusChecker.isApplied(wallpaperModel)
             ) {
-                val success = categoryWallpapersInteractor.setWallpaperDirectly(wallpaperModel)
-                if (success) {
-                    Toast.makeText(
-                            context,
-                            R.string.wallpaper_set_successfully_message,
-                            Toast.LENGTH_SHORT,
-                        )
-                        .show()
-                } else {
-                    Toast.makeText(
-                            context,
-                            R.string.set_wallpaper_error_message,
-                            Toast.LENGTH_SHORT,
-                        )
-                        .show()
+                _isWallpaperApplying.value = true
+                try {
+                    val success = categoryWallpapersInteractor.setWallpaperDirectly(wallpaperModel)
+                    if (success) {
+                        Toast.makeText(
+                                context,
+                                R.string.wallpaper_set_successfully_message,
+                                Toast.LENGTH_SHORT,
+                            )
+                            .show()
+                    } else {
+                        Toast.makeText(
+                                context,
+                                R.string.set_wallpaper_error_message,
+                                Toast.LENGTH_SHORT,
+                            )
+                            .show()
+                    }
+                } finally {
+                    _isWallpaperApplying.value = false
                 }
             } else {
                 _navigateToPreview.send(wallpaperModel)

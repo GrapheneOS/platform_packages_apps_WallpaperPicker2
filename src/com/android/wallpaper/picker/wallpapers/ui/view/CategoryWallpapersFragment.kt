@@ -27,9 +27,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.Dialog
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -46,6 +50,7 @@ import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity.Companion.CUSTOMIZATION_PICKER_FRAGMENT_TAG
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerFragment
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity
+import com.android.wallpaper.picker.preview.ui.view.ApplyWallpaperProgressDialog
 import com.android.wallpaper.picker.wallpapers.ui.view.compose.LoadingSpinner
 import com.android.wallpaper.picker.wallpapers.ui.view.compose.WallpapersScreenContent
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersViewModel
@@ -73,6 +78,9 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
                 val areWallpapersLoading by
                     viewModel.categoryWallpapersIsLoading.collectAsStateWithLifecycle(true)
 
+                val isWallpaperApplying by
+                    viewModel.isWallpaperApplying.collectAsStateWithLifecycle(false)
+
                 val isRotationDialogShowing by
                     viewModel.showRotationDialog.collectAsStateWithLifecycle(false)
 
@@ -83,6 +91,29 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
                     viewModel.networkPreference.collectAsStateWithLifecycle(
                         NETWORK_PREFERENCE_WIFI_ONLY
                     )
+
+                val isConnectionObtained by
+                    viewModel.isConnectionObtained.collectAsStateWithLifecycle(null)
+                // Record the initial network connection state when entering the screen or rotating.
+                // We only pop the backstack when the live connection state actually transitions to
+                // a new state relative to initialConnectionState.
+                var initialConnectionState by rememberSaveable { mutableStateOf<Boolean?>(null) }
+                LaunchedEffect(isConnectionObtained) {
+                    val currentState = isConnectionObtained
+                    if (currentState != null) {
+                        if (initialConnectionState == null) {
+                            initialConnectionState = currentState
+                        } else if (currentState != initialConnectionState) {
+                            initialConnectionState = currentState
+                            // Pop a single step (`parentFragmentManager.popBackStack()`) when
+                            // connection tate changes so we return directly to `CategoriesFragment`
+                            // (categories view) right underneath to trigger category refresh or
+                            // purge.
+                            parentFragmentManager.popBackStack()
+                        }
+                    }
+                }
+
                 val launcher =
                     rememberLauncherForActivityResult(
                         contract = ActivityResultContracts.StartActivityForResult()
@@ -134,6 +165,12 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
                             isLoading = areWallpapersLoading,
                             modifier = Modifier.fillMaxSize(),
                         )
+
+                        if (isWallpaperApplying) {
+                            Dialog(onDismissRequest = { /* Prevent dismissal */ }) {
+                                ApplyWallpaperProgressDialog()
+                            }
+                        }
                     }
                 }
             }

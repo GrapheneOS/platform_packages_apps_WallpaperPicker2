@@ -28,6 +28,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Singleton
 open class DefaultNetworkStatusRepository
@@ -43,21 +44,27 @@ constructor(
         _networkStatus.value = networkStatusNotifier.networkStatus
     }
 
-    override fun networkStateFlow(): Flow<Boolean> = callbackFlow {
-        val listener =
-            NetworkStatusNotifier.Listener { status: Int ->
-                Log.i(TAG, "Network status changes: $status")
-                val isConnected = (status == NETWORK_CONNECTED)
-                trySend(isConnected)
-                _networkStatus.value = networkStatusNotifier.networkStatus
+    override fun networkStateFlow(): Flow<Boolean> =
+        callbackFlow {
+                // Emit the current connection status immediately upon subscription so that combined
+                // flows (like `shouldRefreshCategories` in `CategoriesViewModel`) don't block
+                // waiting for an initial emission when re-subscribing.
+                trySend(networkStatusNotifier.networkStatus == NETWORK_CONNECTED)
+                val listener =
+                    NetworkStatusNotifier.Listener { status: Int ->
+                        Log.i(TAG, "Network status changes: $status")
+                        val isConnected = (status == NETWORK_CONNECTED)
+                        trySend(isConnected)
+                        _networkStatus.value = networkStatusNotifier.networkStatus
+                    }
+
+                // Register the listener with the network status notifier
+                networkStatusNotifier.registerListener(listener)
+
+                // Await close and unregister listener to avoid memory leaks
+                awaitClose { networkStatusNotifier.unregisterListener(listener) }
             }
-
-        // Register the listener with the network status notifier
-        networkStatusNotifier.registerListener(listener)
-
-        // Await close and unregister listener to avoid memory leaks
-        awaitClose { networkStatusNotifier.unregisterListener(listener) }
-    }
+            .distinctUntilChanged()
 
     companion object {
         private const val TAG = "DefaultNetworkStatusRepository"

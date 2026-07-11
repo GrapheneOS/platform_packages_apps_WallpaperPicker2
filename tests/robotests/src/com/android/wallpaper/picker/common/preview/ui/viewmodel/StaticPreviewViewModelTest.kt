@@ -37,6 +37,7 @@ import com.android.wallpaper.testing.TestInjector
 import com.android.wallpaper.testing.TestWallpaperPreferences
 import com.android.wallpaper.testing.WallpaperModelTestUtils
 import com.android.wallpaper.testing.collectLastValue
+import com.android.wallpaper.util.DefaultWallpaperAnalysisHelper
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -80,6 +81,7 @@ class StaticPreviewViewModelTest {
     @Inject lateinit var wallpaperPreferences: TestWallpaperPreferences
     @Inject lateinit var wallpaperClient: FakeWallpaperClient
     @Inject lateinit var broadcastDispatcher: BroadcastDispatcher
+    @Inject lateinit var wallpaperAnalysisHelper: DefaultWallpaperAnalysisHelper
 
     @Before
     fun setUp() {
@@ -95,6 +97,7 @@ class StaticPreviewViewModelTest {
                 broadcastDispatcher = broadcastDispatcher,
                 backgroundDispatcher = testDispatcher,
                 preferences = wallpaperPreferences,
+                wallpaperAnalysisHelper = wallpaperAnalysisHelper,
             )
         basePreviewRepository = BasePreviewRepository()
         interactor = BasePreviewInteractor(basePreviewRepository, wallpaperRepository)
