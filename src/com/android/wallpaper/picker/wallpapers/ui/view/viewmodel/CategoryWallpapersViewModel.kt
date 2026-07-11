@@ -41,6 +41,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -278,6 +279,9 @@ constructor(
     val categoryWallpapersIsLoading: Flow<Boolean> =
         categoryWallpapersInteractor.isWallpapersFetching
 
+    private val _isWallpaperApplying = MutableStateFlow(false)
+    val isWallpaperApplying: StateFlow<Boolean> = _isWallpaperApplying.asStateFlow()
+
     override fun onCleared() {
         super.onCleared()
         categoryWallpapersInteractor.clearSelectedCategory()
@@ -336,21 +340,26 @@ constructor(
                     directSetWallpaperUtils.shouldDirectSet(wallpaperModel) &&
                     !wallpaperAppliedStatusChecker.isApplied(wallpaperModel)
             ) {
-                val success = categoryWallpapersInteractor.setWallpaperDirectly(wallpaperModel)
-                if (success) {
-                    Toast.makeText(
-                            context,
-                            R.string.wallpaper_set_successfully_message,
-                            Toast.LENGTH_SHORT,
-                        )
-                        .show()
-                } else {
-                    Toast.makeText(
-                            context,
-                            R.string.set_wallpaper_error_message,
-                            Toast.LENGTH_SHORT,
-                        )
-                        .show()
+                _isWallpaperApplying.value = true
+                try {
+                    val success = categoryWallpapersInteractor.setWallpaperDirectly(wallpaperModel)
+                    if (success) {
+                        Toast.makeText(
+                                context,
+                                R.string.wallpaper_set_successfully_message,
+                                Toast.LENGTH_SHORT,
+                            )
+                            .show()
+                    } else {
+                        Toast.makeText(
+                                context,
+                                R.string.set_wallpaper_error_message,
+                                Toast.LENGTH_SHORT,
+                            )
+                            .show()
+                    }
+                } finally {
+                    _isWallpaperApplying.value = false
                 }
             } else {
                 _navigateToPreview.send(wallpaperModel)

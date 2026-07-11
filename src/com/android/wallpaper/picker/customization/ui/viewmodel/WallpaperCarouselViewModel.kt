@@ -45,7 +45,10 @@ import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -67,6 +70,9 @@ constructor(
         context.resources.getInteger(R.integer.wallpaper_carousel_items_min_count)
     private val _navigationEvents = MutableSharedFlow<NavigationEvent>()
     val navigationEvents = _navigationEvents.asSharedFlow()
+
+    private val _isWallpaperApplying = MutableStateFlow(false)
+    val isWallpaperApplying: StateFlow<Boolean> = _isWallpaperApplying.asStateFlow()
 
     fun refreshCuratedPhotos() {
         curatedPhotosInteractor.refreshContent()
@@ -275,21 +281,26 @@ constructor(
                     directSetWallpaperUtils.shouldDirectSet(wallpaperModel) &&
                     !wallpaperAppliedStatusChecker.isApplied(wallpaperModel)
             ) {
-                val success = wallpaperInteractor.setWallpaperDirectly(wallpaperModel)
-                if (success) {
-                    Toast.makeText(
-                            context,
-                            R.string.wallpaper_set_successfully_message,
-                            Toast.LENGTH_SHORT,
-                        )
-                        .show()
-                } else {
-                    Toast.makeText(
-                            context,
-                            R.string.set_wallpaper_error_message,
-                            Toast.LENGTH_SHORT,
-                        )
-                        .show()
+                _isWallpaperApplying.value = true
+                try {
+                    val success = wallpaperInteractor.setWallpaperDirectly(wallpaperModel)
+                    if (success) {
+                        Toast.makeText(
+                                context,
+                                R.string.wallpaper_set_successfully_message,
+                                Toast.LENGTH_SHORT,
+                            )
+                            .show()
+                    } else {
+                        Toast.makeText(
+                                context,
+                                R.string.set_wallpaper_error_message,
+                                Toast.LENGTH_SHORT,
+                            )
+                            .show()
+                    }
+                } finally {
+                    _isWallpaperApplying.value = false
                 }
             } else {
                 navigateToPreviewScreen(wallpaperModel, categoryType, entryPoint)

@@ -56,6 +56,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -642,6 +643,8 @@ class CategoryWallpapersViewModelTest {
         assertThat(onClick).isNotNull()
 
         // 4. Click the thumbnail
+        val applyingStates = mutableListOf<Boolean>()
+        val job = launch { testViewModel.isWallpaperApplying.collect { applyingStates.add(it) } }
         onClick?.invoke()
         advanceUntilIdle()
 
@@ -656,6 +659,10 @@ class CategoryWallpapersViewModelTest {
 
         // 6. Verify the phone preview flow was NOT triggered
         assertWithMessage("Navigate to preview event").that(navigateToPreview()).isNull()
+
+        // Verify applying states
+        assertThat(applyingStates).containsExactly(false, true, false).inOrder()
+        job.cancel()
     }
 
     @Test

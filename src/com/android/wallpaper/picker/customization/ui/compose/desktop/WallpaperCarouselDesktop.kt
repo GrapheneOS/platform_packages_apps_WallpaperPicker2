@@ -51,10 +51,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
+import com.android.wallpaper.picker.preview.ui.view.ApplyWallpaperProgressDialog
 import com.android.wallpaper.picker.wallpapers.ui.view.compose.LayerListImage
 import com.android.wallpaper.util.CuratedPhotosTimeUtil
 import com.bumptech.glide.Glide
@@ -70,6 +72,7 @@ fun WallpaperCarouselDesktop(
     userEventLogger: UserEventLogger,
     modifier: Modifier = Modifier,
     isFocusRingsEnabled: Boolean = BaseFlags.get(LocalContext.current).isFocusRingsEnabled(),
+    isWallpaperApplying: Boolean = false,
 ) {
     val itemWidthThreshold = 80.dp
     val itemSpacing = dimensionResource(id = R.dimen.curated_photo_horizontal_margin)
@@ -117,6 +120,12 @@ fun WallpaperCarouselDesktop(
                     isFocusRingsEnabled = isFocusRingsEnabled,
                     onClick = { item.onClicked?.invoke() },
                 )
+            }
+        }
+
+        if (isWallpaperApplying) {
+            Dialog(onDismissRequest = { /* Prevent dismissal */ }) {
+                ApplyWallpaperProgressDialog()
             }
         }
     }
