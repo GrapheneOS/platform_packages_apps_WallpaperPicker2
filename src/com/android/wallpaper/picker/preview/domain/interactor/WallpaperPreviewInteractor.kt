@@ -34,7 +34,6 @@ import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination.Companion.toDestinationInt
-import com.android.wallpaper.picker.data.LiveWallpaperData
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.StaticWallpaperModel
@@ -158,17 +157,7 @@ constructor(
                             .build()
                     }
                 val sourceLiveData = wallpaperModel.liveWallpaperData
-                val updatedLiveData =
-                    LiveWallpaperData(
-                        sourceLiveData.groupName,
-                        sourceLiveData.systemWallpaperInfo,
-                        sourceLiveData.isTitleVisible,
-                        sourceLiveData.isApplied,
-                        sourceLiveData.isEffectWallpaper,
-                        sourceLiveData.effectNames,
-                        sourceLiveData.contextDescription,
-                        description,
-                    )
+                val updatedLiveData = sourceLiveData.copy(description = description)
                 return LiveWallpaperModel(
                     wallpaperModel.commonWallpaperData,
                     updatedLiveData,

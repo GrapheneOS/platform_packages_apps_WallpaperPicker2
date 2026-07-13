@@ -100,16 +100,10 @@ object ContentHandlingUtil {
                 }
             val systemInfo = newInfo ?: sourceLiveData.systemWallpaperInfo
             val updatedLiveData =
-                LiveWallpaperData(
-                    sourceLiveData.groupName,
-                    systemInfo,
-                    sourceLiveData.isTitleVisible,
-                    sourceLiveData.isApplied,
-                    sourceLiveData.isEffectWallpaper,
-                    effectNames,
-                    sourceLiveData.contextDescription,
-                    description,
-                    sourceLiveData.supportsMultipleEngines,
+                sourceLiveData.copy(
+                    systemWallpaperInfo = systemInfo,
+                    effectNames = effectNames,
+                    description = description,
                 )
             val updatedWallpaper =
                 LiveWallpaperModel(
