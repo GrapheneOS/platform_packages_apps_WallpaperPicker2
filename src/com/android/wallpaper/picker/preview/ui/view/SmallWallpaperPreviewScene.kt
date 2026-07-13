@@ -99,7 +99,6 @@ import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewMod
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
 import com.android.wallpaper.picker.preview.ui.viewmodel.floatingSheet.PreviewFloatingSheetViewModel
-import com.android.wallpaper.util.ExtendedWallpaperEffectsUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -242,38 +241,25 @@ fun ContentScope.SmallWallpaperPreviewScene(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (Flags.photoShuffleFlag() && previewConfig?.effects != null) {
-                previewConfig?.effects?.let {
+            if (!isEditButtonVisible) {
+                if (isEffectsButtonVisible) {
                     ActionButtonWithLabel(
-                        drawable = it.drawable,
-                        label = it.label,
+                        iconDrawableRes = R.drawable.ic_effect,
+                        labelRes = R.string.tab_effects,
+                        onClick = { onEffectsButtonClicked?.invoke() },
+                    )
+                } else if (isExtendedEffectButtonVisible) {
+                    ActionButtonWithLabel(
+                        iconDrawableRes = R.drawable.ic_effect,
+                        labelRes = R.string.tab_effects,
                         onClick = {
-                            viewModel.startIntentOnLaunch?.let { intent ->
-                                ExtendedWallpaperEffectsUtils.launchIntent(
-                                    intent,
-                                    editorActivityLauncher,
-                                )
-                            }
+                            resetPreviewReady()
+                            onExtendedEffectButtonClicked?.invoke(
+                                extendedWallpaperEffectActivityLauncher
+                            )
                         },
                     )
                 }
-            } else if (isEffectsButtonVisible) {
-                ActionButtonWithLabel(
-                    iconDrawableRes = R.drawable.ic_effect,
-                    labelRes = R.string.tab_effects,
-                    onClick = { onEffectsButtonClicked?.invoke() },
-                )
-            } else if (isExtendedEffectButtonVisible) {
-                ActionButtonWithLabel(
-                    iconDrawableRes = R.drawable.ic_effect,
-                    labelRes = R.string.tab_effects,
-                    onClick = {
-                        resetPreviewReady()
-                        onExtendedEffectButtonClicked?.invoke(
-                            extendedWallpaperEffectActivityLauncher
-                        )
-                    },
-                )
             }
 
             if (isInformationButtonVisible) {
@@ -294,11 +280,23 @@ fun ContentScope.SmallWallpaperPreviewScene(
             }
 
             if (isEditButtonVisible) {
-                ActionButton(
-                    iconDrawableRes = R.drawable.ic_edit_filled,
-                    contentDescriptionRes = R.string.edit_live_wallpaper,
-                    onClick = { editButtonIntent?.let { onNavigateToEditScreen.invoke(it) } },
-                )
+                if (Flags.photoShuffleFlag() && previewConfig?.effects != null) {
+                    previewConfig?.effects?.let {
+                        ActionButtonWithLabel(
+                            drawable = it.drawable,
+                            label = it.label,
+                            onClick = {
+                                editButtonIntent?.let { onNavigateToEditScreen.invoke(it) }
+                            },
+                        )
+                    }
+                } else {
+                    ActionButton(
+                        iconDrawableRes = R.drawable.ic_edit_filled,
+                        contentDescriptionRes = R.string.edit_live_wallpaper,
+                        onClick = { editButtonIntent?.let { onNavigateToEditScreen.invoke(it) } },
+                    )
+                }
             }
 
             if (isCustomizeVisible) {

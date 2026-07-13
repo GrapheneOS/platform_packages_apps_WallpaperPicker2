@@ -93,6 +93,7 @@ import com.android.wallpaper.picker.preview.ui.view.DesktopPreviewScene
 import com.android.wallpaper.picker.preview.ui.view.FullWallpaperPreviewScene
 import com.android.wallpaper.picker.preview.ui.view.PreviewConfigScene
 import com.android.wallpaper.picker.preview.ui.view.SmallWallpaperPreviewScene
+import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewActionsViewModel.Companion.getEditActivityIntent
 import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewConfigViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
@@ -417,15 +418,14 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                     )
                 }
             }
-        } else if (
-            wallpaperPreviewViewModel.startIntentOnLaunch != null &&
-                !wallpaperPreviewViewModel.startIntentLaunched
-        ) {
-            wallpaperPreviewViewModel.startIntentLaunched = true
-            val intent = wallpaperPreviewViewModel.startIntentOnLaunch!!
-            startIntentOnLaunchJob = mainScope.launch {
-                ExtendedWallpaperEffectsUtils.launchIntent(intent, editorActivityLauncher)
-            }
+        } else if (wallpaperPreviewViewModel.launchSettingsOnStart) {
+            (wallpaperPreviewViewModel.wallpaper.value as? LiveWallpaperModel)
+                ?.liveWallpaperData
+                ?.getEditActivityIntent(isCreateNew = false)
+                ?.let { editIntent ->
+                    wallpaperPreviewViewModel.launchSettingsOnStart = false
+                    startIntentOnLaunchJob = mainScope.launch { navigateToEditScreen(editIntent) }
+                }
         }
 
         return ComposeView(requireContext()).apply {
@@ -554,15 +554,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                         homeScreenPreview = homeScreenPreview,
                         displaySizes = displaySizes,
                         logger = logger,
-                        onNavigateToEditScreen = { intent ->
-                            findNavController()
-                                .navigate(
-                                    resId =
-                                        R.id
-                                            .action_wallpaperPreviewFragment_to_creativeEditPreviewFragment,
-                                    args = Bundle().apply { putParcelable(ARG_EDIT_INTENT, intent) },
-                                )
-                        },
+                        onNavigateToEditScreen = { intent -> navigateToEditScreen(intent) },
                         onStartShareActivity = { intent ->
                             shareActivityResultLauncher.launch(intent)
                         },
@@ -584,15 +576,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                         displaySizes = displaySizes,
                         logger = logger,
                         onFinishActivity = ::onWallpaperApplied,
-                        onNavigateToEditScreen = { intent ->
-                            findNavController()
-                                .navigate(
-                                    resId =
-                                        R.id
-                                            .action_wallpaperPreviewFragment_to_creativeEditPreviewFragment,
-                                    args = Bundle().apply { putParcelable(ARG_EDIT_INTENT, intent) },
-                                )
-                        },
+                        onNavigateToEditScreen = { intent -> navigateToEditScreen(intent) },
                         onStartShareActivity = { intent ->
                             shareActivityResultLauncher.launch(intent)
                         },
@@ -923,6 +907,14 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 description.content.apply { putString(KEY_SELECTED_EFFECT_TYPE, effect.name) }
             return description.toBuilder().setContent(content).build()
         }
+    }
+
+    private fun navigateToEditScreen(intent: Intent) {
+        findNavController()
+            .navigate(
+                resId = R.id.action_wallpaperPreviewFragment_to_creativeEditPreviewFragment,
+                args = Bundle().apply { putParcelable(ARG_EDIT_INTENT, intent) },
+            )
     }
 
     companion object {

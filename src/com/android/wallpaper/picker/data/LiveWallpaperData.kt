@@ -36,6 +36,9 @@ class LiveWallpaperData(
         WallpaperDescription.Builder().setComponent(systemWallpaperInfo.component).build(),
     val supportsMultipleEngines: Boolean = false,
 ) {
+    val settingsActivity: String?
+        get() = description.getSettingsActivityOverride() ?: systemWallpaperInfo.settingsActivity
+
     /**
      * Returns a copy of this [LiveWallpaperData] with the specified fields updated.
      *

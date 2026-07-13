@@ -36,7 +36,9 @@ android_robolectric_test {
         "flag-junit",
         "hilt_android_testing",
         "platform-test-annotations",
+	// DO NOT reorder these two mockito targets because that causes errors
         "mockito-robolectric-prebuilt",
+        "mockito-kotlin2",
     ],
 
     libs: [

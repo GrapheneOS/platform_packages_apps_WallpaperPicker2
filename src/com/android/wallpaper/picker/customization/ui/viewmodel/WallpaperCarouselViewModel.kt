@@ -170,7 +170,8 @@ constructor(
         creativeCategoryInteractor.categories.map { categories ->
             categories
                 .map { category ->
-                    if (category.collectionCategoryData?.launchIntent != null) return@map null
+                    if (category.collectionCategoryData?.showWallpaperSettingsOnOpen == true)
+                        return@map null
                     TileViewModel(
                         defaultDrawable = category.commonCategoryData?.thumbnailDrawable,
                         thumbnailAsset = category.collectionCategoryData?.thumbAsset,

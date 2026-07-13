@@ -112,6 +112,9 @@ class WallpaperPreviewActivity :
             currentTask?.setExcludeFromRecents(true)
         }
 
+        wallpaperPreviewViewModel.launchSettingsOnStart =
+            isFirstRun && intent.getBooleanExtra(LAUNCH_SETTINGS_ACTIVITY, false)
+
         isRefactorWallpaperPreviewScreenEnabled =
             baseFlags.isRefactorWallpaperPreviewScreenEnabled()
         enforcePortraitForHandheldAndFoldedDisplay()
@@ -173,8 +176,7 @@ class WallpaperPreviewActivity :
                 ) {
                     putAll(wallpaper.getNewCreativeWallpaperArgs())
                     // For creating a new creative wallpaper, replace the default start
-                    // destination
-                    // with CreativeEditPreviewFragment.
+                    // destination with CreativeEditPreviewFragment.
                     graph.setStartDestination(R.id.creativeEditPreviewFragment)
                 } else {
                     // SmallPreviewFragment is the starting fragment. Hide its surfaces when
@@ -435,7 +437,7 @@ class WallpaperPreviewActivity :
         const val HIDE_SURFACES_FOR_EXIT_TRANSITION = "hide_surfaces_for_exit_transition"
         const val SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS =
             "should_navigate_to_extended_wallpaper_effects"
-        const val START_INTENT_ON_LAUNCH = "start_intent_on_launch"
+        private const val LAUNCH_SETTINGS_ACTIVITY = "launch_settings_activity"
         private const val HIDE_INFO_SHEET = "hide_info_sheet"
 
         private const val TAG = "WallpaperPreviewActivity"
@@ -452,7 +454,7 @@ class WallpaperPreviewActivity :
             shouldNavigateToExtendedWallpaperEffects: Boolean,
             @UserEventLogger.SetWallpaperEntryPoint setWallpaperEntryPoint: Int,
             wallpaperLaunchSource: String?,
-            startIntentOnLaunch: Intent?,
+            showWallpaperSettingsOnLaunch: Boolean,
         ): Intent {
             val intent = Intent(context.applicationContext, WallpaperPreviewActivity::class.java)
 
@@ -479,7 +481,7 @@ class WallpaperPreviewActivity :
             )
             intent.putExtra(WALLPAPER_ENTRYPOINT, setWallpaperEntryPoint)
             intent.putExtra(WALLPAPER_LAUNCH_SOURCE, wallpaperLaunchSource)
-            intent.putExtra(START_INTENT_ON_LAUNCH, startIntentOnLaunch)
+            intent.putExtra(LAUNCH_SETTINGS_ACTIVITY, showWallpaperSettingsOnLaunch)
 
             return intent
         }
@@ -514,7 +516,7 @@ class WallpaperPreviewActivity :
             private var wallpaperLaunchSource: String? = null
             private var setWallpaperEntryPoint: Int =
                 StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW
-            private var startIntentOnLaunch: Intent? = null
+            private var showWallpaperSettingsOnLaunch: Boolean = false
 
             fun viewAsHome(isViewAsHome: Boolean) = apply { this.isViewAsHome = isViewAsHome }
 
@@ -546,7 +548,9 @@ class WallpaperPreviewActivity :
                 this.wallpaperLaunchSource = source
             }
 
-            fun startIntentOnLaunch(intent: Intent?) = apply { this.startIntentOnLaunch = intent }
+            fun showWallpaperSettingsOnLaunch(showSettings: Boolean) = apply {
+                this.showWallpaperSettingsOnLaunch = showSettings
+            }
 
             /** Constructs the final [Intent] with the specified configuration. */
             fun build(): Intent {
@@ -569,7 +573,7 @@ class WallpaperPreviewActivity :
                         shouldNavigateToExtendedWallpaperEffects,
                     setWallpaperEntryPoint = setWallpaperEntryPoint,
                     wallpaperLaunchSource = wallpaperLaunchSource,
-                    startIntentOnLaunch = startIntentOnLaunch,
+                    showWallpaperSettingsOnLaunch = showWallpaperSettingsOnLaunch,
                 )
             }
         }
