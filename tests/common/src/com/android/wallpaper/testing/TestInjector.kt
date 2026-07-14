@@ -88,6 +88,7 @@ constructor(
     private var wallpaperColorsRepository: WallpaperColorsRepository? = null
     private var previewActivityIntentFactory: InlinePreviewIntentFactory? = null
     private var viewOnlyPreviewActivityIntentFactory: InlinePreviewIntentFactory? = null
+    private var myPhotosIntentProvider: MyPhotosStarter.MyPhotosIntentProvider? = null
 
     // Injected objects, sorted by alphabetical order of the type of object
 
@@ -207,7 +208,14 @@ constructor(
     }
 
     override fun getMyPhotosIntentProvider(): MyPhotosStarter.MyPhotosIntentProvider {
-        return object : MyPhotosStarter.MyPhotosIntentProvider {}
+        return myPhotosIntentProvider
+            ?: object : MyPhotosStarter.MyPhotosIntentProvider {}.also {
+                myPhotosIntentProvider = it
+            }
+    }
+
+    fun setMyPhotosIntentProvider(provider: MyPhotosStarter.MyPhotosIntentProvider) {
+        myPhotosIntentProvider = provider
     }
 
     override fun isCurrentSelectedColorPreset(context: Context): Boolean {

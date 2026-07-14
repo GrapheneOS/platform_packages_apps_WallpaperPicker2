@@ -68,6 +68,7 @@ android_test {
         "hilt_android",
         "hilt_android_testing",
         "mockito-target-minus-junit4",
+        "mockito-kotlin2",
         "junit",
         "kotlinx_coroutines_test",
         "truth",

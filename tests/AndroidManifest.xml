@@ -25,6 +25,11 @@
             android:resizeableActivity="false"
             android:theme="@style/WallpaperTheme.NoBackground" />
 
+        <activity
+            android:name="com.android.wallpaper.WallpaperTestActivity"
+            android:resizeableActivity="false"
+            android:theme="@style/Theme.AppCompat.Light.DarkActionBar" />
+
         <uses-library android:name="android.test.runner" />
     </application>
 
