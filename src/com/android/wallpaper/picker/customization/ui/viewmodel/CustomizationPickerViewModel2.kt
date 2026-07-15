@@ -17,6 +17,7 @@
 package com.android.wallpaper.picker.customization.ui.viewmodel
 
 import android.content.Context
+import android.content.Intent
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -231,6 +232,10 @@ constructor(
             isPagerInteractable ->
             wallpapers != null && isPagerInteractable
         }
+
+    fun onKeyguardQuickAffordanceActivityResult(intent: Intent?) {
+        customizationOptionsViewModel.onKeyguardQuickAffordanceActivityResult(intent)
+    }
 
     companion object {
         const val PREVIEW_SHOW_ALPHA = 1F

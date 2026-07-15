@@ -16,6 +16,7 @@
 
 package com.android.wallpaper.picker.customization.ui.viewmodel
 
+import android.content.Intent
 import com.android.wallpaper.picker.customization.ui.util.CustomizationOptionUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +53,9 @@ interface CustomizationOptionsViewModel {
 
     /** Re-fetch the theme information. */
     fun refetchThemeInfo()
+
+    /** Called when a keyguard quick affordance activity returns a result. */
+    fun onKeyguardQuickAffordanceActivityResult(intent: Intent?) {}
 }
 
 interface CustomizationOptionsViewModelFactory {

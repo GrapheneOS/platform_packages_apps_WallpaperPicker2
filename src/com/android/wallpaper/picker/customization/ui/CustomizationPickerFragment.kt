@@ -158,6 +158,7 @@ class CustomizationPickerFragment :
     private lateinit var extendedWallpaperEffectsLauncher: ActivityResultLauncher<Intent>
 
     private var clockEditorLauncher: ActivityResultLauncher<Intent>? = null
+    var quickAffordancePickerLauncher: ActivityResultLauncher<Intent>? = null
 
     private val startForResult =
         this.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
@@ -198,6 +199,18 @@ class CustomizationPickerFragment :
                             ?: false
                     if (isStoreComplete) {
                         clockViewFactory.refreshSettings()
+                    }
+                }
+        }
+
+        if (BaseFlags.get(requireContext()).isKeyguardQuickAffordanceEnabled(requireContext())) {
+            quickAffordancePickerLauncher =
+                registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result
+                    ->
+                    if (result.resultCode == Activity.RESULT_OK) {
+                        customizationPickerViewModel.onKeyguardQuickAffordanceActivityResult(
+                            result.data
+                        )
                     }
                 }
         }
@@ -905,6 +918,7 @@ class CustomizationPickerFragment :
                 userEventLogger = userEventLogger,
                 iconStyleViewUtil = iconStyleViewUtil,
                 clockEditorlauncher = clockEditorLauncher,
+                quickAffordancePickerLauncher = quickAffordancePickerLauncher,
             )
 
         customizationOptionsBinder.bindDiscardChangesDialog(
