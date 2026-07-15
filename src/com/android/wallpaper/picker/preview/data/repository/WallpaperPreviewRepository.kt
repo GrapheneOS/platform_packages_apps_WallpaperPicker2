@@ -47,7 +47,7 @@ constructor(private val preferences: WallpaperPreferences) {
     }
 
     private val _hasSmallPreviewTooltipBeenShown: MutableStateFlow<Boolean> =
-        MutableStateFlow(preferences.getHasFullPreviewTooltipBeenShown())
+        MutableStateFlow(preferences.getHasSmallPreviewTooltipBeenShown())
     val hasSmallPreviewTooltipBeenShown: StateFlow<Boolean> =
         _hasSmallPreviewTooltipBeenShown.asStateFlow()
 

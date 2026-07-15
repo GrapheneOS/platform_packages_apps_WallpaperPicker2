@@ -573,7 +573,7 @@ object PreviewBinder {
                     displaySize = displaySize,
                     scaleImageViewSize = scaleImageViewSize,
                 )
-                onDispatchTouchEventReady.invoke(getOnDispatchTouchEvent(this))
+                onDispatchTouchEventReady.invoke(getOnDispatchTouchEventForStaticWallpaper(this))
             }
         }
         val surfaceControlViewHost =
@@ -622,7 +622,9 @@ object PreviewBinder {
         }
     }
 
-    private fun getOnDispatchTouchEvent(view: View): (event: MotionEvent) -> Unit {
+    private fun getOnDispatchTouchEventForStaticWallpaper(
+        view: View
+    ): (event: MotionEvent) -> Unit {
         return { event: MotionEvent -> view.dispatchTouchEvent(event) }
     }
 
@@ -715,12 +717,12 @@ object PreviewBinder {
                     extras,
                     object : PreviewUtils.WorkspacePreviewCallback {
                         override fun onPreviewRendered(resultBundle: Bundle?) {
-                            val surfaceControl: SurfaceControl? =
-                                resultBundle?.let {
-                                    SurfaceViewUtils.getSurfacePackage(it)?.surfaceControl
-                                }
-                            val surfaceCallback: Message? =
-                                resultBundle?.let { SurfaceViewUtils.getCallback(resultBundle) }
+                            val surfaceControl: SurfaceControl? = resultBundle?.let {
+                                SurfaceViewUtils.getSurfacePackage(it)?.surfaceControl
+                            }
+                            val surfaceCallback: Message? = resultBundle?.let {
+                                SurfaceViewUtils.getCallback(resultBundle)
+                            }
                             if (surfaceControl != null && surfaceCallback != null) {
                                 continuation.resume(
                                     WorkspaceRenderResult(surfaceControl, surfaceCallback)
