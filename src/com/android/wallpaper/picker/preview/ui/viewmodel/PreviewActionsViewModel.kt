@@ -192,14 +192,13 @@ constructor(
         previewActionsInteractor.downloadableWallpaperModel.map {
             it.status == DownloadStatus.READY_TO_DOWNLOAD
         }
-    val onDownloadButtonClicked: Flow<(() -> Unit)?> =
-        isDownloadButtonEnabled.map {
-            if (it) {
-                { downloadWallpaper() }
-            } else {
-                null
-            }
+    val onDownloadButtonClicked: Flow<(() -> Unit)?> = isDownloadButtonEnabled.map {
+        if (it) {
+            { downloadWallpaper() }
+        } else {
+            null
         }
+    }
 
     val isDownloadComplete: Flow<Boolean> =
         previewActionsInteractor.downloadableWallpaperModel
@@ -417,19 +416,21 @@ constructor(
         ) { viewModel, effect, isDownloading ->
             when {
                 viewModel?.status == DOWNLOADING -> { ->
-                        _imageEffectConfirmExitDialogViewModel.value =
-                            ImageEffectDialogViewModel(
-                                onDismiss = { _imageEffectConfirmExitDialogViewModel.value = null },
-                                onContinue = {
-                                    // Continue to exit the screen. We should stop downloading.
-                                    effect?.let {
-                                        previewActionsInteractor.interruptEffectsModelDownload(it)
-                                    }
-                                },
-                            )
-                        true
-                    }
-                isDownloading -> { -> previewActionsInteractor.cancelDownloadWallpaper() }
+                    _imageEffectConfirmExitDialogViewModel.value =
+                        ImageEffectDialogViewModel(
+                            onDismiss = { _imageEffectConfirmExitDialogViewModel.value = null },
+                            onContinue = {
+                                // Continue to exit the screen. We should stop downloading.
+                                effect?.let {
+                                    previewActionsInteractor.interruptEffectsModelDownload(it)
+                                }
+                            },
+                        )
+                    true
+                }
+                isDownloading -> { ->
+                    previewActionsInteractor.cancelDownloadWallpaper()
+                }
                 else -> null
             }
         }
