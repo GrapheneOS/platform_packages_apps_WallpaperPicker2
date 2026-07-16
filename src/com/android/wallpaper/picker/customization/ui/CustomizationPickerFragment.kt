@@ -306,8 +306,9 @@ class CustomizationPickerFragment :
                 Settings.Secure.SUGGESTED_THEME_FEATURE_ENABLED,
                 /* def= */ 0,
             ) == 1
+        val flags = BaseFlags.get(requireContext())
         val packThemeSuggestedChip: PackThemeSuggestedChip? =
-            if (BaseFlags.get(requireContext()).isPackThemeEnabled() && showSuggestedChip) {
+            if (flags.isPackThemeEnabled() && showSuggestedChip && !flags.isPromoUi()) {
                 val stubView: ViewStub = view.requireViewById(R.id.stub_pack_theme_suggested_chip)
                 stubView.inflate() as PackThemeSuggestedChip
             } else null

@@ -16,6 +16,8 @@
 package com.android.wallpaper
 
 import android.content.Context
+import com.android.customization.packtheme.domain.interactor.DefaultPackThemeInteractor
+import com.android.customization.packtheme.domain.interactor.PackThemeInteractor
 import com.android.systemui.shared.customization.data.content.CustomizationProviderClient
 import com.android.systemui.shared.customization.data.content.FakeCustomizationProviderClient
 import com.android.wallpaper.config.BaseFlags
@@ -44,6 +46,8 @@ import com.android.wallpaper.picker.common.preview.ui.binder.DefaultWorkspaceBin
 import com.android.wallpaper.picker.common.preview.ui.binder.DefaultWorkspaceCallbackBinder
 import com.android.wallpaper.picker.common.preview.ui.binder.WorkspaceBinder
 import com.android.wallpaper.picker.common.preview.ui.binder.WorkspaceCallbackBinder
+import com.android.wallpaper.picker.customization.data.content.DefaultPromotionUtil
+import com.android.wallpaper.picker.customization.data.content.PromotionUtil
 import com.android.wallpaper.picker.customization.ui.binder.CustomizationOptionsBinder
 import com.android.wallpaper.picker.customization.ui.binder.DefaultCustomizationOptionsBinder
 import com.android.wallpaper.picker.customization.ui.binder.DefaultPackThemeSuggestedEntryBinder
@@ -228,6 +232,12 @@ abstract class WallpaperPicker2TestModule {
     abstract fun bindThirdPartyLiveWallpaperModelFactory(
         impl: DefaultThirdPartyLiveWallpaperModelFactory
     ): ThirdPartyLiveWallpaperModelFactory
+
+    @Binds @Singleton abstract fun bindPromotionUtil(impl: DefaultPromotionUtil): PromotionUtil
+
+    @Binds
+    @Singleton
+    abstract fun bindPackThemeInteractor(impl: DefaultPackThemeInteractor): PackThemeInteractor
 
     companion object {
 

@@ -17,16 +17,23 @@
 package com.android.customization.packtheme.ui.viewmodel
 
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import com.android.customization.packtheme.data.PackThemeData
 import com.android.customization.packtheme.domain.interactor.PackThemeInteractor
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 @ViewModelScoped
-class PackThemeViewModel @Inject constructor(private val interactor: PackThemeInteractor) {
+class PackThemeViewModel
+@Inject
+constructor(
+    @ApplicationContext val appContext: Context,
+    private val interactor: PackThemeInteractor,
+) {
     val startThemePackActivityIntent: Flow<Intent?> =
         interactor.packThemeData.map { data ->
             if (
