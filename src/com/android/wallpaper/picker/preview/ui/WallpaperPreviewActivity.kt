@@ -189,13 +189,13 @@ class WallpaperPreviewActivity :
         WindowCompat.setDecorFitsSystemWindows(window, ActivityUtils.isSUWMode(this))
         val isAssetIdPresent = intent.getBooleanExtra(IS_ASSET_ID_PRESENT, false)
 
-        if (baseFlags.enableMagicFlow()) {
+        if (baseFlags.enableMagicFlow() && wallpaperPreviewViewModel.isNewTask) {
             val sourceTaskId =
                 intent.getIntExtra(
                     CustomizationPickerActivity.CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID,
                     -1,
                 )
-            if (wallpaperPreviewViewModel.isNewTask && sourceTaskId != -1) {
+            if (sourceTaskId != -1) {
                 onBackPressedDispatcher.addCallback(
                     this,
                     object : androidx.activity.OnBackPressedCallback(true) {

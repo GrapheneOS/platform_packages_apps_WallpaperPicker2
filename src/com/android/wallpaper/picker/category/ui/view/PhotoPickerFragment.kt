@@ -227,17 +227,17 @@ class PhotoPickerFragment : Hilt_PhotoPickerFragment() {
         val appContext = requireContext()
         val activity = requireActivity()
         persistentWallpaperModelRepository.setWallpaperModel(wallpaperModel)
-        val isMultiPanel = multiPanesChecker.isMultiPanesEnabled(appContext)
+        val isNewTask = multiPanesChecker.isMultiPanesEnabled(appContext)
         val previewIntent =
             WallpaperPreviewActivity.intentBuilder(appContext, isAssetIdPresent = true)
                 .viewAsHome(true)
-                .newTask(isMultiPanel)
+                .newTask(isNewTask)
                 .refreshCategory(isCreativeCategories)
                 .navigateToExtendedEffects(navigateToExtendedWallpaperEffects ?: false)
                 .wallpaperLaunchSource(arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "")
                 .build()
                 .also {
-                    if (BaseFlags.get(appContext).enableMagicFlow()) {
+                    if (BaseFlags.get(appContext).enableMagicFlow() && isNewTask) {
                         it.putExtra(
                             CustomizationPickerActivity.CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID,
                             activity.taskId,
