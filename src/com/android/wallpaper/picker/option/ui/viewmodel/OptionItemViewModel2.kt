@@ -58,4 +58,7 @@ data class OptionItemViewModel2<Payload>(
 
     /** Whether onClicked binding should be skipped. */
     val skipOnClickBinding: Boolean = false,
+
+    /** Whether the foreground should be greyed out. */
+    val shouldTintForeground: Boolean = true,
 ) : OptionBounceable()

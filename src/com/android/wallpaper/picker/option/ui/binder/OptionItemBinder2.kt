@@ -142,19 +142,25 @@ object OptionItemBinder2 {
                 )
 
             val foregroundColorBinding =
-                ColorUpdateBinder.bind(
-                    setColor = { color -> foregroundView?.setColorFilter(color) },
-                    color =
-                        viewModel.isSelected.flatMapLatest { isSelected ->
-                            if (isSelected) {
-                                it.colorOnPrimaryFixed
-                            } else {
-                                it.colorOnSurfaceVariant
-                            }
-                        },
-                    shouldAnimate = { false },
-                    lifecycleOwner = lifecycleOwner,
-                )
+                if (viewModel.shouldTintForeground) {
+                    ColorUpdateBinder.bind(
+                        setColor = { color -> foregroundView?.setColorFilter(color) },
+                        color =
+                            viewModel.isSelected.flatMapLatest { isSelected ->
+                                if (isSelected) {
+                                    it.colorOnPrimaryFixed
+                                } else {
+                                    it.colorOnSurfaceVariant
+                                }
+                            },
+                        shouldAnimate = { false },
+                        lifecycleOwner = lifecycleOwner,
+                    )
+                } else {
+                    // Clear the color filter for recycled views that shouldn't be tinted
+                    foregroundView?.clearColorFilter()
+                    null
+                }
 
             val unselectedBackgroundColorBinding =
                 ColorUpdateBinder.bind(

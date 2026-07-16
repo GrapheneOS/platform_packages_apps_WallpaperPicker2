@@ -31,4 +31,11 @@ class DefaultClockStyleViewUtil @Inject constructor() : ClockStyleViewUtil {
     ): OptionItemViewModel2<ClockStyleModel>? {
         return null
     }
+
+    override fun getPresetClockViewModels(
+        context: Context,
+        onPresetClockSelected: (clockId: String) -> Unit,
+    ): List<OptionItemViewModel2<ClockStyleModel>>? {
+        return null
+    }
 }
