@@ -158,6 +158,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         val SmallPreviewBottomActionBar = ElementKey(debugName = "SmallPreviewBottomActionBar")
         val FullPreviewTopToolbar = ElementKey(debugName = "FullPreviewTopToolbar")
         val FullPreviewBackground = ElementKey(debugName = "FullPreviewBackground")
+        val FullPreviewTooltip = ElementKey(debugName = "FullPreviewTooltip")
         val ApplyWallpaperTitle = ElementKey(debugName = "ApplyWallpaperTitle")
         val ApplyWallpaperLockScreenCheckbox =
             ElementKey(debugName = "ApplyWallpaperLockScreenCheckbox")
@@ -407,15 +408,14 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         ) {
             wallpaperPreviewViewModel.wallpaperEffectsLaunched = true
             wallpaperPreviewViewModel.wallpaper.value?.let { wallpaper ->
-                launchExtendedEffectWallpaperJob =
-                    mainScope.launch {
-                        ExtendedWallpaperEffectsUtils.startExtendedWallpaperEffects2(
-                            wallpaper,
-                            extendedWallpaperEffectActivityLauncher,
-                            requireActivity().applicationContext,
-                            liveWallpaperConnectionUtils,
-                        )
-                    }
+                launchExtendedEffectWallpaperJob = mainScope.launch {
+                    ExtendedWallpaperEffectsUtils.startExtendedWallpaperEffects2(
+                        wallpaper,
+                        extendedWallpaperEffectActivityLauncher,
+                        requireActivity().applicationContext,
+                        liveWallpaperConnectionUtils,
+                    )
+                }
             }
         } else if (
             wallpaperPreviewViewModel.startIntentOnLaunch != null &&
@@ -423,10 +423,9 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         ) {
             wallpaperPreviewViewModel.startIntentLaunched = true
             val intent = wallpaperPreviewViewModel.startIntentOnLaunch!!
-            startIntentOnLaunchJob =
-                mainScope.launch {
-                    ExtendedWallpaperEffectsUtils.launchIntent(intent, editorActivityLauncher)
-                }
+            startIntentOnLaunchJob = mainScope.launch {
+                ExtendedWallpaperEffectsUtils.launchIntent(intent, editorActivityLauncher)
+            }
         }
 
         return ComposeView(requireContext()).apply {
@@ -786,6 +785,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
             fade(Elements.FullPreviewTopToolbar)
             fade(Elements.FullPreviewBackground)
         }
+        timestampRange(startMillis = 350) { fade(Elements.FullPreviewTooltip) }
     }
 
     @Composable
@@ -877,6 +877,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
             } else {
                 activityReference.setResult(RESULT_OK)
             }
+
             if (
                 BaseFlags.get(activityReference.applicationContext).enableMagicFlow() &&
                     wallpaperPreviewViewModel.isNewTask

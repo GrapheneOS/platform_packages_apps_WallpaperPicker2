@@ -158,6 +158,7 @@ class CustomizationPickerFragment :
     private lateinit var extendedWallpaperEffectsLauncher: ActivityResultLauncher<Intent>
 
     private var clockEditorLauncher: ActivityResultLauncher<Intent>? = null
+    var quickAffordancePickerLauncher: ActivityResultLauncher<Intent>? = null
 
     private val startForResult =
         this.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
@@ -198,6 +199,18 @@ class CustomizationPickerFragment :
                             ?: false
                     if (isStoreComplete) {
                         clockViewFactory.refreshSettings()
+                    }
+                }
+        }
+
+        if (BaseFlags.get(requireContext()).isKeyguardQuickAffordanceEnabled(requireContext())) {
+            quickAffordancePickerLauncher =
+                registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result
+                    ->
+                    if (result.resultCode == Activity.RESULT_OK) {
+                        customizationPickerViewModel.onKeyguardQuickAffordanceActivityResult(
+                            result.data
+                        )
                     }
                 }
         }
@@ -905,6 +918,7 @@ class CustomizationPickerFragment :
                 userEventLogger = userEventLogger,
                 iconStyleViewUtil = iconStyleViewUtil,
                 clockEditorlauncher = clockEditorLauncher,
+                quickAffordancePickerLauncher = quickAffordancePickerLauncher,
             )
 
         customizationOptionsBinder.bindDiscardChangesDialog(
@@ -1178,18 +1192,18 @@ class CustomizationPickerFragment :
             onLaunchPreview = { wallpaperModel ->
                 persistentWallpaperModelRepository.setWallpaperModel(wallpaperModel)
                 val multiPanesChecker = LargeScreenMultiPanesChecker()
-                val isMultiPanel = multiPanesChecker.isMultiPanesEnabled(appContext)
+                val isNewTask = multiPanesChecker.isMultiPanesEnabled(appContext)
                 startForResult.launch(
                     WallpaperPreviewActivity.intentBuilder(appContext, false)
                         .viewAsHome(screen == HOME_SCREEN)
-                        .newTask(isMultiPanel)
+                        .newTask(isNewTask)
                         // Hide info sheet for current wallpapers because attribution is not
                         // updated when language updates, see b/418619944
                         .hideInfoSheet(true)
                         .wallpaperLaunchSource(arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "")
                         .build()
                         .also {
-                            if (BaseFlags.get(appContext).enableMagicFlow()) {
+                            if (BaseFlags.get(appContext).enableMagicFlow() && isNewTask) {
                                 it.putExtra(CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID, activity.taskId)
                             }
                         }

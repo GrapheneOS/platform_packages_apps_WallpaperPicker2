@@ -62,6 +62,7 @@ interface CustomizationOptionsBinder {
         navigateToScreenSaverSettingsActivity: () -> Unit,
         iconStyleViewUtil: IconStyleViewUtil,
         clockEditorlauncher: ActivityResultLauncher<Intent>?,
+        quickAffordancePickerLauncher: ActivityResultLauncher<Intent>? = null,
     ): CustomizationOptionsBinding
 
     fun bindClockPreview(

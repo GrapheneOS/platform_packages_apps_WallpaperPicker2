@@ -128,14 +128,15 @@ class CategoryWallpapersFragment : Hilt_CategoryWallpapersFragment() {
                 LaunchedEffect(viewModel.navigateToPreview, lifecycleOwner) {
                     lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                         viewModel.navigateToPreview.collect {
+                            val isNewTask = multiPanesChecker.isMultiPanesEnabled(context)
                             val previewIntent =
                                 WallpaperPreviewActivity.intentBuilder(context, true)
                                     .refreshCategory(true)
-                                    .newTask(multiPanesChecker.isMultiPanesEnabled(context))
+                                    .newTask(isNewTask)
                                     .navigateToExtendedEffects(false)
                                     .wallpaperLaunchSource(viewModel.launchSource)
                                     .build()
-                            if (BaseFlags.get(context).enableMagicFlow()) {
+                            if (BaseFlags.get(context).enableMagicFlow() && isNewTask) {
                                 activity?.taskId?.let {
                                     previewIntent?.putExtra(
                                         CustomizationPickerActivity
