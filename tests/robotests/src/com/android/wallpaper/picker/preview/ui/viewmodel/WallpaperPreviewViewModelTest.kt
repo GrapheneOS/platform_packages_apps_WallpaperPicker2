@@ -171,148 +171,133 @@ class WallpaperPreviewViewModelTest {
     }
 
     @Test
-    fun testBackPress_onFullPreviewScreen() =
-        testScope.runTest {
-            val currentPreviewScreen =
-                collectLastValue(wallpaperPreviewViewModel.currentPreviewScreen)
+    fun testBackPress_onFullPreviewScreen() = testScope.runTest {
+        val currentPreviewScreen = collectLastValue(wallpaperPreviewViewModel.currentPreviewScreen)
 
-            val handled = wallpaperPreviewViewModel.handleBackPressed()
+        val handled = wallpaperPreviewViewModel.handleBackPressed()
 
-            assertThat(handled).isFalse()
-            assertThat(currentPreviewScreen()).isEqualTo(PreviewScreen.SMALL_PREVIEW)
-        }
+        assertThat(handled).isFalse()
+        assertThat(currentPreviewScreen()).isEqualTo(PreviewScreen.SMALL_PREVIEW)
+    }
 
     @Test
-    fun testBackPress_onApplyWallpaperScreen() =
-        testScope.runTest {
-            val currentPreviewScreen =
-                collectLastValue(wallpaperPreviewViewModel.currentPreviewScreen)
-            val onNextButtonClicked =
-                collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
-            val model =
-                WallpaperModelTestUtils.getStaticWallpaperModel(
-                    wallpaperId = "testId",
-                    collectionId = "testCollection",
-                )
-            wallpaperPreviewRepository.setWallpaperModel(model)
-            executePendingWork(this)
-            // Navigates to apply wallpaper screen
-            onNextButtonClicked()?.invoke()
+    fun testBackPress_onApplyWallpaperScreen() = testScope.runTest {
+        val currentPreviewScreen = collectLastValue(wallpaperPreviewViewModel.currentPreviewScreen)
+        val onNextButtonClicked = collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
+            )
+        wallpaperPreviewRepository.setWallpaperModel(model)
+        executePendingWork(this)
+        // Navigates to apply wallpaper screen
+        onNextButtonClicked()?.invoke()
 
-            val handled = wallpaperPreviewViewModel.handleBackPressed()
+        val handled = wallpaperPreviewViewModel.handleBackPressed()
 
-            assertThat(handled).isTrue()
-            assertThat(currentPreviewScreen()).isEqualTo(PreviewScreen.SMALL_PREVIEW)
-        }
+        assertThat(handled).isTrue()
+        assertThat(currentPreviewScreen()).isEqualTo(PreviewScreen.SMALL_PREVIEW)
+    }
 
     @Test
-    fun onApplyWallpaperScreen_shouldEnableClickOnPager() =
-        testScope.runTest {
-            val shouldEnableClickOnPager =
-                collectLastValue(wallpaperPreviewViewModel.shouldEnableClickOnPager)
-            val onNextButtonClicked =
-                collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
-            val model =
-                WallpaperModelTestUtils.getStaticWallpaperModel(
-                    wallpaperId = "testId",
-                    collectionId = "testCollection",
-                )
-            wallpaperPreviewRepository.setWallpaperModel(model)
-            executePendingWork(this)
-            // Navigates to apply wallpaper screen
-            onNextButtonClicked()?.invoke()
+    fun onApplyWallpaperScreen_shouldEnableClickOnPager() = testScope.runTest {
+        val shouldEnableClickOnPager =
+            collectLastValue(wallpaperPreviewViewModel.shouldEnableClickOnPager)
+        val onNextButtonClicked = collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
+            )
+        wallpaperPreviewRepository.setWallpaperModel(model)
+        executePendingWork(this)
+        // Navigates to apply wallpaper screen
+        onNextButtonClicked()?.invoke()
 
-            assertThat(shouldEnableClickOnPager()).isTrue()
-        }
+        assertThat(shouldEnableClickOnPager()).isTrue()
+    }
 
     @Ignore("b/367372434: test shouldEnableClickOnPager when implementing full preview")
     @Test
     fun onFullPreviewScreen_shouldNotEnableClickOnPager() = testScope.runTest {}
 
     @Test
-    fun clickNextButton_setsApplyWallpaperScreen() =
-        testScope.runTest {
-            val onNextButtonClicked =
-                collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
-            val model =
-                WallpaperModelTestUtils.getStaticWallpaperModel(
-                    wallpaperId = "testId",
-                    collectionId = "testCollection",
-                )
-            wallpaperPreviewRepository.setWallpaperModel(model)
-            executePendingWork(this)
+    fun clickNextButton_setsApplyWallpaperScreen() = testScope.runTest {
+        val onNextButtonClicked = collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
+            )
+        wallpaperPreviewRepository.setWallpaperModel(model)
+        executePendingWork(this)
 
-            onNextButtonClicked()?.invoke()
+        onNextButtonClicked()?.invoke()
 
-            assertThat(wallpaperPreviewViewModel.currentPreviewScreen.value)
-                .isEqualTo(PreviewScreen.APPLY_WALLPAPER)
-        }
+        assertThat(wallpaperPreviewViewModel.currentPreviewScreen.value)
+            .isEqualTo(PreviewScreen.APPLY_WALLPAPER)
+    }
 
     @Test
-    fun onApplyWallpaperScreen_bothScreensDefault() =
-        testScope.runTest {
-            val onNextButtonClicked =
-                collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
-            val model =
-                WallpaperModelTestUtils.getStaticWallpaperModel(
-                    wallpaperId = "testId",
-                    collectionId = "testCollection",
-                )
-            wallpaperPreviewRepository.setWallpaperModel(model)
-            executePendingWork(this)
+    fun onApplyWallpaperScreen_bothScreensDefault() = testScope.runTest {
+        val onNextButtonClicked = collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
+            )
+        wallpaperPreviewRepository.setWallpaperModel(model)
+        executePendingWork(this)
 
-            onNextButtonClicked()?.invoke()
+        onNextButtonClicked()?.invoke()
 
-            val selectedScreens =
-                collectLastValue(wallpaperPreviewViewModel.setWallpaperDialogSelectedScreens)()
-            assertThat(selectedScreens).contains(Screen.HOME_SCREEN)
-            assertThat(selectedScreens).contains(Screen.LOCK_SCREEN)
-        }
+        val selectedScreens =
+            collectLastValue(wallpaperPreviewViewModel.setWallpaperDialogSelectedScreens)()
+        assertThat(selectedScreens).contains(Screen.HOME_SCREEN)
+        assertThat(selectedScreens).contains(Screen.LOCK_SCREEN)
+    }
 
     @Test
-    fun clickCancelButton_setsSmallPreviewScreen() =
-        testScope.runTest {
-            val onCancelButtonClicked =
-                collectLastValue(wallpaperPreviewViewModel.onCancelButtonClicked)
-            val onNextButtonClicked =
-                collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
-            val model =
-                WallpaperModelTestUtils.getStaticWallpaperModel(
-                    wallpaperId = "testId",
-                    collectionId = "testCollection",
-                )
-            wallpaperPreviewRepository.setWallpaperModel(model)
-            executePendingWork(this)
-            // Navigates to apply wallpaper screen
-            onNextButtonClicked()?.invoke()
+    fun clickCancelButton_setsSmallPreviewScreen() = testScope.runTest {
+        val onCancelButtonClicked =
+            collectLastValue(wallpaperPreviewViewModel.onCancelButtonClicked)
+        val onNextButtonClicked = collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
+            )
+        wallpaperPreviewRepository.setWallpaperModel(model)
+        executePendingWork(this)
+        // Navigates to apply wallpaper screen
+        onNextButtonClicked()?.invoke()
 
-            onCancelButtonClicked()?.invoke()
+        onCancelButtonClicked()?.invoke()
 
-            assertThat(wallpaperPreviewViewModel.currentPreviewScreen.value)
-                .isEqualTo(PreviewScreen.SMALL_PREVIEW)
-        }
+        assertThat(wallpaperPreviewViewModel.currentPreviewScreen.value)
+            .isEqualTo(PreviewScreen.SMALL_PREVIEW)
+    }
 
     @Test
-    fun navigatesUpOnApplyWallpaperScreen_setsSmallPreviewScreen() =
-        testScope.runTest {
-            val onNextButtonClicked =
-                collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
-            val model =
-                WallpaperModelTestUtils.getStaticWallpaperModel(
-                    wallpaperId = "testId",
-                    collectionId = "testCollection",
-                )
-            wallpaperPreviewRepository.setWallpaperModel(model)
-            executePendingWork(this)
-            // Navigates to apply wallpaper screen
-            onNextButtonClicked()?.invoke()
+    fun navigatesUpOnApplyWallpaperScreen_setsSmallPreviewScreen() = testScope.runTest {
+        val onNextButtonClicked = collectLastValue(wallpaperPreviewViewModel.onNextButtonClicked)
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
+            )
+        wallpaperPreviewRepository.setWallpaperModel(model)
+        executePendingWork(this)
+        // Navigates to apply wallpaper screen
+        onNextButtonClicked()?.invoke()
 
-            val shouldHandleBackPress = wallpaperPreviewViewModel.handleBackPressed()
+        val shouldHandleBackPress = wallpaperPreviewViewModel.handleBackPressed()
 
-            assertThat(shouldHandleBackPress).isTrue()
-            assertThat(wallpaperPreviewViewModel.currentPreviewScreen.value)
-                .isEqualTo(PreviewScreen.SMALL_PREVIEW)
-        }
+        assertThat(shouldHandleBackPress).isTrue()
+        assertThat(wallpaperPreviewViewModel.currentPreviewScreen.value)
+            .isEqualTo(PreviewScreen.SMALL_PREVIEW)
+    }
 
     @Test
     fun startActivity_withViewAsHome_setsToViewModel() {
@@ -322,14 +307,56 @@ class WallpaperPreviewViewModelTest {
     }
 
     @Test
-    fun isWallpaperApplied_true_whenHomeWallpaperMatches() =
+    fun isWallpaperApplied_true_whenHomeWallpaperMatches() = testScope.runTest {
+        val isWallpaperApplied = collectLastValue(wallpaperPreviewViewModel.isWallpaperApplied)
+
+        // Clear shadow wallpaper info to force fallback to preferences
+        ShadowWallpaperManager.reset()
+
+        // Set home wallpaper ID in preferences to match
+        wallpaperPreferences.setHomeWallpaperRemoteId("testId")
+        runCurrent()
+
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
+            )
+        wallpaperPreviewRepository.setWallpaperModel(model)
+        executePendingWork(this)
+
+        assertThat(isWallpaperApplied()).isTrue()
+    }
+
+    @Test
+    fun isWallpaperApplied_false_whenNoWallpaperMatches() = testScope.runTest {
+        val isWallpaperApplied = collectLastValue(wallpaperPreviewViewModel.isWallpaperApplied)
+
+        // Clear shadow wallpaper info to force fallback to preferences
+        ShadowWallpaperManager.reset()
+
+        // Set home wallpaper ID in preferences to different ID
+        wallpaperPreferences.setHomeWallpaperRemoteId("differentId")
+        runCurrent()
+
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
+            )
+        wallpaperPreviewRepository.setWallpaperModel(model)
+        executePendingWork(this)
+
+        assertThat(isWallpaperApplied()).isFalse()
+    }
+
+    @Test
+    fun desktopStreamlineApplyButtonEnabled_onlyAfterEdit_whenWallpaperApplied() =
         testScope.runTest {
-            val isWallpaperApplied = collectLastValue(wallpaperPreviewViewModel.isWallpaperApplied)
+            val isApplyButtonEnabled =
+                collectLastValue(wallpaperPreviewViewModel.isDesktopApplyButtonEnabled)
 
-            // Clear shadow wallpaper info to force fallback to preferences
             ShadowWallpaperManager.reset()
-
-            // Set home wallpaper ID in preferences to match
             wallpaperPreferences.setHomeWallpaperRemoteId("testId")
             runCurrent()
 
@@ -341,50 +368,21 @@ class WallpaperPreviewViewModelTest {
             wallpaperPreviewRepository.setWallpaperModel(model)
             executePendingWork(this)
 
-            assertThat(isWallpaperApplied()).isTrue()
-        }
-
-    @Test
-    fun isWallpaperApplied_false_whenNoWallpaperMatches() =
-        testScope.runTest {
-            val isWallpaperApplied = collectLastValue(wallpaperPreviewViewModel.isWallpaperApplied)
-
-            // Clear shadow wallpaper info to force fallback to preferences
-            ShadowWallpaperManager.reset()
-
-            // Set home wallpaper ID in preferences to different ID
-            wallpaperPreferences.setHomeWallpaperRemoteId("differentId")
-            runCurrent()
-
-            val model =
-                WallpaperModelTestUtils.getStaticWallpaperModel(
-                    wallpaperId = "testId",
-                    collectionId = "testCollection",
-                )
-            wallpaperPreviewRepository.setWallpaperModel(model)
-            executePendingWork(this)
-
-            assertThat(isWallpaperApplied()).isFalse()
-        }
-
-    @Test
-    fun desktopStreamlineApplyButtonEnabled_onlyAfterEdit() =
-        testScope.runTest {
-            val isApplyButtonEnabled =
-                collectLastValue(wallpaperPreviewViewModel.isDesktopApplyButtonEnabled)
-            val model =
-                WallpaperModelTestUtils.getStaticWallpaperModel(
-                    wallpaperId = "testId",
-                    collectionId = "testCollection",
-                )
-            wallpaperPreviewRepository.setWallpaperModel(model)
-            executePendingWork(this)
-
-            // By default, the tooltip is showing, so Apply button must be DISABLED
+            // When wallpaper is already applied and tooltip is showing, Apply button must be
+            // DISABLED
             assertThat(isApplyButtonEnabled()).isEqualTo(false)
 
-            // Simulate user editing (entering editor/cropper), which dismisses the tooltip
-            wallpaperPreviewViewModel.smallTooltipViewModel.dismissTooltip()
+            // Simulate user editing (clicking into full preview)
+            val onClick =
+                collectLastValue(
+                    wallpaperPreviewViewModel.onSmallPreviewClicked(
+                        screen = Screen.LOCK_SCREEN,
+                        deviceDisplayType = DeviceDisplayType.SINGLE,
+                        navigate = {},
+                    )
+                )
+            runCurrent()
+            onClick()?.invoke()
             runCurrent()
 
             // Once edited, the Apply button must become ENABLED!
@@ -392,23 +390,42 @@ class WallpaperPreviewViewModelTest {
         }
 
     @Test
-    fun smallPreviewClickable_byDefault() =
-        testScope.runTest {
-            val isClickable = collectLastValue(wallpaperPreviewViewModel.isSmallPreviewClickable)()
+    fun desktopStreamlineApplyButtonEnabled_whenWallpaperNotApplied() = testScope.runTest {
+        val isApplyButtonEnabled =
+            collectLastValue(wallpaperPreviewViewModel.isDesktopApplyButtonEnabled)
 
-            assertThat(isClickable).isTrue()
-        }
+        ShadowWallpaperManager.reset()
+        wallpaperPreferences.setHomeWallpaperRemoteId("differentId")
+        runCurrent()
+
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
+            )
+        wallpaperPreviewRepository.setWallpaperModel(model)
+        executePendingWork(this)
+
+        // When wallpaper hasn't been set, Apply button must be ENABLED even if tooltip is showing
+        assertThat(isApplyButtonEnabled()).isEqualTo(true)
+    }
 
     @Test
-    fun smallPreviewNotClickable_whenEffectInProgress() =
-        testScope.runTest {
-            imageEffectsRepository.imageEffectsModel.value =
-                ImageEffectsModel(EffectStatus.EFFECT_APPLY_IN_PROGRESS)
+    fun smallPreviewClickable_byDefault() = testScope.runTest {
+        val isClickable = collectLastValue(wallpaperPreviewViewModel.isSmallPreviewClickable)()
 
-            val isClickable = collectLastValue(wallpaperPreviewViewModel.isSmallPreviewClickable)()
+        assertThat(isClickable).isTrue()
+    }
 
-            assertThat(isClickable).isFalse()
-        }
+    @Test
+    fun smallPreviewNotClickable_whenEffectInProgress() = testScope.runTest {
+        imageEffectsRepository.imageEffectsModel.value =
+            ImageEffectsModel(EffectStatus.EFFECT_APPLY_IN_PROGRESS)
+
+        val isClickable = collectLastValue(wallpaperPreviewViewModel.isSmallPreviewClickable)()
+
+        assertThat(isClickable).isFalse()
+    }
 
     @Test
     fun clickSmallPreview_isSelectedPreview_updatesFullWorkspacePreviewConfig() =
@@ -479,104 +496,94 @@ class WallpaperPreviewViewModelTest {
         }
 
     @Test
-    fun clickSmallPreview_whenClickingANotSelectedTab_updatesSelectedTab() =
-        testScope.runTest {
-            // Arrange: Set the initial selected tab to LOCK_SCREEN.
-            wallpaperPreviewViewModel.setSmallPreviewSelectedTab(Screen.LOCK_SCREEN)
-            val selectedTab = collectLastValue(wallpaperPreviewViewModel.smallPreviewSelectedTab)
-            val onHomePreviewClicked =
-                collectLastValue(
-                    wallpaperPreviewViewModel.onSmallPreviewClicked(
-                        Screen.HOME_SCREEN,
-                        DeviceDisplayType.UNFOLDED,
-                    ) {}
-                )
-
-            // Act: Simulate a click on the HOME_SCREEN preview, which is not the selected tab.
-            onHomePreviewClicked()?.invoke()
-
-            // Assert: The selected tab in the ViewModel should be updated to HOME_SCREEN.
-            // This verifies the ViewModel's behavior for the tab != screen case, which the
-            // SmallPreviewBinder uses to decide whether to change the surface Z-order.
-            assertThat(selectedTab()).isEqualTo(Screen.HOME_SCREEN)
-        }
-
-    @Test
-    fun clickCropButton_updatesCropHintsInfo() =
-        testScope.runTest {
-            val newCropRect = Rect(10, 10, 10, 10)
-            val model =
-                WallpaperModelTestUtils.getStaticWallpaperModel(
-                    wallpaperId = "testId",
-                    collectionId = "testCollection",
-                )
-            updateFullWallpaperFlow(
-                model,
-                WhichPreview.PREVIEW_CURRENT,
-                listOf(FOLDABLE_UNFOLDED_LAND),
-            )
-            wallpaperPreviewViewModel.setDefaultFullPreviewConfigViewModel(
-                DeviceDisplayType.UNFOLDED
+    fun clickSmallPreview_whenClickingANotSelectedTab_updatesSelectedTab() = testScope.runTest {
+        // Arrange: Set the initial selected tab to LOCK_SCREEN.
+        wallpaperPreviewViewModel.setSmallPreviewSelectedTab(Screen.LOCK_SCREEN)
+        val selectedTab = collectLastValue(wallpaperPreviewViewModel.smallPreviewSelectedTab)
+        val onHomePreviewClicked =
+            collectLastValue(
+                wallpaperPreviewViewModel.onSmallPreviewClicked(
+                    Screen.HOME_SCREEN,
+                    DeviceDisplayType.UNFOLDED,
+                ) {}
             )
 
-            // Set a crop and confirm via clicking button
-            wallpaperPreviewViewModel.staticWallpaperPreviewViewModel.fullPreviewCropModels[
-                    FOLDABLE_UNFOLDED_LAND.displaySize] =
-                FullPreviewCropModel(cropHint = newCropRect, cropSizeModel = null)
-            collectLastValue(wallpaperPreviewViewModel.onCropButtonClick)()?.invoke()
+        // Act: Simulate a click on the HOME_SCREEN preview, which is not the selected tab.
+        onHomePreviewClicked()?.invoke()
 
-            val cropHintsInfo =
-                wallpaperPreviewViewModel.staticWallpaperPreviewViewModel.cropHintsInfo.value
-            assertThat(cropHintsInfo).containsKey(FOLDABLE_UNFOLDED_LAND.displaySize)
-            assertThat(cropHintsInfo?.get(FOLDABLE_UNFOLDED_LAND.displaySize)?.cropHint)
-                .isEqualTo(newCropRect)
-        }
+        // Assert: The selected tab in the ViewModel should be updated to HOME_SCREEN.
+        // This verifies the ViewModel's behavior for the tab != screen case, which the
+        // SmallPreviewBinder uses to decide whether to change the surface Z-order.
+        assertThat(selectedTab()).isEqualTo(Screen.HOME_SCREEN)
+    }
 
     @Test
-    fun previewLiveWallpaper_disablesCropping() =
-        testScope.runTest {
-            val model =
-                WallpaperModelTestUtils.getLiveWallpaperModel(
-                    wallpaperId = "testWallpaperId",
-                    collectionId = "testCollectionId",
-                    systemWallpaperInfo = effectsWallpaperInfo,
-                )
-            updateFullWallpaperFlow(model, WhichPreview.PREVIEW_CURRENT, listOf(HANDHELD))
-
-            wallpaperPreviewViewModel.onSmallPreviewClicked(
-                Screen.HOME_SCREEN,
-                DeviceDisplayType.SINGLE,
-            ) {}
-
-            val onCropButtonClick = collectLastValue(wallpaperPreviewViewModel.onCropButtonClick)()
-            assertThat(onCropButtonClick).isNull()
-        }
-
-    @Test
-    fun clickSetWallpaperButton_showsSetWallpaperDialog() =
-        testScope.runTest {
-            val onSetWallpaperButtonClicked =
-                collectLastValue(wallpaperPreviewViewModel.onSetWallpaperButtonClicked)
-            val newCropRect = Rect(10, 10, 10, 10)
-            val model =
-                WallpaperModelTestUtils.getStaticWallpaperModel(
-                    wallpaperId = "testId",
-                    collectionId = "testCollection",
-                )
-            wallpaperPreviewRepository.setWallpaperModel(model)
-            wallpaperPreviewViewModel.staticWallpaperPreviewViewModel.updateCropHintsInfo(
-                mapOf(
-                    FOLDABLE_UNFOLDED_LAND.displaySize to
-                        FullPreviewCropModel(cropHint = newCropRect, cropSizeModel = null)
-                )
+    fun clickCropButton_updatesCropHintsInfo() = testScope.runTest {
+        val newCropRect = Rect(10, 10, 10, 10)
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
             )
-            executePendingWork(this)
+        updateFullWallpaperFlow(model, WhichPreview.PREVIEW_CURRENT, listOf(FOLDABLE_UNFOLDED_LAND))
+        wallpaperPreviewViewModel.setDefaultFullPreviewConfigViewModel(DeviceDisplayType.UNFOLDED)
 
-            onSetWallpaperButtonClicked()?.invoke()
+        // Set a crop and confirm via clicking button
+        wallpaperPreviewViewModel.staticWallpaperPreviewViewModel.fullPreviewCropModels[
+                FOLDABLE_UNFOLDED_LAND.displaySize] =
+            FullPreviewCropModel(cropHint = newCropRect, cropSizeModel = null)
+        collectLastValue(wallpaperPreviewViewModel.onCropButtonClick)()?.invoke()
 
-            val showDialog = collectLastValue(wallpaperPreviewViewModel.showSetWallpaperDialog)()
-            assertThat(showDialog).isTrue()
-        }
+        val cropHintsInfo =
+            wallpaperPreviewViewModel.staticWallpaperPreviewViewModel.cropHintsInfo.value
+        assertThat(cropHintsInfo).containsKey(FOLDABLE_UNFOLDED_LAND.displaySize)
+        assertThat(cropHintsInfo?.get(FOLDABLE_UNFOLDED_LAND.displaySize)?.cropHint)
+            .isEqualTo(newCropRect)
+    }
+
+    @Test
+    fun previewLiveWallpaper_disablesCropping() = testScope.runTest {
+        val model =
+            WallpaperModelTestUtils.getLiveWallpaperModel(
+                wallpaperId = "testWallpaperId",
+                collectionId = "testCollectionId",
+                systemWallpaperInfo = effectsWallpaperInfo,
+            )
+        updateFullWallpaperFlow(model, WhichPreview.PREVIEW_CURRENT, listOf(HANDHELD))
+
+        wallpaperPreviewViewModel.onSmallPreviewClicked(
+            Screen.HOME_SCREEN,
+            DeviceDisplayType.SINGLE,
+        ) {}
+
+        val onCropButtonClick = collectLastValue(wallpaperPreviewViewModel.onCropButtonClick)()
+        assertThat(onCropButtonClick).isNull()
+    }
+
+    @Test
+    fun clickSetWallpaperButton_showsSetWallpaperDialog() = testScope.runTest {
+        val onSetWallpaperButtonClicked =
+            collectLastValue(wallpaperPreviewViewModel.onSetWallpaperButtonClicked)
+        val newCropRect = Rect(10, 10, 10, 10)
+        val model =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
+            )
+        wallpaperPreviewRepository.setWallpaperModel(model)
+        wallpaperPreviewViewModel.staticWallpaperPreviewViewModel.updateCropHintsInfo(
+            mapOf(
+                FOLDABLE_UNFOLDED_LAND.displaySize to
+                    FullPreviewCropModel(cropHint = newCropRect, cropSizeModel = null)
+            )
+        )
+        executePendingWork(this)
+
+        onSetWallpaperButtonClicked()?.invoke()
+
+        val showDialog = collectLastValue(wallpaperPreviewViewModel.showSetWallpaperDialog)()
+        assertThat(showDialog).isTrue()
+    }
 
     @Test
     fun accessibilityEnabled_ignoresGeneric() {
