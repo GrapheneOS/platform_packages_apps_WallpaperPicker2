@@ -158,6 +158,7 @@ class CustomizationPickerFragment :
     private lateinit var extendedWallpaperEffectsLauncher: ActivityResultLauncher<Intent>
 
     private var clockEditorLauncher: ActivityResultLauncher<Intent>? = null
+    private var packThemeLauncher: ActivityResultLauncher<Intent>? = null
     var quickAffordancePickerLauncher: ActivityResultLauncher<Intent>? = null
 
     private val startForResult =
@@ -200,6 +201,13 @@ class CustomizationPickerFragment :
                     if (isStoreComplete) {
                         clockViewFactory.refreshSettings()
                     }
+                }
+        }
+
+        if (BaseFlags.get(requireContext()).isPackThemeEnabled()) {
+            packThemeLauncher =
+                registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { _ ->
+                    clockViewFactory.refreshSettings()
                 }
         }
 
@@ -873,7 +881,14 @@ class CustomizationPickerFragment :
                         startIntentOnLaunch = null,
                     )
                 },
-                navigateToPackThemeActivity = { intent -> context?.startActivity(intent) },
+                navigateToPackThemeActivity = { intent ->
+                    val launcher = packThemeLauncher
+                    if (launcher != null) {
+                        launcher.launch(intent)
+                    } else {
+                        context?.startActivity(intent)
+                    }
+                },
                 navigateToScreenSaverSettingsActivity = {
                     activity?.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS))
                 },
