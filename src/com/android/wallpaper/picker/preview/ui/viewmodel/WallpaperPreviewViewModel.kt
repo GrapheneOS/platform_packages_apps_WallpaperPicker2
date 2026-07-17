@@ -43,7 +43,6 @@ import com.android.wallpaper.picker.customization.shared.model.WallpaperDestinat
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2.Companion.PREVIEW_FADE_ALPHA
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2.Companion.PREVIEW_HIDE_ALPHA
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2.Companion.PREVIEW_SHOW_ALPHA
-import com.android.wallpaper.picker.data.LiveWallpaperData
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.StaticWallpaperModel
@@ -918,18 +917,7 @@ constructor(
     private fun LiveWallpaperModel.updateDescription(
         newDescription: WallpaperDescription
     ): LiveWallpaperModel {
-        val updatedLiveData =
-            LiveWallpaperData(
-                liveWallpaperData.groupName,
-                liveWallpaperData.systemWallpaperInfo,
-                liveWallpaperData.isTitleVisible,
-                liveWallpaperData.isApplied,
-                liveWallpaperData.isEffectWallpaper,
-                liveWallpaperData.effectNames,
-                liveWallpaperData.contextDescription,
-                newDescription,
-                liveWallpaperData.supportsMultipleEngines,
-            )
+        val updatedLiveData = liveWallpaperData.copy(description = newDescription)
         return LiveWallpaperModel(
             commonWallpaperData,
             updatedLiveData,
