@@ -78,6 +78,7 @@ object CustomizationPickerBinder2 {
         navigateToPreviewScreen:
             ((wallpaperModel: WallpaperModel, setWallpaperEntryPoint: Int) -> Unit)?,
         navigateToPackThemeActivity: (Intent) -> Unit,
+        navigateToIntent: ((wallpaperModel: WallpaperModel) -> Unit),
         navigateToScreenSaverSettingsActivity: () -> Unit,
         navigateToWallpaperCollectionScreen:
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
@@ -167,6 +168,7 @@ object CustomizationPickerBinder2 {
             navigateToWallpaperCollectionScreen = navigateToWallpaperCollectionScreen,
             navigateToExtendedWallpaperEffects = navigateToExtendedWallpaperEffects,
             navigateToPackThemeActivity = navigateToPackThemeActivity,
+            navigateToIntent = navigateToIntent,
             curatedPhotosTimeUtil = curatedPhotosTimeUtil,
             userEventLogger = userEventLogger,
         )

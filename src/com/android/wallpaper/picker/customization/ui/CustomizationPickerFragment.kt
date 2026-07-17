@@ -890,6 +890,25 @@ class CustomizationPickerFragment :
                         context?.startActivity(intent)
                     }
                 },
+                navigateToIntent = { wallpaperModel ->
+                    persistentWallpaperModelRepository.setWallpaperModel(wallpaperModel)
+                    ActivityUtils.startWallpaperPreviewActivity(
+                        activity = requireActivity(),
+                        isCreativeCategories = false,
+                        shouldNavigateToExtendedWallpaperEffects = false,
+                        isViewAsHome =
+                            customizationPickerViewModel.selectedPreviewScreen.value == HOME_SCREEN,
+                        // TODO (b/432260350): Provide correct request code
+                        requestCode =
+                            CustomizationPickerActivity.VIEW_ONLY_PREVIEW_WALLPAPER_REQUEST_CODE,
+                        isMultiPanesEnabled =
+                            multiPanesChecker.isMultiPanesEnabled(requireContext()),
+                        // TODO (b/510325163): Create a new value for promo carousel
+                        setWallpaperEntryPoint = StyleEnums.SET_WALLPAPER_ENTRY_POINT_UNSPECIFIED,
+                        wallpaperLaunchSource = arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "",
+                        showWallpaperSettingsOnLaunch = true,
+                    )
+                },
                 navigateToScreenSaverSettingsActivity = {
                     activity?.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS))
                 },

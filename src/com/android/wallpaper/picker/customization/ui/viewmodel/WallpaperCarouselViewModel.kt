@@ -178,7 +178,7 @@ constructor(
                     if (category.collectionCategoryData?.showWallpaperSettingsOnOpen == true)
                         return@map null
                     TileViewModel(
-                        defaultDrawable = category.commonCategoryData?.thumbnailDrawable,
+                        defaultDrawable = category.commonCategoryData.thumbnailDrawable,
                         thumbnailAsset = category.collectionCategoryData?.thumbAsset,
                         text = category.commonCategoryData.title,
                         showTitle = true,
@@ -250,13 +250,65 @@ constructor(
             }
         }
 
+    // This is a data flow of a pair of two creative promotion TileViewModel lists.The first list is
+    // the tiles with intent. The second list is the regular tiles.
+    private val splitCreativePromotionTiles: Flow<Pair<List<TileViewModel>, List<TileViewModel>>> =
+        creativeCategoryInteractor.categories.map { categories ->
+            val intentTiles = mutableListOf<TileViewModel>()
+            val otherTiles = mutableListOf<TileViewModel>()
+
+            categories.forEach { category ->
+                if (category.collectionCategoryData?.showWallpaperSettingsOnOpen == true) {
+                    category.collectionCategoryData.wallpaperModels.firstOrNull()?.let { model ->
+                        intentTiles.add(
+                            TileViewModel(
+                                defaultDrawable = category.commonCategoryData.thumbnailDrawable,
+                                thumbnailAsset = null,
+                                text = category.commonCategoryData.title,
+                                maxCategoriesInRow = SectionCardinality.Triple,
+                            ) {
+                                navigateToIntent(model)
+                            }
+                        )
+                    }
+                } else {
+                    otherTiles.add(
+                        TileViewModel(
+                            defaultDrawable = category.commonCategoryData.thumbnailDrawable,
+                            thumbnailAsset = category.collectionCategoryData?.thumbAsset,
+                            text = category.commonCategoryData.title,
+                            showTitle = true,
+                            maxCategoriesInRow = SectionCardinality.Triple,
+                            contentDescription = category.commonCategoryData.title,
+                        ) {
+                            if (
+                                category.collectionCategoryData?.isSingleWallpaperCategory == true
+                            ) {
+                                onWallpaperSelected(
+                                    category.collectionCategoryData.wallpaperModels[0],
+                                    CategoryType.CreativeCategories,
+                                    StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
+                                )
+                            } else {
+                                navigateToWallpaperCollection(
+                                    category,
+                                    CategoryType.CreativeCategories,
+                                )
+                            }
+                        }
+                    )
+                }
+            }
+            Pair(intentTiles, otherTiles)
+        }
+
     val wallpaperCarouselPromotionItems: Flow<List<TileViewModel>> =
         combine(
-            creativeSectionViewModel,
+            splitCreativePromotionTiles,
             standaloneSectionViewModel,
             packThemeViewModel.startThemePackActivityIntent,
         ) {
-            creatives: List<TileViewModel>,
+            creatives: Pair<List<TileViewModel>, List<TileViewModel>>,
             standAlone: List<TileViewModel>,
             packThemeIntent: Intent? ->
             val packThemePromotionTileViewModel = packThemeIntent?.let {
@@ -272,12 +324,13 @@ constructor(
             }
 
             val promotionItems: List<TileViewModel> = buildList {
+                addAll(creatives.first)
                 addAll(promotionUtil.getPromotionTileViewModelList())
                 packThemePromotionTileViewModel?.let { add(it) }
                 if (BaseFlags.get(context).isMagicPortraitEntryPointsEnabled()) {
                     addAll(standAlone)
                 }
-                addAll(creatives)
+                addAll(creatives.second)
             }
 
             if (promotionItems.size >= carouselItemsMinCount) {
@@ -369,6 +422,12 @@ constructor(
         }
     }
 
+    private fun navigateToIntent(wallpaperModel: WallpaperModel) {
+        viewModelScope.launch {
+            _navigationEvents.emit(NavigationEvent.NavigateToIntent(wallpaperModel))
+        }
+    }
+
     @ViewModelScoped
     @AssistedFactory
     interface Factory {
@@ -391,5 +450,7 @@ constructor(
             NavigationEvent()
 
         data class NavigateToPackTheme(val intent: Intent) : NavigationEvent()
+
+        data class NavigateToIntent(val wallpaperModel: WallpaperModel) : NavigationEvent()
     }
 }
