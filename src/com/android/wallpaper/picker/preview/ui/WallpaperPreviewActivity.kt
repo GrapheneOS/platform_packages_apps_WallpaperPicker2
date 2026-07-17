@@ -234,7 +234,7 @@ class WallpaperPreviewActivity :
             if (isAssetIdPresent) WallpaperConnection.WhichPreview.EDIT_NON_CURRENT
             else WallpaperConnection.WhichPreview.EDIT_CURRENT
         wallpaperPreviewViewModel.setWhichPreview(whichPreview)
-        if (wallpaper is WallpaperModel.StaticWallpaperModel) {
+        if (isFirstRun && wallpaper is WallpaperModel.StaticWallpaperModel) {
             wallpaper.staticWallpaperData.cropHints?.let {
                 wallpaperPreviewViewModel.setCropHints(it)
             }

@@ -765,6 +765,15 @@ constructor(
                 when (wallpaper) {
                     is StaticWallpaperModel ->
                         fullResWallpaperViewModel?.let {
+                            val cropModelsToUse =
+                                if (
+                                    staticWallpaperPreviewViewModel.fullPreviewCropModels
+                                        .isNotEmpty()
+                                ) {
+                                    staticWallpaperPreviewViewModel.fullPreviewCropModels
+                                } else {
+                                    it.fullPreviewCropModels
+                                }
                             interactor.setStaticWallpaper(
                                 setWallpaperEntryPoint = wallpaperEntryPoint,
                                 destination = destination,
@@ -772,12 +781,7 @@ constructor(
                                 bitmap = it.rawWallpaperBitmap,
                                 wallpaperSize = it.rawWallpaperSize,
                                 asset = it.asset,
-                                fullPreviewCropModels =
-                                    if (it.fullPreviewCropModels.isNullOrEmpty()) {
-                                        staticWallpaperPreviewViewModel.fullPreviewCropModels
-                                    } else {
-                                        it.fullPreviewCropModels
-                                    },
+                                fullPreviewCropModels = cropModelsToUse,
                             )
                         }
                     is LiveWallpaperModel -> {
