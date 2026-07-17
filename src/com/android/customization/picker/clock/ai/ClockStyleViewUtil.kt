@@ -44,6 +44,6 @@ interface ClockStyleViewUtil {
 
     fun getPresetClockViewModels(
         context: Context,
-        onPresetClockSelected: (clockId: String) -> Unit,
+        requestNavigation: ((intent: Intent) -> Unit)?,
     ): List<OptionItemViewModel2<ClockStyleModel>>?
 }
