@@ -65,14 +65,13 @@ constructor(
         wallpaperPreviewRepository.hasSmallPreviewTooltipBeenShown
 
     /** The preferred clock size of the current preview wallpaper, if any */
-    val preferredClockSize: Flow<ClockSize?> =
-        wallpaperModel.map {
-            (it as? LiveWallpaperModel)
-                ?.liveWallpaperData
-                ?.description
-                ?.content
-                ?.getPreferredClockSize()
-        }
+    val preferredClockSize: Flow<ClockSize?> = wallpaperModel.map {
+        (it as? LiveWallpaperModel)
+            ?.liveWallpaperData
+            ?.description
+            ?.content
+            ?.getPreferredClockSize()
+    }
 
     fun hideSmallPreviewTooltip() = wallpaperPreviewRepository.hideSmallPreviewTooltip()
 
