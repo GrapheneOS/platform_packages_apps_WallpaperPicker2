@@ -34,7 +34,6 @@ import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination
 import com.android.wallpaper.picker.customization.shared.model.WallpaperDestination.Companion.toDestinationInt
-import com.android.wallpaper.picker.data.LiveWallpaperData
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.StaticWallpaperModel
@@ -65,14 +64,13 @@ constructor(
         wallpaperPreviewRepository.hasSmallPreviewTooltipBeenShown
 
     /** The preferred clock size of the current preview wallpaper, if any */
-    val preferredClockSize: Flow<ClockSize?> =
-        wallpaperModel.map {
-            (it as? LiveWallpaperModel)
-                ?.liveWallpaperData
-                ?.description
-                ?.content
-                ?.getPreferredClockSize()
-        }
+    val preferredClockSize: Flow<ClockSize?> = wallpaperModel.map {
+        (it as? LiveWallpaperModel)
+            ?.liveWallpaperData
+            ?.description
+            ?.content
+            ?.getPreferredClockSize()
+    }
 
     fun hideSmallPreviewTooltip() = wallpaperPreviewRepository.hideSmallPreviewTooltip()
 
@@ -159,17 +157,7 @@ constructor(
                             .build()
                     }
                 val sourceLiveData = wallpaperModel.liveWallpaperData
-                val updatedLiveData =
-                    LiveWallpaperData(
-                        sourceLiveData.groupName,
-                        sourceLiveData.systemWallpaperInfo,
-                        sourceLiveData.isTitleVisible,
-                        sourceLiveData.isApplied,
-                        sourceLiveData.isEffectWallpaper,
-                        sourceLiveData.effectNames,
-                        sourceLiveData.contextDescription,
-                        description,
-                    )
+                val updatedLiveData = sourceLiveData.copy(description = description)
                 return LiveWallpaperModel(
                     wallpaperModel.commonWallpaperData,
                     updatedLiveData,

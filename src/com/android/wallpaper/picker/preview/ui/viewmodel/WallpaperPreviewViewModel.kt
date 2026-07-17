@@ -43,7 +43,6 @@ import com.android.wallpaper.picker.customization.shared.model.WallpaperDestinat
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2.Companion.PREVIEW_FADE_ALPHA
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2.Companion.PREVIEW_HIDE_ALPHA
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2.Companion.PREVIEW_SHOW_ALPHA
-import com.android.wallpaper.picker.data.LiveWallpaperData
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.StaticWallpaperModel
@@ -263,8 +262,9 @@ constructor(
         _shouldForceDesktopFullscreen.value = value
     }
 
-    val shouldEnableClickOnPager: Flow<Boolean> =
-        _currentPreviewScreen.map { it != PreviewScreen.FULL_PREVIEW }
+    val shouldEnableClickOnPager: Flow<Boolean> = _currentPreviewScreen.map {
+        it != PreviewScreen.FULL_PREVIEW
+    }
 
     val smallPreviewTabs = Screen.entries.toList()
 
@@ -470,8 +470,9 @@ constructor(
         _wallpaperDisplaySize.value = displayUtils.getRealSize(displayUtils.getWallpaperDisplay())
     }
 
-    private val isWallpaperCroppable: Flow<Boolean> =
-        wallpaper.map { wallpaper -> wallpaper?.isCroppable() ?: false }
+    private val isWallpaperCroppable: Flow<Boolean> = wallpaper.map { wallpaper ->
+        wallpaper?.isCroppable() ?: false
+    }
 
     val smallTooltipViewModel =
         object : PreviewTooltipBinder.TooltipViewModel {
@@ -614,18 +615,18 @@ constructor(
             }
         }
 
-    val onCancelCrop: Flow<(() -> Unit)?> =
-        wallpaper.map { wallpaper ->
-            if (wallpaper is StaticWallpaperModel && !wallpaper.isDownloadableWallpaper()) {
-                { staticWallpaperPreviewViewModel.forceEmitFullResWallpaperViewModel() }
-            } else {
-                null
-            }
+    val onCancelCrop: Flow<(() -> Unit)?> = wallpaper.map { wallpaper ->
+        if (wallpaper is StaticWallpaperModel && !wallpaper.isDownloadableWallpaper()) {
+            { staticWallpaperPreviewViewModel.forceEmitFullResWallpaperViewModel() }
+        } else {
+            null
         }
+    }
 
     // Set wallpaper button and set wallpaper dialog
-    val isSetWallpaperButtonVisible: Flow<Boolean> =
-        wallpaper.map { it != null && !it.isDownloadableWallpaper() }
+    val isSetWallpaperButtonVisible: Flow<Boolean> = wallpaper.map {
+        it != null && !it.isDownloadableWallpaper()
+    }
 
     val isSetWallpaperButtonEnabled: Flow<Boolean> =
         combine(
@@ -669,21 +670,23 @@ constructor(
     val setWallpaperDialogSelectedScreens: StateFlow<Set<Screen>> =
         _setWallpaperDialogSelectedScreens.asStateFlow()
 
-    val isApplyButtonEnabled: Flow<Boolean> =
-        setWallpaperDialogSelectedScreens.map { it.isNotEmpty() }
+    val isApplyButtonEnabled: Flow<Boolean> = setWallpaperDialogSelectedScreens.map {
+        it.isNotEmpty()
+    }
 
-    val applyWallpaperSubTitle: Flow<String?> =
-        wallpaper.map { model ->
-            (model as? LiveWallpaperModel)?.liveWallpaperData?.description?.let {
-                applyWallpaperOptionsProvider.getSuggestedWallpaperDestinationReason(it)
-            }
+    val applyWallpaperSubTitle: Flow<String?> = wallpaper.map { model ->
+        (model as? LiveWallpaperModel)?.liveWallpaperData?.description?.let {
+            applyWallpaperOptionsProvider.getSuggestedWallpaperDestinationReason(it)
         }
+    }
 
-    val isHomeCheckBoxChecked: Flow<Boolean> =
-        setWallpaperDialogSelectedScreens.map { it.contains(HOME_SCREEN) }
+    val isHomeCheckBoxChecked: Flow<Boolean> = setWallpaperDialogSelectedScreens.map {
+        it.contains(HOME_SCREEN)
+    }
 
-    val isLockCheckBoxChecked: Flow<Boolean> =
-        setWallpaperDialogSelectedScreens.map { it.contains(LOCK_SCREEN) }
+    val isLockCheckBoxChecked: Flow<Boolean> = setWallpaperDialogSelectedScreens.map {
+        it.contains(LOCK_SCREEN)
+    }
 
     val onHomeCheckBoxChecked: Flow<() -> Unit> = flowOf {
         onSetWallpaperDialogScreenSelected(HOME_SCREEN)
@@ -707,15 +710,15 @@ constructor(
             }
     }
 
-    val suggestedWallpaperDestination: Flow<WallpaperDestination?> =
-        wallpaper.map { model ->
-            (model as? LiveWallpaperModel)?.liveWallpaperData?.description?.let {
-                applyWallpaperOptionsProvider.getSuggestedWallpaperDestination(it)
-            }
+    val suggestedWallpaperDestination: Flow<WallpaperDestination?> = wallpaper.map { model ->
+        (model as? LiveWallpaperModel)?.liveWallpaperData?.description?.let {
+            applyWallpaperOptionsProvider.getSuggestedWallpaperDestination(it)
         }
+    }
 
-    val disableApplyWallpaperSelectionCheckBox: Flow<Boolean> =
-        suggestedWallpaperDestination.map { it != null }
+    val disableApplyWallpaperSelectionCheckBox: Flow<Boolean> = suggestedWallpaperDestination.map {
+        it != null
+    }
 
     val onNextButtonClicked: Flow<(() -> Unit)?> =
         combine(isSetWallpaperButtonEnabled, suggestedWallpaperDestination, ::Pair).map {
@@ -907,26 +910,14 @@ constructor(
         return AccessibilityUtil.isAccessibilityEnabled(am)
     }
 
-    val isWallpaperApplied: Flow<Boolean> =
-        wallpaper.map { wallpaperModel ->
-            wallpaperModel?.let { wallpaperAppliedStatusChecker.isApplied(it) } ?: false
-        }
+    val isWallpaperApplied: Flow<Boolean> = wallpaper.map { wallpaperModel ->
+        wallpaperModel?.let { wallpaperAppliedStatusChecker.isApplied(it) } ?: false
+    }
 
     private fun LiveWallpaperModel.updateDescription(
         newDescription: WallpaperDescription
     ): LiveWallpaperModel {
-        val updatedLiveData =
-            LiveWallpaperData(
-                liveWallpaperData.groupName,
-                liveWallpaperData.systemWallpaperInfo,
-                liveWallpaperData.isTitleVisible,
-                liveWallpaperData.isApplied,
-                liveWallpaperData.isEffectWallpaper,
-                liveWallpaperData.effectNames,
-                liveWallpaperData.contextDescription,
-                newDescription,
-                liveWallpaperData.supportsMultipleEngines,
-            )
+        val updatedLiveData = liveWallpaperData.copy(description = newDescription)
         return LiveWallpaperModel(
             commonWallpaperData,
             updatedLiveData,

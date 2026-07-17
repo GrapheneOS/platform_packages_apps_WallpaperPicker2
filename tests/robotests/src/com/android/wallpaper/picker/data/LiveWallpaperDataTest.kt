@@ -59,6 +59,7 @@ class LiveWallpaperDataTest {
                 .setId("id_1")
                 .setComponent(systemWallpaperInfo.component)
                 .build()
+        val supportMultipleEngines = false
         val data1 =
             LiveWallpaperData(
                 groupName,
@@ -69,6 +70,7 @@ class LiveWallpaperDataTest {
                 effectNames,
                 contextDescription,
                 description,
+                supportMultipleEngines,
             )
         val data2 =
             LiveWallpaperData(
@@ -80,6 +82,7 @@ class LiveWallpaperDataTest {
                 effectNames,
                 contextDescription,
                 description,
+                supportMultipleEngines,
             )
 
         assertThat(data1.description).isEqualTo(data2.description)
