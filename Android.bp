@@ -180,6 +180,7 @@ android_app {
     optimize: {
         enabled: true,
         optimize: true,
+        obfuscate: true,
         shrink_resources: true,
     },
 }
