@@ -446,6 +446,9 @@ constructor(
         return false
     }
 
+    private val _hasClickedOnSmallPreview = MutableStateFlow(false)
+    val hasClickedOnSmallPreview = _hasClickedOnSmallPreview.asStateFlow()
+
     fun onTransitionToFullPreview() {
         _currentPreviewScreen.value = PreviewScreen.FULL_PREVIEW
     }
@@ -641,11 +644,16 @@ constructor(
                     ImageEffectsRepository.EffectStatus.EFFECT_APPLY_IN_PROGRESS
         }
 
+    val isWallpaperApplied: Flow<Boolean> = wallpaper.map { wallpaperModel ->
+        wallpaperModel?.let { wallpaperAppliedStatusChecker.isApplied(it) } ?: false
+    }
+
     val isDesktopApplyButtonEnabled: Flow<Boolean> =
-        combine(isSetWallpaperButtonEnabled, smallTooltipViewModel.shouldShowTooltip) {
+        combine(isSetWallpaperButtonEnabled, hasClickedOnSmallPreview, isWallpaperApplied) {
             isEnabled,
-            shouldShowTooltip ->
-            isEnabled && !shouldShowTooltip
+            hasClickedOnSmallPreview,
+            isWallpaperApplied ->
+            isEnabled && (hasClickedOnSmallPreview || !isWallpaperApplied)
         }
 
     val onSetWallpaperButtonClicked: Flow<(() -> Unit)?> =
@@ -877,6 +885,7 @@ constructor(
                     // If the selected preview matches the selected tab, navigate to full preview.
                     {
                         smallTooltipViewModel.dismissTooltip()
+                        _hasClickedOnSmallPreview.value = true
                         _fullPreviewConfigViewModel.value =
                             FullPreviewConfigViewModel(screen, deviceDisplayType)
                         navigate()
@@ -908,10 +917,6 @@ constructor(
     @VisibleForTesting
     fun isAccessibilityEnabled(am: AccessibilityManager): Boolean {
         return AccessibilityUtil.isAccessibilityEnabled(am)
-    }
-
-    val isWallpaperApplied: Flow<Boolean> = wallpaper.map { wallpaperModel ->
-        wallpaperModel?.let { wallpaperAppliedStatusChecker.isApplied(it) } ?: false
     }
 
     private fun LiveWallpaperModel.updateDescription(
