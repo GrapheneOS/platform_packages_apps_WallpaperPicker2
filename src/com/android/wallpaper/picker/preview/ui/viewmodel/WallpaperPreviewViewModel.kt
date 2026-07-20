@@ -17,7 +17,6 @@ package com.android.wallpaper.picker.preview.ui.viewmodel
 
 import android.app.wallpaper.WallpaperDescription
 import android.content.Context
-import android.content.Intent
 import android.graphics.Point
 import android.graphics.Rect
 import android.stats.style.StyleEnums
@@ -54,7 +53,6 @@ import com.android.wallpaper.picker.preview.domain.interactor.WallpaperPreviewIn
 import com.android.wallpaper.picker.preview.shared.model.FullPreviewCropModel
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity.Companion.SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS
-import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity.Companion.START_INTENT_ON_LAUNCH
 import com.android.wallpaper.picker.preview.ui.binder.ApplyWallpaperOptionsProvider
 import com.android.wallpaper.picker.preview.ui.binder.PreviewTooltipBinder
 import com.android.wallpaper.picker.preview.ui.util.AccessibilityUtil
@@ -169,6 +167,8 @@ constructor(
 
     var isNewTask = false
 
+    var launchSettingsOnStart = false
+
     val isViewAsHome = savedStateHandle.get<Boolean>(EXTRA_VIEW_AS_HOME) ?: false
 
     val launchedForWallpaperEffects =
@@ -177,11 +177,6 @@ constructor(
     // We allow launching the effects Activity only once when entering the wallpaper preview screen
     // with the intent flag of launchedForWallpaperEffects true.
     var wallpaperEffectsLaunched = false
-
-    val startIntentOnLaunch = savedStateHandle.get<Intent>(START_INTENT_ON_LAUNCH)
-
-    // TODO Consolidate this and wallpaperEffectsLaunched since they both launch editor activities
-    var startIntentLaunched = false
 
     private fun getWallpaperPreviewSource(): Screen = if (isViewAsHome) HOME_SCREEN else LOCK_SCREEN
 
@@ -446,6 +441,9 @@ constructor(
         return false
     }
 
+    private val _hasClickedOnSmallPreview = MutableStateFlow(false)
+    val hasClickedOnSmallPreview = _hasClickedOnSmallPreview.asStateFlow()
+
     fun onTransitionToFullPreview() {
         _currentPreviewScreen.value = PreviewScreen.FULL_PREVIEW
     }
@@ -641,11 +639,16 @@ constructor(
                     ImageEffectsRepository.EffectStatus.EFFECT_APPLY_IN_PROGRESS
         }
 
+    val isWallpaperApplied: Flow<Boolean> = wallpaper.map { wallpaperModel ->
+        wallpaperModel?.let { wallpaperAppliedStatusChecker.isApplied(it) } ?: false
+    }
+
     val isDesktopApplyButtonEnabled: Flow<Boolean> =
-        combine(isSetWallpaperButtonEnabled, smallTooltipViewModel.shouldShowTooltip) {
+        combine(isSetWallpaperButtonEnabled, hasClickedOnSmallPreview, isWallpaperApplied) {
             isEnabled,
-            shouldShowTooltip ->
-            isEnabled && !shouldShowTooltip
+            hasClickedOnSmallPreview,
+            isWallpaperApplied ->
+            isEnabled && (hasClickedOnSmallPreview || !isWallpaperApplied)
         }
 
     val onSetWallpaperButtonClicked: Flow<(() -> Unit)?> =
@@ -877,6 +880,7 @@ constructor(
                     // If the selected preview matches the selected tab, navigate to full preview.
                     {
                         smallTooltipViewModel.dismissTooltip()
+                        _hasClickedOnSmallPreview.value = true
                         _fullPreviewConfigViewModel.value =
                             FullPreviewConfigViewModel(screen, deviceDisplayType)
                         navigate()
@@ -908,10 +912,6 @@ constructor(
     @VisibleForTesting
     fun isAccessibilityEnabled(am: AccessibilityManager): Boolean {
         return AccessibilityUtil.isAccessibilityEnabled(am)
-    }
-
-    val isWallpaperApplied: Flow<Boolean> = wallpaper.map { wallpaperModel ->
-        wallpaperModel?.let { wallpaperAppliedStatusChecker.isApplied(it) } ?: false
     }
 
     private fun LiveWallpaperModel.updateDescription(

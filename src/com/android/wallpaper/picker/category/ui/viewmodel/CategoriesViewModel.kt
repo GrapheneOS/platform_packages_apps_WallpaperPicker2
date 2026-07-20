@@ -273,9 +273,9 @@ constructor(
         }
     }
 
-    private fun navigateToIntent(wallpaperModel: WallpaperModel, intent: Intent) {
+    private fun navigateToIntent(wallpaperModel: WallpaperModel) {
         viewModelScope.launch {
-            _navigationEvents.emit(NavigationEvent.NavigateToIntent(wallpaperModel, intent))
+            _navigationEvents.emit(NavigationEvent.NavigateToIntent(wallpaperModel))
         }
     }
 
@@ -363,17 +363,16 @@ constructor(
         creativeCategoryInteractor.standaloneCategories
             .distinctUntilChanged { old, new -> categoryModelListDifferentiator(old, new) }
             .map { categories ->
-                val tiles =
-                    categories.map { category ->
-                        TileViewModel(
-                            defaultDrawable = category.commonCategoryData?.thumbnailDrawable,
-                            thumbnailAsset = category.collectionCategoryData?.thumbAsset,
-                            text = category.commonCategoryData.title,
-                            maxCategoriesInRow = SectionCardinality.Single,
-                        ) {
-                            navigateToExtendedWallpaperEffects()
-                        }
+                val tiles = categories.map { category ->
+                    TileViewModel(
+                        defaultDrawable = category.commonCategoryData?.thumbnailDrawable,
+                        thumbnailAsset = category.collectionCategoryData?.thumbAsset,
+                        text = category.commonCategoryData.title,
+                        maxCategoriesInRow = SectionCardinality.Single,
+                    ) {
+                        navigateToExtendedWallpaperEffects()
                     }
+                }
 
                 if (tiles.isEmpty()) {
                     return@map null
@@ -397,7 +396,7 @@ constructor(
             val tiles =
                 categories
                     .map { category ->
-                        category.collectionCategoryData?.launchIntent?.let { intent ->
+                        if (category.collectionCategoryData?.showWallpaperSettingsOnOpen == true) {
                             val model =
                                 category.collectionCategoryData.wallpaperModels.firstOrNull()
                                     ?: return@map null
@@ -407,10 +406,10 @@ constructor(
                                 text = category.commonCategoryData.title,
                                 maxCategoriesInRow = SectionCardinality.Triple,
                             ) {
-                                navigateToIntent(model, intent)
+                                navigateToIntent(model)
                             }
-                        }
-                            ?: TileViewModel(
+                        } else {
+                            TileViewModel(
                                 defaultDrawable = null,
                                 thumbnailAsset = category.collectionCategoryData?.thumbAsset,
                                 text = category.commonCategoryData.title,
@@ -418,6 +417,7 @@ constructor(
                             ) {
                                 handleCategorySelection(category, CategoryType.CreativeCategories)
                             }
+                        }
                     }
                     .filterNotNull()
 
@@ -613,8 +613,7 @@ constructor(
         data class NavigateToExtendedWallpaperEffects(val wallpaperModel: WallpaperModel?) :
             NavigationEvent()
 
-        data class NavigateToIntent(val wallpaperModel: WallpaperModel, val launchIntent: Intent) :
-            NavigationEvent()
+        data class NavigateToIntent(val wallpaperModel: WallpaperModel) : NavigationEvent()
     }
 
     companion object {

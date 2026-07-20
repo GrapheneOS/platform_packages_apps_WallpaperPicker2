@@ -29,6 +29,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.spy
+import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -87,5 +90,45 @@ class LiveWallpaperDataTest {
 
         assertThat(data1.description).isEqualTo(data2.description)
         assertThat(data1).isNotEqualTo(data2)
+    }
+
+    @Test
+    fun settingsActivity_returnsOriginalIfNoOverride() {
+        val settingsActivity = "com.bogus.SomeActivity"
+        val systemWallpaperInfo = spy(createWallpaperInfo(context = context))
+        doReturn(settingsActivity).whenever(systemWallpaperInfo).getSettingsActivity()
+        val data =
+            LiveWallpaperData(
+                groupName = "group",
+                systemWallpaperInfo = systemWallpaperInfo,
+                isTitleVisible = false,
+                isApplied = true,
+                isEffectWallpaper = false,
+                effectNames = null,
+            )
+
+        assertThat(data.settingsActivity).isEqualTo(settingsActivity)
+    }
+
+    @Test
+    fun settingsActivity_returnsOverrideIfPresent() {
+        val settingsActivity = "com.bogus.SomeActivity"
+        val overrideActivity = "com.bogus.AnotherActivity"
+        val systemWallpaperInfo = spy(createWallpaperInfo(context = context))
+        doReturn(settingsActivity).whenever(systemWallpaperInfo).getSettingsActivity()
+        val description =
+            WallpaperDescription.Builder().setSettingsActivityOverride(overrideActivity).build()
+        val data =
+            LiveWallpaperData(
+                groupName = "group",
+                systemWallpaperInfo = systemWallpaperInfo,
+                isTitleVisible = false,
+                isApplied = true,
+                isEffectWallpaper = false,
+                effectNames = null,
+                description = description,
+            )
+
+        assertThat(data.settingsActivity).isEqualTo(overrideActivity)
     }
 }

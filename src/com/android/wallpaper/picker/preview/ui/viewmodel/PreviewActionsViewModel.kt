@@ -817,10 +817,9 @@ constructor(
          *   existing wallpaper.
          */
         fun LiveWallpaperData.getEditActivityIntent(isCreateNew: Boolean): Intent? {
-            val settingsActivity = systemWallpaperInfo.settingsActivity
-            if (settingsActivity.isNullOrEmpty()) {
-                return null
-            }
+            val settingsActivity = settingsActivity
+            if (settingsActivity.isNullOrEmpty()) return null
+
             val intent =
                 Intent().apply {
                     component = ComponentName(systemWallpaperInfo.packageName, settingsActivity)
