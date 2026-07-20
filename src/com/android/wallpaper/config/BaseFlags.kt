@@ -55,7 +55,7 @@ abstract class BaseFlags {
     private var customizationProviderClient: CustomizationProviderClient? = null
     private var cachedFlags: List<CustomizationProviderClient.Flag>? = null
 
-    open fun isAiClocksEnabled() = enableAiClocks()
+    open fun isAiClocksEnabled(context: Context): Boolean = enableAiClocks()
 
     // local flag to gate the entry points for magic portrait
     open fun isMagicPortraitEntryPointsEnabled() = true
