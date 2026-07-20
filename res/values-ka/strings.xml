@@ -48,6 +48,7 @@
     <string name="no_backup_image_wallpaper_description" msgid="8303268619408738057">"ცოცხალი ფონის სერვისი ცვალებადი ფონებისთვის"</string>
     <string name="more_photos" msgid="2183343115041498453">"სხვა ფოტოები"</string>
     <string name="choose_a_photo" msgid="7641781242539912127">"ფოტოს არჩევა"</string>
+    <string name="no_photo_picker_app_toast" msgid="5674691000380138316">"ფოტოების ასარჩევად აპის გახსნა ვერ ხერხდება"</string>
     <string name="daily_refresh_tile_title" msgid="3270456074558525091">"ყოველდღიური ფონი"</string>
     <string name="daily_refresh_tile_subtitle" msgid="3976682014885446443">"შეეხეთ ჩასართავად"</string>
     <string name="start_rotation_dialog_body_live_wallpaper_needed" msgid="5132580257563846082">"ფონი ავტომატურად შეიცვლება ყოველდღიურად. დაყენების დასასრულებლად შემდეგ ეკრანზე შეეხეთ &lt;strong&gt;ფონის დაყენებას&lt;/strong&gt;."</string>
