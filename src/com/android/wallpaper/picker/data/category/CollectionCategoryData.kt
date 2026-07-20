@@ -16,7 +16,6 @@
 
 package com.android.wallpaper.picker.data.category
 
-import android.content.Intent
 import com.android.wallpaper.asset.Asset
 import com.android.wallpaper.picker.data.WallpaperModel
 
@@ -26,5 +25,5 @@ data class CollectionCategoryData(
     val thumbAsset: Asset?,
     val featuredThumbnailIndex: Int,
     val isSingleWallpaperCategory: Boolean,
-    val launchIntent: Intent? = null,
+    val showWallpaperSettingsOnOpen: Boolean = false,
 )

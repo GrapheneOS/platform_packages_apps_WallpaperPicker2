@@ -41,7 +41,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.commit
 import androidx.recyclerview.widget.RecyclerView
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
@@ -254,7 +253,7 @@ class CategoriesFragment : Hilt_CategoriesFragment() {
                 }
 
                 is CategoriesViewModel.NavigationEvent.NavigateToIntent -> {
-                    startIntent(navigationEvent.wallpaperModel, navigationEvent.launchIntent)
+                    startIntent(navigationEvent.wallpaperModel)
                 }
             }
         }
@@ -266,7 +265,7 @@ class CategoriesFragment : Hilt_CategoriesFragment() {
         isCreativeCategories: Boolean,
         shouldNavigateToExtendedWallpaperEffects: Boolean,
         @UserEventLogger.SetWallpaperEntryPoint setWallpaperEntryPoint: Int,
-        startIntentOnLaunch: Intent? = null,
+        showWallpaperSettingsOnLaunch: Boolean = false,
     ) {
         val screen = arguments?.getSerializable(DESTINATION_SCREEN, Screen::class.java)
         val isDestinationHome = screen?.let { it == Screen.HOME_SCREEN } ?: true
@@ -281,7 +280,7 @@ class CategoriesFragment : Hilt_CategoriesFragment() {
             isMultiPanesEnabled = multiPanesChecker.isMultiPanesEnabled(requireContext()),
             setWallpaperEntryPoint = setWallpaperEntryPoint,
             wallpaperLaunchSource = arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "",
-            startIntentOnLaunch = startIntentOnLaunch,
+            showWallpaperSettingsOnLaunch = showWallpaperSettingsOnLaunch,
         )
     }
 
@@ -306,13 +305,13 @@ class CategoriesFragment : Hilt_CategoriesFragment() {
         }
     }
 
-    private fun startIntent(wallpaperModel: WallpaperModel, intent: Intent) {
+    private fun startIntent(wallpaperModel: WallpaperModel) {
         startPreviewActivity(
             wallpaperModel = wallpaperModel,
             isCreativeCategories = false,
             shouldNavigateToExtendedWallpaperEffects = false,
             setWallpaperEntryPoint = StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
-            startIntentOnLaunch = intent,
+            showWallpaperSettingsOnLaunch = true,
         )
     }
 

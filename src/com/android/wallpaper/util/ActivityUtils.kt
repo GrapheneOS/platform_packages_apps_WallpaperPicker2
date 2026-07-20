@@ -118,7 +118,7 @@ object ActivityUtils {
         isMultiPanesEnabled: Boolean,
         wallpaperLaunchSource: String,
         @UserEventLogger.SetWallpaperEntryPoint setWallpaperEntryPoint: Int,
-        startIntentOnLaunch: Intent?,
+        showWallpaperSettingsOnLaunch: Boolean,
     ) {
         val context = activity.applicationContext
         val isNewTask = isMultiPanesEnabled
@@ -131,7 +131,7 @@ object ActivityUtils {
                 .navigateToExtendedEffects(shouldNavigateToExtendedWallpaperEffects)
                 .entryPoint(setWallpaperEntryPoint)
                 .wallpaperLaunchSource(wallpaperLaunchSource)
-                .startIntentOnLaunch(startIntentOnLaunch)
+                .showWallpaperSettingsOnLaunch(showWallpaperSettingsOnLaunch)
                 .build()
                 .also {
                     if (BaseFlags.get(context).enableMagicFlow() && isNewTask) {

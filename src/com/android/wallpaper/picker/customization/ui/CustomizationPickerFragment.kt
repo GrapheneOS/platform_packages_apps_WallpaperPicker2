@@ -253,7 +253,7 @@ class CustomizationPickerFragment :
                                     StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
                                 wallpaperLaunchSource =
                                     arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "",
-                                startIntentOnLaunch = null,
+                                showWallpaperSettingsOnLaunch = false,
                             )
                         }
                     }
@@ -878,7 +878,7 @@ class CustomizationPickerFragment :
                             multiPanesChecker.isMultiPanesEnabled(requireContext()),
                         setWallpaperEntryPoint = setEntryPoint,
                         wallpaperLaunchSource = arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "",
-                        startIntentOnLaunch = null,
+                        showWallpaperSettingsOnLaunch = false,
                     )
                 },
                 navigateToPackThemeActivity = { intent ->
