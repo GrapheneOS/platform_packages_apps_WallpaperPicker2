@@ -14,14 +14,15 @@
  * limitations under the License.
  */
 
-package com.android.customization.picker.pack.data
+package com.android.customization.packtheme.data
 
-/** Contains theme info for the entry. */
-data class ThemePackInfo(
-    val themeId: String = "",
-    val title: String = "",
-    val description: String = "",
-    val thumbnailUri: String = "",
-    val contentDescription: String = "",
-    val launchingNavigationId: String = "",
+/** Contains pack info for the main page. */
+data class PackThemeData(
+    val showPackThemeBanner: Boolean = false,
+    val showPackThemeChipButton: Boolean = false,
+    val isEnabled: Boolean = false,
+    val launchingDetailActivityClass: String = "",
+    val launchingPackageName: String = "",
+    val suggestedChipThemePackInfo: ThemePackInfo = ThemePackInfo(),
+    val currentThemePackInfo: ThemePackInfo = ThemePackInfo(),
 )
