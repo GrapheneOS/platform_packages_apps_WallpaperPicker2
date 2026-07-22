@@ -38,6 +38,7 @@ import com.android.wallpaper.Flags.enableRecentsDeletionViaProvider
 import com.android.wallpaper.Flags.fullscreenPreviewFlowFix
 import com.android.wallpaper.Flags.newCreativeWallpaperCategory
 import com.android.wallpaper.Flags.proactiveSuggestions
+import com.android.wallpaper.Flags.refactorCategoriesScreenFlag
 import com.android.wallpaper.Flags.refactorIndividualPickerFlag
 import com.android.wallpaper.Flags.refactorWallpaperInfoFlag
 import com.android.wallpaper.Flags.refactorWallpaperPreviewScreenFlag
@@ -98,6 +99,8 @@ abstract class BaseFlags {
     open fun isRefactorWallpaperPreviewScreenEnabled() = refactorWallpaperPreviewScreenFlag()
 
     open fun isRefactorWallpaperInfoFlag() = refactorWallpaperInfoFlag()
+
+    open fun isRefactorCategoriesScreenEnabled() = refactorCategoriesScreenFlag()
 
     open fun isEnableAndroidPhotoPicker() = enableAndroidPhotopicker()
 

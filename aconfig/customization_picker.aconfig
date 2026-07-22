@@ -153,3 +153,10 @@ flag {
     description: "Enables highlighting promotional UI for new features on the picker main screen."
     bug: "510325163"
 }
+
+flag {
+    name: "refactor_categories_screen_flag"
+    namespace: "customization_picker"
+    description: "Gates the Compose categories screen migration."
+    bug: "530247373"
+}
