@@ -191,7 +191,7 @@ class CustomizationPickerFragment :
             isInitialCreation = false
         }
 
-        if (BaseFlags.get(requireContext()).isAiClocksEnabled()) {
+        if (BaseFlags.get(requireContext()).isAiClocksEnabled(requireContext())) {
             clockEditorLauncher =
                 registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result
                     ->
