@@ -16,15 +16,9 @@
 
 package com.android.wallpaper.picker.wallpapers.ui.view.compose
 
-import android.app.Activity
-import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.Color
-import android.graphics.Point
-import android.graphics.Rect
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
-import android.widget.ImageView
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,10 +31,10 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.requestFocus
 import androidx.test.platform.app.InstrumentationRegistry
 import com.android.wallpaper.TestBaseFlags
-import com.android.wallpaper.asset.Asset
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersContentViewModel
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersItemViewModel
+import com.android.wallpaper.screenshottests.SolidColorAsset
 import com.android.wallpaper.screenshottests.WallpaperPickerGoldenPathManager
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -306,60 +300,6 @@ class WallpapersScreenContentScreenshotTest(emulationSpec: DeviceEmulationSpec) 
             wallpaperItems = wallpaperItems,
             isCollapsableSectionUi = isCollapsableSectionUi,
         )
-    }
-
-    private class SolidColorAsset(
-        private val color: Int,
-        private val width: Int = 100,
-        private val height: Int = 100,
-    ) : Asset() {
-        private val bitmap: Bitmap =
-            Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }
-
-        override fun decodeBitmap(
-            targetWidth: Int,
-            targetHeight: Int,
-            hardwareBitmapAllowed: Boolean,
-            receiver: BitmapReceiver,
-        ) {
-            receiver.onBitmapDecoded(bitmap)
-        }
-
-        override fun decodeBitmap(receiver: BitmapReceiver) {
-            receiver.onBitmapDecoded(bitmap)
-        }
-
-        override fun decodeBitmapRegion(
-            rect: Rect,
-            targetWidth: Int,
-            targetHeight: Int,
-            shouldAdjustForRtl: Boolean,
-            receiver: BitmapReceiver,
-        ) {
-            receiver.onBitmapDecoded(bitmap)
-        }
-
-        override fun decodeRawDimensions(activity: Activity?, receiver: DimensionsReceiver) {
-            receiver.onDimensionsDecoded(Point(width, height))
-        }
-
-        override fun supportsTiling(): Boolean = false
-
-        override fun loadDrawable(context: Context, imageView: ImageView, placeholderColor: Int) {
-            imageView.setImageBitmap(bitmap)
-        }
-
-        override fun loadDrawableWithTransition(
-            context: Context,
-            imageView: ImageView,
-            transitionDurationMillis: Int,
-            drawableLoadedListener: DrawableLoadedListener?,
-            placeholderColor: Int,
-            permissionErrorListener: PermissionErrorListener?,
-        ) {
-            imageView.setImageBitmap(bitmap)
-            drawableLoadedListener?.onDrawableLoaded()
-        }
     }
 
     companion object {

@@ -38,6 +38,7 @@ import com.android.wallpaper.Flags.enableRecentsDeletionViaProvider
 import com.android.wallpaper.Flags.fullscreenPreviewFlowFix
 import com.android.wallpaper.Flags.newCreativeWallpaperCategory
 import com.android.wallpaper.Flags.proactiveSuggestions
+import com.android.wallpaper.Flags.refactorCategoriesScreenFlag
 import com.android.wallpaper.Flags.refactorIndividualPickerFlag
 import com.android.wallpaper.Flags.refactorWallpaperInfoFlag
 import com.android.wallpaper.Flags.refactorWallpaperPreviewScreenFlag
@@ -55,7 +56,7 @@ abstract class BaseFlags {
     private var customizationProviderClient: CustomizationProviderClient? = null
     private var cachedFlags: List<CustomizationProviderClient.Flag>? = null
 
-    open fun isAiClocksEnabled() = enableAiClocks()
+    open fun isAiClocksEnabled(context: Context): Boolean = enableAiClocks()
 
     // local flag to gate the entry points for magic portrait
     open fun isMagicPortraitEntryPointsEnabled() = true
@@ -98,6 +99,8 @@ abstract class BaseFlags {
     open fun isRefactorWallpaperPreviewScreenEnabled() = refactorWallpaperPreviewScreenFlag()
 
     open fun isRefactorWallpaperInfoFlag() = refactorWallpaperInfoFlag()
+
+    open fun isRefactorCategoriesScreenEnabled() = refactorCategoriesScreenFlag()
 
     open fun isEnableAndroidPhotoPicker() = enableAndroidPhotopicker()
 

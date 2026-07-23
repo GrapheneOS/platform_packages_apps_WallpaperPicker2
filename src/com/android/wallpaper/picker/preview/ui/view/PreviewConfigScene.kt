@@ -19,6 +19,7 @@ package com.android.wallpaper.picker.preview.ui.view
 import android.graphics.drawable.Drawable
 import android.os.PersistableBundle
 import android.view.SurfaceView
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -51,6 +52,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -72,6 +77,8 @@ import com.android.wallpaper.picker.preview.ui.view.previewpager.SinglePreviewPa
 import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewConfigViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
+import kotlinx.coroutines.android.awaitFrame
+import kotlinx.coroutines.launch
 
 /** Interface component for choosing wallpaper options during the preview/apply flow. */
 @Composable
@@ -292,7 +299,21 @@ private fun PreviewConfigTopToolbar(
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
+
+    // Add onCancel() to existing back behavior per stackoverflow.com/q/69151521
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    var backPressHandled by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+    BackHandler(enabled = !backPressHandled) {
+        backPressHandled = true
+        coroutineScope.launch {
+            awaitFrame()
+            onCancel()
+            backDispatcher?.onBackPressed()
+            backPressHandled = false
+        }
+    }
+
     Row(
         modifier = modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -301,10 +322,7 @@ private fun PreviewConfigTopToolbar(
         Box(modifier = Modifier.padding(vertical = 4.dp).padding(end = 16.dp)) {
             IconButton(
                 modifier = Modifier.size(40.dp),
-                onClick = {
-                    onCancel()
-                    backDispatcher?.onBackPressed()
-                },
+                onClick = { backDispatcher?.onBackPressed() },
                 colors =
                     IconButtonDefaults.iconButtonColors(
                         containerColor = colorScheme.surfaceContainerHighest
