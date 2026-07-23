@@ -48,8 +48,7 @@
     <string name="no_backup_image_wallpaper_description" msgid="8303268619408738057">"சுழலும் வால்பேப்பர்களுக்கான லைவ் வால்பேப்பர் சேவை"</string>
     <string name="more_photos" msgid="2183343115041498453">"மேலும் படங்கள்"</string>
     <string name="choose_a_photo" msgid="7641781242539912127">"படத்தைத் தேர்வுசெய்யுங்கள்"</string>
-    <!-- no translation found for no_photo_picker_app_toast (5674691000380138316) -->
-    <skip />
+    <string name="no_photo_picker_app_toast" msgid="5674691000380138316">"படங்களைத் தேர்வுசெய்ய ஆப்ஸைத் திறக்க முடியவில்லை"</string>
     <string name="daily_refresh_tile_title" msgid="3270456074558525091">"தினசரி வால்பேப்பர்"</string>
     <string name="daily_refresh_tile_subtitle" msgid="3976682014885446443">"ஆன் செய்ய, தட்டவும்"</string>
     <string name="start_rotation_dialog_body_live_wallpaper_needed" msgid="5132580257563846082">"ஒவ்வொரு நாளும் வால்பேப்பர் தானாகவே மாறும். அமைவை முடிக்க, அடுத்த திரையிலுள்ள &lt;strong&gt;வால்பேப்பரை அமை&lt;/strong&gt; என்பதைத் தட்டவும்."</string>
