@@ -48,8 +48,7 @@
     <string name="no_backup_image_wallpaper_description" msgid="8303268619408738057">"Dịch vụ hình nền động để xoay vòng hình nền"</string>
     <string name="more_photos" msgid="2183343115041498453">"Ảnh khác"</string>
     <string name="choose_a_photo" msgid="7641781242539912127">"Chọn ảnh"</string>
-    <!-- no translation found for no_photo_picker_app_toast (5674691000380138316) -->
-    <skip />
+    <string name="no_photo_picker_app_toast" msgid="5674691000380138316">"Không mở được ứng dụng để chọn ảnh"</string>
     <string name="daily_refresh_tile_title" msgid="3270456074558525091">"Hình nền hàng ngày"</string>
     <string name="daily_refresh_tile_subtitle" msgid="3976682014885446443">"Nhấn để bật"</string>
     <string name="start_rotation_dialog_body_live_wallpaper_needed" msgid="5132580257563846082">"Hình nền sẽ tự động thay đổi hàng ngày. Để hoàn tất thiết lập, hãy nhấn vào tùy chọn &lt;strong&gt;Đặt hình nền&lt;/strong&gt; trên màn hình tiếp theo."</string>
