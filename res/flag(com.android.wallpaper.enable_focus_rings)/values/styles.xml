@@ -17,6 +17,10 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
     <style name="WallpaperThemeBase" parent="@android:style/Theme.DeviceDefault.Settings">
+        <!-- Required by AppCompat to prevent InflateException when MENU key is pressed.
+             TODO(b/538608248): Migrate parent theme to an AppCompat / MaterialComponents theme. -->
+        <item name="panelMenuListWidth">@dimen/abc_panel_menu_list_width</item>
+
         <!-- Focus Rings attributes. -->
         <item name="focusRingsEnabled">true</item>
         <item name="focusRingsOuterStrokeColor">@color/materialColorSecondary</item>
