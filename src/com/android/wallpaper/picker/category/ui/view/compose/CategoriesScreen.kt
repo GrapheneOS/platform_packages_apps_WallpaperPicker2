@@ -444,7 +444,7 @@ fun TileImageView(tile: TileViewModel, modifier: Modifier = Modifier) {
                     }
             }
         },
-        onRelease = { imageView -> Glide.with(context).clear(imageView) },
+        onRelease = { imageView -> Glide.with(context.applicationContext).clear(imageView) },
         modifier = modifier,
     )
 }
