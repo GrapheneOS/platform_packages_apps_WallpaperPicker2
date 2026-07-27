@@ -16,6 +16,7 @@
 
 package com.android.wallpaper.picker.customization.ui.binder
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.widget.TextView
 import androidx.compose.runtime.getValue
@@ -85,6 +86,7 @@ object WallpaperPickerEntryBinder {
         navigateToWallpaperCollectionScreen:
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
         navigateToExtendedWallpaperEffects: (() -> Unit)?,
+        navigateToPackThemeActivity: (intent: Intent) -> Unit,
         curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
         userEventLogger: UserEventLogger,
     ) {
@@ -101,6 +103,7 @@ object WallpaperPickerEntryBinder {
             navigateToPreviewScreen = navigateToPreviewScreen,
             navigateToWallpaperCollectionScreen = navigateToWallpaperCollectionScreen,
             navigateToExtendedWallpaperEffects = navigateToExtendedWallpaperEffects,
+            navigateToPackThemeActivity = navigateToPackThemeActivity,
         )
 
         val shouldShowDesktopUi = BaseFlags.get(view.context).shouldShowDesktopUi(view.context)
@@ -124,15 +127,17 @@ object WallpaperPickerEntryBinder {
                 userEventLogger = userEventLogger,
             )
 
-            bindWallpaperPickerEntryLabels(
-                container =
-                    view.requireViewById<ConstraintLayout>(
-                        R.id.wallpaper_picker_entry_expanded_container
-                    ),
-                suggestedPhotosLabel = view.suggestedPhotosText,
-                viewModel = viewModel.customizationOptionsViewModel.wallpaperCarouselViewModel,
-                lifecycleOwner = lifecycleOwner,
-            )
+            if (!isPromoUi) {
+                bindWallpaperPickerEntryLabels(
+                    container =
+                        view.requireViewById<ConstraintLayout>(
+                            R.id.wallpaper_picker_entry_expanded_container
+                        ),
+                    suggestedPhotosLabel = view.suggestedPhotosText,
+                    viewModel = viewModel.customizationOptionsViewModel.wallpaperCarouselViewModel,
+                    lifecycleOwner = lifecycleOwner,
+                )
+            }
         }
 
         lifecycleOwner.lifecycleScope.launch {
@@ -144,9 +149,9 @@ object WallpaperPickerEntryBinder {
                         view.collapsedButton.setOnClickListener {
                             navigateToWallpaperCategoriesScreen.invoke(previewScreen)
                         }
-                    }
-                    view.moreWallpapersButton.setOnClickListener {
-                        navigateToWallpaperCategoriesScreen.invoke(previewScreen)
+                        view.moreWallpapersButton.setOnClickListener {
+                            navigateToWallpaperCategoriesScreen.invoke(previewScreen)
+                        }
                     }
                 }
             }
@@ -163,11 +168,13 @@ object WallpaperPickerEntryBinder {
 
         ColorUpdateBinder.bind(
             setColor = { color ->
-                TextViewCompat.setCompoundDrawableTintList(
-                    view.moreWallpapersButton,
-                    ColorStateList.valueOf(color),
-                )
-                view.moreWallpapersButton.setTextColor(color)
+                if (!isPromoUi) {
+                    TextViewCompat.setCompoundDrawableTintList(
+                        view.moreWallpapersButton,
+                        ColorStateList.valueOf(color),
+                    )
+                    view.moreWallpapersButton.setTextColor(color)
+                }
                 TextViewCompat.setCompoundDrawableTintList(
                     view.collapsedButton,
                     ColorStateList.valueOf(color),
@@ -179,23 +186,27 @@ object WallpaperPickerEntryBinder {
             lifecycleOwner = lifecycleOwner,
         )
 
-        view.moreWallpapersButton.background?.let { background ->
+        if (!isPromoUi) {
+            view.moreWallpapersButton.background?.let { background ->
+                ColorUpdateBinder.bind(
+                    setColor = { color ->
+                        DrawableCompat.setTint(DrawableCompat.wrap(background), color)
+                    },
+                    color = colorUpdateViewModel.colorSurfaceContainer,
+                    shouldAnimate = isOnMainScreen,
+                    lifecycleOwner = lifecycleOwner,
+                )
+            }
+        }
+
+        if (!isPromoUi) {
             ColorUpdateBinder.bind(
-                setColor = { color ->
-                    DrawableCompat.setTint(DrawableCompat.wrap(background), color)
-                },
-                color = colorUpdateViewModel.colorSurfaceContainer,
+                setColor = { color -> view.suggestedPhotosText.setTextColor(color) },
+                color = colorUpdateViewModel.colorSecondary,
                 shouldAnimate = isOnMainScreen,
                 lifecycleOwner = lifecycleOwner,
             )
         }
-
-        ColorUpdateBinder.bind(
-            setColor = { color -> view.suggestedPhotosText.setTextColor(color) },
-            color = colorUpdateViewModel.colorSecondary,
-            shouldAnimate = isOnMainScreen,
-            lifecycleOwner = lifecycleOwner,
-        )
     }
 
     /**
@@ -223,6 +234,7 @@ object WallpaperPickerEntryBinder {
         navigateToWallpaperCollectionScreen:
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
         navigateToExtendedWallpaperEffects: (() -> Unit)?,
+        navigateToPackThemeActivity: (intent: Intent) -> Unit,
     ) {
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -245,12 +257,20 @@ object WallpaperPickerEntryBinder {
                         is NavigateToExtendedWallpaperEffects -> {
                             navigateToExtendedWallpaperEffects?.invoke()
                         }
+
+                        is WallpaperCarouselViewModel.NavigationEvent.NavigateToPackTheme -> {
+                            navigateToPackThemeActivity.invoke(navigationEvent.intent)
+                        }
                     }
                 }
             }
         }
     }
 
+    /**
+     * Bind wallpaper carousel is only for nondesktop device. For desktop device, see
+     * [bindWallpaperCarouselDesktop].
+     */
     private fun bindWallpaperCarousel(
         wallpaperPickerEntryView: WallpaperPickerEntry,
         viewModel: WallpaperCarouselViewModel,
@@ -260,6 +280,7 @@ object WallpaperPickerEntryBinder {
         curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
         userEventLogger: UserEventLogger,
     ) {
+        val isPromoUi = BaseFlags.get(wallpaperPickerEntryView.context).isPromoUi()
         val wallpaperCarousel: RecyclerView = wallpaperPickerEntryView.wallpaperCarousel ?: return
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -277,12 +298,18 @@ object WallpaperPickerEntryBinder {
 
                     setupWallpaperCarouselRecyclerView(wallpaperCarousel)
 
-                    viewModel.wallpaperCarouselItems.collect {
-                        if (it.isNotEmpty()) {
+                    val itemsFlow =
+                        if (isPromoUi) {
+                            viewModel.wallpaperCarouselPromotionItems
+                        } else {
+                            viewModel.wallpaperCarouselItems
+                        }
+                    itemsFlow.collect { items ->
+                        if (items.isNotEmpty()) {
                             wallpaperPickerEntryView.setExpandable(expandable = true)
                             wallpaperCarousel.swapAdapter(
                                 CuratedPhotosAdapter(
-                                    items = it,
+                                    items = items,
                                     curatedPhotosTimeUtil = curatedPhotosTimeUtil,
                                     userEventLogger = userEventLogger,
                                     onInvalidPhoto = { viewModel.refreshCuratedPhotos() },
@@ -292,7 +319,7 @@ object WallpaperPickerEntryBinder {
                             )
 
                             // Enable scrolling for the carousel only for mobile/tablet mode.
-                            if (it.isNotEmpty() && it[0].showTitle) {
+                            if (items.first().showTitle) {
                                 wallpaperCarousel.addOnScrollListener(
                                     WallpaperTitleScrollListener()
                                 )

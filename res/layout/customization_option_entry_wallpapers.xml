@@ -28,7 +28,7 @@
         style="@style/CustomizationOptionEntryTitleTextStyle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:minHeight="@dimen/accessibility_min_height"
+        android:minHeight="@dimen/customization_option_wallpaper_entry_height"
         android:gravity="center_vertical"
         android:layout_marginEnd="@dimen/customization_option_entry_text_margin_end"
         app:layout_constraintStart_toStartOf="parent"

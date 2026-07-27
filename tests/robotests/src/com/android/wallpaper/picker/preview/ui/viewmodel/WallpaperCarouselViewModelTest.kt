@@ -18,10 +18,13 @@ package com.android.wallpaper.picker.preview.ui.viewmodel
 
 import android.content.Context
 import android.os.Looper
+import com.android.customization.packtheme.domain.interactor.PackThemeInteractor
+import com.android.customization.packtheme.ui.viewmodel.PackThemeViewModel
 import com.android.wallpaper.config.DirectSetWallpaperUtils
 import com.android.wallpaper.module.WallpaperPreferences
 import com.android.wallpaper.picker.broadcast.BroadcastDispatcher
 import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
+import com.android.wallpaper.picker.customization.data.content.PromotionUtil
 import com.android.wallpaper.picker.customization.data.content.WallpaperClient
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.domain.interactor.WallpaperInteractor
@@ -75,16 +78,22 @@ class WallpaperCarouselViewModelTest {
     @Inject lateinit var wallpaperClient: WallpaperClient
     @Inject lateinit var wallpaperPreferences: WallpaperPreferences
     @Inject lateinit var broadcastDispatcher: BroadcastDispatcher
+    @Inject lateinit var promotionUtil: PromotionUtil
+    @Inject lateinit var packThemeInteractor: PackThemeInteractor
     private lateinit var underTest: WallpaperCarouselViewModel
+    private lateinit var packThemeViewModel: PackThemeViewModel
 
     @Before
     fun setUp() {
         hiltRule.inject()
         Dispatchers.setMain(testDispatcher)
 
+        packThemeViewModel = PackThemeViewModel(context, packThemeInteractor)
+
         underTest =
             WallpaperCarouselViewModel(
                 context = context,
+                packThemeViewModel = packThemeViewModel,
                 curatedPhotosInteractor = curatedPhotosInteractor,
                 creativeCategoryInteractor = creativeCategoryInteractor,
                 onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
@@ -92,6 +101,7 @@ class WallpaperCarouselViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = wallpaperInteractor,
                 directSetWallpaperUtils = directSetWallpaperUtils,
+                promotionUtil = promotionUtil,
             )
     }
 
@@ -169,6 +179,36 @@ class WallpaperCarouselViewModelTest {
     }
 
     @Test
+    fun wallpaperCarouselPromotionItems_whenCreativesAtLeastMinimum_returnsPromotionItems() =
+        runTest {
+            creativeCategoryInteractor.setCreativeCategories(
+                FakeCreativeWallpaperInteractor.dataListMinimumOrMore
+            )
+            val tileViewModels =
+                collectLastValue<List<TileViewModel>>(underTest.wallpaperCarouselPromotionItems)
+                    .invoke()
+            assertThat(tileViewModels).isNotEmpty()
+            assertThat(tileViewModels?.get(0)?.text)
+                .isEqualTo(
+                    FakeCreativeWallpaperInteractor.dataListMinimumOrMore
+                        .get(0)
+                        .commonCategoryData
+                        .title
+                )
+        }
+
+    @Test
+    fun wallpaperCarouselPromotionItems_whenLessThanMinimum_returnsEmptyList() = runTest {
+        creativeCategoryInteractor.setCreativeCategories(
+            FakeCreativeWallpaperInteractor.dataListLessThanMinimum
+        )
+        val tileViewModels =
+            collectLastValue<List<TileViewModel>>(underTest.wallpaperCarouselPromotionItems)
+                .invoke()
+        assertThat(tileViewModels).isEmpty()
+    }
+
+    @Test
     fun onWallpaperSelected_directSetEnabled_appliesWallpaperDirectly() = runTest {
         val fakeDirectSet = FakeDirectSetWallpaperUtils().apply { isDirectSetEnabled = true }
         val testWallpaperRepository =
@@ -189,6 +229,7 @@ class WallpaperCarouselViewModelTest {
         underTest =
             WallpaperCarouselViewModel(
                 context = context,
+                packThemeViewModel = packThemeViewModel,
                 curatedPhotosInteractor = curatedPhotosInteractor,
                 creativeCategoryInteractor = creativeCategoryInteractor,
                 onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
@@ -196,6 +237,7 @@ class WallpaperCarouselViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = testWallpaperInteractor,
                 directSetWallpaperUtils = fakeDirectSet,
+                promotionUtil = promotionUtil,
             )
         curatedPhotosInteractor.setCategory(FakeCuratedPhotosInteractorImpl.threeCuratedPhotos)
         val items = collectLastValue(underTest.wallpaperCarouselItems).invoke()
@@ -236,6 +278,7 @@ class WallpaperCarouselViewModelTest {
         underTest =
             WallpaperCarouselViewModel(
                 context = context,
+                packThemeViewModel = packThemeViewModel,
                 curatedPhotosInteractor = curatedPhotosInteractor,
                 creativeCategoryInteractor = creativeCategoryInteractor,
                 onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
@@ -243,6 +286,7 @@ class WallpaperCarouselViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = testWallpaperInteractor,
                 directSetWallpaperUtils = fakeDirectSet,
+                promotionUtil = promotionUtil,
             )
         curatedPhotosInteractor.setCategory(FakeCuratedPhotosInteractorImpl.threeCuratedPhotos)
         val items = collectLastValue(underTest.wallpaperCarouselItems).invoke()
