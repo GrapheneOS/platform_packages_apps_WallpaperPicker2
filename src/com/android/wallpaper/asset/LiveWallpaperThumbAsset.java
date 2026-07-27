@@ -103,7 +103,7 @@ public class LiveWallpaperThumbAsset extends Asset {
             Drawable thumb = getThumbnailDrawable();
 
             // Live wallpaper components may or may not specify a thumbnail drawable.
-            if (thumb instanceof BitmapDrawable) {
+            if (thumb instanceof BitmapDrawable && ((BitmapDrawable) thumb).getBitmap() != null) {
                 BitmapDrawable drawableThumb = (BitmapDrawable) thumb;
                 int thumbHeight = drawableThumb.getIntrinsicHeight();
                 int thumbWidth = drawableThumb.getIntrinsicWidth();
