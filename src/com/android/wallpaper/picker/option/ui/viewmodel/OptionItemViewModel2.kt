@@ -61,4 +61,7 @@ data class OptionItemViewModel2<Payload>(
 
     /** Whether the foreground should be greyed out. */
     val shouldTintForeground: Boolean = true,
+
+    /** Notifies that the deletion action on the option item has been triggered by the user. */
+    val onDelete: Flow<(() -> Unit)?>? = null,
 ) : OptionBounceable()
