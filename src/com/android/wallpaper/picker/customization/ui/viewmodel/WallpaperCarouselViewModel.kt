@@ -17,9 +17,11 @@
 package com.android.wallpaper.picker.customization.ui.viewmodel
 
 import android.content.Context
+import android.content.Intent
 import android.stats.style.StyleEnums
 import android.stats.style.StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW_SUGGESTED_PHOTOS_HOME_SCREEN
 import android.widget.Toast
+import com.android.customization.packtheme.ui.viewmodel.PackThemeViewModel
 import com.android.wallpaper.R
 import com.android.wallpaper.asset.ContentUriAsset
 import com.android.wallpaper.config.BaseFlags
@@ -31,6 +33,7 @@ import com.android.wallpaper.picker.category.domain.interactor.CuratedPhotosInte
 import com.android.wallpaper.picker.category.domain.interactor.OnDeviceWallpapersInteractor
 import com.android.wallpaper.picker.category.ui.view.SectionCardinality
 import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
+import com.android.wallpaper.picker.customization.data.content.PromotionUtil
 import com.android.wallpaper.picker.customization.domain.interactor.WallpaperInteractor
 import com.android.wallpaper.picker.customization.shared.model.CategoryType
 import com.android.wallpaper.picker.customization.ui.util.PhotoMediaUtils
@@ -58,13 +61,15 @@ class WallpaperCarouselViewModel
 @AssistedInject
 constructor(
     @ApplicationContext private val context: Context,
+    packThemeViewModel: PackThemeViewModel,
     private var curatedPhotosInteractor: CuratedPhotosInteractor,
     creativeCategoryInteractor: CreativeCategoryInteractor,
     onDeviceWallpapersInteractor: OnDeviceWallpapersInteractor,
-    @Assisted private val viewModelScope: CoroutineScope,
     private val wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker,
     private val wallpaperInteractor: WallpaperInteractor,
     private val directSetWallpaperUtils: DirectSetWallpaperUtils,
+    private val promotionUtil: PromotionUtil,
+    @Assisted private val viewModelScope: CoroutineScope,
 ) {
     private val carouselItemsMinCount =
         context.resources.getInteger(R.integer.wallpaper_carousel_items_min_count)
@@ -245,6 +250,44 @@ constructor(
             }
         }
 
+    val wallpaperCarouselPromotionItems: Flow<List<TileViewModel>> =
+        combine(
+            creativeSectionViewModel,
+            standaloneSectionViewModel,
+            packThemeViewModel.startThemePackActivityIntent,
+        ) {
+            creatives: List<TileViewModel>,
+            standAlone: List<TileViewModel>,
+            packThemeIntent: Intent? ->
+            val packThemePromotionTileViewModel = packThemeIntent?.let {
+                promotionUtil.getPackThemePromotionTile(
+                    onTileClicked = {
+                        viewModelScope.launch {
+                            _navigationEvents.emit(
+                                NavigationEvent.NavigateToPackTheme(packThemeIntent)
+                            )
+                        }
+                    }
+                )
+            }
+
+            val promotionItems: List<TileViewModel> = buildList {
+                addAll(promotionUtil.getPromotionTileViewModelList())
+                packThemePromotionTileViewModel?.let { add(it) }
+                if (BaseFlags.get(context).isMagicPortraitEntryPointsEnabled()) {
+                    addAll(standAlone)
+                }
+                addAll(creatives)
+            }
+
+            if (promotionItems.size >= carouselItemsMinCount) {
+                // Only show promotion items when list size is more than carouselItemsMinCount
+                return@combine promotionItems
+            } else {
+                return@combine emptyList()
+            }
+        }
+
     /**
      * This [Flow] emits a [Boolean] which signifies whether the suggested photos label should be
      * visible
@@ -346,5 +389,7 @@ constructor(
 
         data class NavigateToExtendedWallpaperEffects(val wallpaperModel: WallpaperModel?) :
             NavigationEvent()
+
+        data class NavigateToPackTheme(val intent: Intent) : NavigationEvent()
     }
 }

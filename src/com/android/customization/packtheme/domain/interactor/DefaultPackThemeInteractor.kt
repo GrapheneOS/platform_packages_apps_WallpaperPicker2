@@ -20,11 +20,11 @@ import com.android.customization.packtheme.data.PackThemeData
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 
 @Singleton
 class DefaultPackThemeInteractor @Inject constructor() : PackThemeInteractor {
-    override val packThemeData: Flow<PackThemeData> = emptyFlow()
+    override val packThemeData: Flow<PackThemeData> = flowOf(PackThemeData())
 
     override fun refetchPackTheme() {}
 
