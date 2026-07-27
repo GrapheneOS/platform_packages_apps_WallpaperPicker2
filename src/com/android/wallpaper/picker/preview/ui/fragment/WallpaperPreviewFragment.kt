@@ -17,7 +17,6 @@ package com.android.wallpaper.picker.preview.ui.fragment
 
 import android.app.Activity.RESULT_OK
 import android.app.ActivityOptions
-import android.app.wallpaper.WallpaperDescription
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -83,7 +82,6 @@ import com.android.wallpaper.picker.AppbarFragment
 import com.android.wallpaper.picker.common.preview.ui.binder.PreviewBinder
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity.Companion.SHOW_WALLPAPER_APPLIED_TOAST
-import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.di.modules.MainDispatcher
 import com.android.wallpaper.picker.preview.shared.model.toPreviewConfigModel
@@ -424,7 +422,9 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 ?.getEditActivityIntent(isCreateNew = false)
                 ?.let { editIntent ->
                     wallpaperPreviewViewModel.launchSettingsOnStart = false
-                    startIntentOnLaunchJob = mainScope.launch { navigateToEditScreen(editIntent) }
+                    startIntentOnLaunchJob = mainScope.launch {
+                        navigateToEditScreen(editIntent, editorActivityLauncher)
+                    }
                 }
         }
 
@@ -554,7 +554,9 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                         homeScreenPreview = homeScreenPreview,
                         displaySizes = displaySizes,
                         logger = logger,
-                        onNavigateToEditScreen = { intent -> navigateToEditScreen(intent) },
+                        onNavigateToEditScreen = { intent ->
+                            navigateToEditScreen(intent, editorActivityLauncher)
+                        },
                         onStartShareActivity = { intent ->
                             shareActivityResultLauncher.launch(intent)
                         },
@@ -576,7 +578,9 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                         displaySizes = displaySizes,
                         logger = logger,
                         onFinishActivity = ::onWallpaperApplied,
-                        onNavigateToEditScreen = { intent -> navigateToEditScreen(intent) },
+                        onNavigateToEditScreen = { intent ->
+                            navigateToEditScreen(intent, editorActivityLauncher)
+                        },
                         onStartShareActivity = { intent ->
                             shareActivityResultLauncher.launch(intent)
                         },
@@ -896,37 +900,30 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         }
     }
 
-    private fun updateDescriptionForEffect(effect: EffectType): WallpaperDescription? {
-        val description =
-            (wallpaperPreviewViewModel.wallpaper.value as? WallpaperModel.LiveWallpaperModel)
-                ?.liveWallpaperData
-                ?.description
-        if (description == null) return null
-        else {
-            val content =
-                description.content.apply { putString(KEY_SELECTED_EFFECT_TYPE, effect.name) }
-            return description.toBuilder().setContent(content).build()
-        }
-    }
-
-    private fun navigateToEditScreen(intent: Intent) {
-        findNavController()
-            .navigate(
-                resId = R.id.action_wallpaperPreviewFragment_to_creativeEditPreviewFragment,
-                args = Bundle().apply { putParcelable(ARG_EDIT_INTENT, intent) },
+    private fun navigateToEditScreen(intent: Intent, launcher: ActivityResultLauncher<Intent>) {
+        val liveModel = (wallpaperPreviewViewModel.wallpaper.value as? LiveWallpaperModel) ?: return
+        val isCreative = liveModel.creativeWallpaperData != null
+        val isExtended =
+            ExtendedWallpaperEffectsUtils.isExtendedEffectWallpaper(
+                requireContext(),
+                liveModel.liveWallpaperData.systemWallpaperInfo.component,
             )
+        if (isCreative && !isExtended) {
+            // Creative wallpapers should follow the creative wallpaper flow, except for extended
+            // effects - extended shouldn't end up here, this is just a failsafe
+            findNavController()
+                .navigate(
+                    resId = R.id.action_wallpaperPreviewFragment_to_creativeEditPreviewFragment,
+                    args = Bundle().apply { putParcelable(ARG_EDIT_INTENT, intent) },
+                )
+        } else {
+            // For other edit events, just launch the edit intent directly
+            ExtendedWallpaperEffectsUtils.launchIntent(intent, launcher)
+        }
     }
 
     companion object {
         const val ARG_EDIT_INTENT = "arg_edit_intent"
-
-        const val KEY_SELECTED_EFFECT_TYPE = "SelectedEffectType"
-
-        enum class EffectType {
-            SHAPES,
-            WEATHER,
-            PHOTO_SHUFFLE,
-        }
 
         fun isSceneCompatibleWithWindowedMode(sceneKey: SceneKey): Boolean {
             return when (sceneKey) {
