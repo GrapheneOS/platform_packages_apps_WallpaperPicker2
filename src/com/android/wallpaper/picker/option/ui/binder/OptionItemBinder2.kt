@@ -126,7 +126,7 @@ object OptionItemBinder2 {
         view.isLongClickable = viewModel.onLongClicked != null
 
         var colorBindingDisposableHandle: DisposableHandle? = null
-        colorUpdateViewModel.get()?.let {
+        colorUpdateViewModel.get()?.let { it ->
             val textColorBinding =
                 ColorUpdateBinder.bind(
                     setColor = { color -> textView?.setTextColor(color) },
