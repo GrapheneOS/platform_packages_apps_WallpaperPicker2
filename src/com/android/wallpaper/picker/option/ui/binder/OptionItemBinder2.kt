@@ -30,6 +30,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.android.systemui.shared.Flags
 import com.android.wallpaper.R
 import com.android.wallpaper.picker.common.icon.ui.viewbinder.ContentDescriptionViewBinder
 import com.android.wallpaper.picker.common.text.ui.viewbinder.TextViewBinder
@@ -239,6 +240,26 @@ object OptionItemBinder2 {
                                             onClicked.invoke()
                                             view.requestFocus()
                                         }
+                                    } else {
+                                        null
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    val deleteButton: View? = view.findViewById(R.id.delete_button)
+                    if (
+                        Flags.appLaunchQuickAffordances() &&
+                            deleteButton != null &&
+                            viewModel.onDelete != null
+                    ) {
+                        launch {
+                            viewModel.onDelete.collect { onDelete ->
+                                deleteButton.isVisible = onDelete != null
+                                deleteButton.setOnClickListener(
+                                    if (onDelete != null) {
+                                        View.OnClickListener { onDelete.invoke() }
                                     } else {
                                         null
                                     }
