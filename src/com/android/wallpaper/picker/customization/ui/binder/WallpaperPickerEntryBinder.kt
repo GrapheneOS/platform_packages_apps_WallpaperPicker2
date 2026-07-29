@@ -87,6 +87,7 @@ object WallpaperPickerEntryBinder {
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
         navigateToExtendedWallpaperEffects: (() -> Unit)?,
         navigateToPackThemeActivity: (intent: Intent) -> Unit,
+        navigateToIntent: ((wallpaperModel: WallpaperModel) -> Unit),
         curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
         userEventLogger: UserEventLogger,
     ) {
@@ -104,6 +105,7 @@ object WallpaperPickerEntryBinder {
             navigateToWallpaperCollectionScreen = navigateToWallpaperCollectionScreen,
             navigateToExtendedWallpaperEffects = navigateToExtendedWallpaperEffects,
             navigateToPackThemeActivity = navigateToPackThemeActivity,
+            navigateToIntent = navigateToIntent,
         )
 
         val shouldShowDesktopUi = BaseFlags.get(view.context).shouldShowDesktopUi(view.context)
@@ -235,6 +237,7 @@ object WallpaperPickerEntryBinder {
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
         navigateToExtendedWallpaperEffects: (() -> Unit)?,
         navigateToPackThemeActivity: (intent: Intent) -> Unit,
+        navigateToIntent: ((wallpaperModel: WallpaperModel) -> Unit),
     ) {
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -257,9 +260,11 @@ object WallpaperPickerEntryBinder {
                         is NavigateToExtendedWallpaperEffects -> {
                             navigateToExtendedWallpaperEffects?.invoke()
                         }
-
                         is WallpaperCarouselViewModel.NavigationEvent.NavigateToPackTheme -> {
                             navigateToPackThemeActivity.invoke(navigationEvent.intent)
+                        }
+                        is WallpaperCarouselViewModel.NavigationEvent.NavigateToIntent -> {
+                            navigateToIntent.invoke(navigationEvent.wallpaperModel)
                         }
                     }
                 }

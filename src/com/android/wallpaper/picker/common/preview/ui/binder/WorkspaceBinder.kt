@@ -17,7 +17,7 @@
 package com.android.wallpaper.picker.common.preview.ui.binder
 
 import android.view.SurfaceView
-import androidx.compose.ui.platform.ComposeView
+import android.view.View
 import androidx.lifecycle.LifecycleOwner
 import com.android.customization.picker.clock.ui.view.ClockViewFactory
 import com.android.wallpaper.model.Screen
@@ -31,8 +31,7 @@ import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPick
  */
 interface WorkspaceBinder {
     fun bind(
-        surfaceView: SurfaceView,
-        alternativeWorkspaceView: ComposeView,
+        view: View,
         viewModel: CustomizationPickerViewModel2,
         colorUpdateViewModel: ColorUpdateViewModel,
         screen: Screen,

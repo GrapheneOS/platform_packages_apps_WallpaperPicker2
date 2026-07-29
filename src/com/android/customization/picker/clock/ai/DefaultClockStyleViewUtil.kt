@@ -22,6 +22,8 @@ import com.android.customization.picker.clock.model.ClockStyleModel
 import com.android.wallpaper.picker.option.ui.viewmodel.OptionItemViewModel2
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Singleton
 class DefaultClockStyleViewUtil @Inject constructor() : ClockStyleViewUtil {
@@ -32,10 +34,10 @@ class DefaultClockStyleViewUtil @Inject constructor() : ClockStyleViewUtil {
         return null
     }
 
-    override fun getPresetClockViewModels(
+    override fun getPresetClockViewModelsFlow(
         context: Context,
         requestNavigation: ((intent: Intent) -> Unit)?,
-    ): List<OptionItemViewModel2<ClockStyleModel>>? {
-        return null
+    ): Flow<List<OptionItemViewModel2<ClockStyleModel>>> {
+        return emptyFlow()
     }
 }

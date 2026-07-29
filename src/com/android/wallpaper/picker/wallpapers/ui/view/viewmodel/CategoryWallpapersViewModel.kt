@@ -192,27 +192,28 @@ constructor(
                             )
                         )
                     }
-                    val items =
-                        wallpapers.map {
-                            val isApplied = wallpaperAppliedStatusChecker.isApplied(it)
-                            Log.d(
-                                TAG,
-                                "Plain Wallpaper ID: ${it.commonWallpaperData.id.uniqueId}, checker=$isApplied",
-                            )
-                            CategoryWallpapersItemViewModel.ThumbnailsViewModelCategory(
-                                thumbnailAsset = it.commonWallpaperData.thumbAsset,
-                                title = it.commonWallpaperData.title,
-                                contentDescription = getContentDescriptionFromWallpaperModel(it),
-                                isApplied = isApplied,
-                                isDownloadable =
-                                    (it as? WallpaperModel.StaticWallpaperModel)
-                                        ?.downloadableWallpaperData != null,
-                                onClick = { selectWallpaper(it) },
-                            )
-                        }
+                    val items = wallpapers.map {
+                        val isApplied = wallpaperAppliedStatusChecker.isApplied(it)
+                        Log.d(
+                            TAG,
+                            "Plain Wallpaper ID: ${it.commonWallpaperData.id.uniqueId}, checker=$isApplied",
+                        )
+                        CategoryWallpapersItemViewModel.ThumbnailsViewModelCategory(
+                            thumbnailAsset = it.commonWallpaperData.thumbAsset,
+                            title = it.commonWallpaperData.title,
+                            contentDescription = getContentDescriptionFromWallpaperModel(it),
+                            isApplied = isApplied,
+                            isDownloadable =
+                                (it as? WallpaperModel.StaticWallpaperModel)
+                                    ?.downloadableWallpaperData != null,
+                            onClick = { selectWallpaper(it) },
+                        )
+                    }
                     val isResizeable: Boolean =
                         ((wallpapers.getOrNull(0) as? WallpaperModel.LiveWallpaperModel)
-                            ?.creativeWallpaperData == null) && groupedWallpapers.size == 1
+                            ?.creativeWallpaperData == null) &&
+                            groupedWallpapers.size == 1 &&
+                            !baseFlags.shouldShowDesktopUi(context)
 
                     val areTilesLarge: Boolean =
                         (isResizeable && items.size <= MIN_THUMBNAILS_RESIZE_GRID)

@@ -755,15 +755,6 @@ constructor(
         }
     }
 
-    private fun isExtendedEffectWallpaperModel(model: WallpaperModel?): Boolean =
-        flags.isExtendedWallpaperEnabled() &&
-            model is LiveWallpaperModel &&
-            model.liveWallpaperData.isEffectWallpaper &&
-            ExtendedWallpaperEffectsUtils.isExtendedEffectWallpaper(
-                context,
-                model.liveWallpaperData.systemWallpaperInfo.component,
-            )
-
     companion object {
         private const val TAG = "PreviewActionsViewModel"
         const val EXTRA_KEY_IS_CREATE_NEW = "is_create_new"

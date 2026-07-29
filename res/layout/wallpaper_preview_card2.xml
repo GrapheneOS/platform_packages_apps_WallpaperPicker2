@@ -34,6 +34,7 @@
             android:layout_height="match_parent"
             android:clipChildren="true"
             android:foreground="?attr/selectableItemBackground"
+            android:focusable="true"
             android:descendantFocusability="blocksDescendants"
             android:contentDescription="@string/wallpaper_preview_card_content_description">
 
@@ -52,6 +53,7 @@
                 android:id="@+id/alternative_workspace_view"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:importantForAccessibility="noHideDescendants"
                 android:visibility="gone" />
 
             <View

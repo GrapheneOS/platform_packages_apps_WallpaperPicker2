@@ -20,6 +20,7 @@ import android.content.Context
 import android.content.Intent
 import com.android.customization.picker.clock.model.ClockStyleModel
 import com.android.wallpaper.picker.option.ui.viewmodel.OptionItemViewModel2
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Utility interface for managing and providing view models related to clock style customizations.
@@ -42,8 +43,8 @@ interface ClockStyleViewUtil {
         requestNavigation: ((intent: Intent) -> Unit)?,
     ): OptionItemViewModel2<ClockStyleModel>?
 
-    fun getPresetClockViewModels(
+    fun getPresetClockViewModelsFlow(
         context: Context,
         requestNavigation: ((intent: Intent) -> Unit)?,
-    ): List<OptionItemViewModel2<ClockStyleModel>>?
+    ): Flow<List<OptionItemViewModel2<ClockStyleModel>>>
 }

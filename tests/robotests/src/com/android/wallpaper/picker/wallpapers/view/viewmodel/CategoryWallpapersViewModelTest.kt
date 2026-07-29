@@ -415,6 +415,55 @@ class CategoryWallpapersViewModelTest {
     }
 
     @Test
+    fun sections_verifyPlainThumbnailsNotResizeableOnDesktop() = runTest {
+        val testBaseFlags = TestBaseFlags()
+        testBaseFlags.shouldShowDesktopUiValue = true
+
+        val testViewModel =
+            CategoryWallpapersViewModel(
+                categoryWallpapersInteractor = fakeCategoryWallpapersInteractor,
+                persistentWallpaperModelRepository = persistentWallpaperModelRepository,
+                wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
+                baseFlags = testBaseFlags,
+                directSetWallpaperUtils = fakeDirectSetWallpaperUtils,
+                networkStatusInteractor = networkStatusInteractor,
+                savedStateHandle = SavedStateHandle(),
+                context = appContext,
+            )
+
+        fakeCategoryWallpapersInteractor.setWallpapers(
+            listOf(
+                WallpaperModelTestUtils.getStaticWallpaperModel(
+                    wallpaperId = "testId3",
+                    collectionId = "testCollection1",
+                    title = "static wp 1",
+                ),
+                WallpaperModelTestUtils.getStaticWallpaperModel(
+                    wallpaperId = "testId4",
+                    collectionId = "testCollection2",
+                    title = "static wp 2",
+                ),
+                WallpaperModelTestUtils.getStaticWallpaperModel(
+                    wallpaperId = "testId5",
+                    collectionId = "testCollection3",
+                    title = "static wp 3",
+                ),
+            )
+        )
+
+        val sections = collectLastValue(testViewModel.categoryWallpapersContentViewModel)()
+        assertThat(sections?.wallpaperItems?.size).isEqualTo(1)
+
+        val thumbnailsCategory =
+            (sections?.wallpaperItems?.first()
+                as CategoryWallpapersItemViewModel.PlainThumbnailsViewModelCategory)
+
+        // verify that thumbnails are not resizeable on desktop UI
+        assertThat(thumbnailsCategory.areTilesLarge).isFalse()
+        assertThat(thumbnailsCategory.thumbnails.size).isEqualTo(3)
+    }
+
+    @Test
     fun sections_verifyMixOfTemplateAndNonTemplateCreativesWallpapers() = runTest {
         val resolveInfo =
             ResolveInfo().apply {
