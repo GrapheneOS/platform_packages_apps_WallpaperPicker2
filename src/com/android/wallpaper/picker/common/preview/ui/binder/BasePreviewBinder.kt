@@ -78,7 +78,6 @@ object BasePreviewBinder {
         clockViewFactory: ClockViewFactory,
     ) {
         val wallpaperSurface: SurfaceView = view.requireViewById(R.id.wallpaper_surface)
-        val workspaceSurface: SurfaceView = view.requireViewById(R.id.workspace_surface)
 
         view.contentDescription =
             view.context.getString(
@@ -185,8 +184,7 @@ object BasePreviewBinder {
         )
 
         workspaceBinder.bind(
-            surfaceView = workspaceSurface,
-            alternativeWorkspaceView = view.requireViewById(R.id.alternative_workspace_view),
+            view = view,
             viewModel = viewModel,
             colorUpdateViewModel = colorUpdateViewModel,
             screen = screen,
