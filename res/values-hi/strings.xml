@@ -139,7 +139,7 @@
     <string name="hint_show_ui_preview" msgid="2744155435325318349">"झलक में यूआई को दिखाया गया. इसे छिपाने के लिए दो बार टैप करें"</string>
     <string name="wallpaper_picker_entry_title" msgid="5185793991582084891">"वॉलपेपर बदलें"</string>
     <string name="lockscreen_wallpaper_preview_card_content_description" msgid="2244890820627302245">"लॉकस्क्रीन पर दिखने वाले वॉलपेपर की झलक"</string>
-    <string name="apply_btn" msgid="5764555565943538528">"लागू करें"</string>
+    <string name="apply_btn" msgid="5764555565943538528">"लगाएं"</string>
     <string name="apply_wallpaper_title_text" msgid="2100301064316744087">"क्या यह वॉलपेपर लगाना है?"</string>
     <string name="accessibility_customize_hidden" msgid="6320568529768181691">"पसंद के मुताबिक बनाने वाले पैनल को छिपाया गया"</string>
     <string name="accessibility_customize_shown" msgid="590964727831547651">"पसंद के मुताबिक बनाने वाले पैनल को दिखाया गया"</string>
