@@ -58,6 +58,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -281,10 +282,10 @@ fun ContentScope.SmallWallpaperPreviewScene(
 
             if (isEditButtonVisible) {
                 if (Flags.photoShuffleFlag() && previewConfig?.effects != null) {
-                    previewConfig?.effects?.let {
+                    previewConfig?.effects?.let { option ->
                         ActionButtonWithLabel(
-                            drawable = it.drawable,
-                            label = it.label,
+                            drawable = option.drawable,
+                            label = option.label,
                             onClick = {
                                 editButtonIntent?.let { onNavigateToEditScreen.invoke(it) }
                             },
@@ -583,6 +584,7 @@ private fun ActionButtonWithLabel(
             Image(
                 bitmap = drawable.toBitmap().asImageBitmap(),
                 contentDescription = null, // Handled by the button label
+                colorFilter = ColorFilter.tint(colorScheme.primary),
             )
             Text(text = label)
         }
