@@ -390,11 +390,12 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
 
         val editorActivityLauncher =
             ExtendedWallpaperEffectsUtils.registerIntentLauncher(
-                requireActivity(),
-                viewLifecycleOwner,
-                requireContext(),
-                wallpaperPreviewViewModel,
-                liveWallpaperConnectionUtils,
+                activity = requireActivity(),
+                lifecycleOwner = viewLifecycleOwner,
+                context = requireContext(),
+                wallpaperPreviewViewModel = wallpaperPreviewViewModel,
+                liveWallpaperConnectionUtils = liveWallpaperConnectionUtils,
+                exitActivityOnCancel = wallpaperPreviewViewModel.launchSettingsOnStart,
             )
 
         // We allow launching the effects Activity only once when entering the wallpaper preview

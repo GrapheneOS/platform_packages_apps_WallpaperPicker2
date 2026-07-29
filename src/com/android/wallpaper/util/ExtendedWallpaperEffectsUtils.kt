@@ -39,7 +39,6 @@ import com.android.wallpaper.picker.data.Destination
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.StaticWallpaperModel
-import com.android.wallpaper.picker.preview.ui.fragment.SmallPreviewFragment.Companion.PREVIEW_RESULT_REGISTRY
 import com.android.wallpaper.picker.preview.ui.util.ContentHandlingUtil
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.util.wallpaperconnection.LiveWallpaperConnectionUtils
@@ -58,6 +57,9 @@ object ExtendedWallpaperEffectsUtils {
     const val PHOTO_URI = "PHOTO_URI"
     const val PHOTO_CROPS = "PHOTO_CROPS"
     const val SOURCE_BITMAP_SCREEN = "SOURCE_BITMAP_SCREEN"
+
+    const val PREVIEW_EFFECTS_RESULT_REGISTRY = "preview_effects_result_registry"
+    const val PREVIEW_SETTINGS_RESULT_REGISTRY = "preview_settings_result_registry"
 
     private lateinit var extendedEffectsHelper: ExtendedEffectsHelper
 
@@ -87,7 +89,7 @@ object ExtendedWallpaperEffectsUtils {
         exitActivityOnCancel: Boolean = false,
     ): ActivityResultLauncher<Intent> {
         return activity.activityResultRegistry.register(
-            PREVIEW_RESULT_REGISTRY,
+            PREVIEW_EFFECTS_RESULT_REGISTRY,
             lifecycleOwner,
             object : ActivityResultContract<Intent, Int>() {
                 // Locally keep the reference of exitActivityOnCancel, because when the user
@@ -156,7 +158,7 @@ object ExtendedWallpaperEffectsUtils {
         cleanWallpaperPreview: () -> Unit,
     ): ActivityResultLauncher<Intent> {
         return activity.activityResultRegistry.register(
-            PREVIEW_RESULT_REGISTRY,
+            PREVIEW_EFFECTS_RESULT_REGISTRY,
             lifecycleOwner,
             object : ActivityResultContract<Intent, Int>() {
                 // Locally keep the reference of exitActivityOnCancel, because when the user
@@ -318,9 +320,10 @@ object ExtendedWallpaperEffectsUtils {
         context: Context,
         wallpaperPreviewViewModel: WallpaperPreviewViewModel,
         liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils,
+        exitActivityOnCancel: Boolean,
     ): ActivityResultLauncher<Intent> {
         return activity.activityResultRegistry.register(
-            key = PREVIEW_RESULT_REGISTRY,
+            key = PREVIEW_SETTINGS_RESULT_REGISTRY,
             lifecycleOwner = lifecycleOwner,
             contract =
                 object : ActivityResultContract<Intent, Int>() {
@@ -338,7 +341,7 @@ object ExtendedWallpaperEffectsUtils {
                                 liveWallpaperConnectionUtils,
                             )
                         } else {
-                            activity.finishAfterTransition()
+                            if (exitActivityOnCancel) activity.finishAfterTransition()
                         }
                         return resultCode
                     }

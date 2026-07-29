@@ -158,12 +158,11 @@ class SmallPreviewFragment : Hilt_SmallPreviewFragment() {
                         listOf(previewCard.requireViewById(R.id.wallpaper_preview_crop))
                     }
                 }
-            lockPreviewShades =
-                lockPreviewContainers.map { container ->
-                    layoutInflater.inflate(R.layout.preview_shade, container, false).also { shade ->
-                        container.addView(shade)
-                    }
+            lockPreviewShades = lockPreviewContainers.map { container ->
+                layoutInflater.inflate(R.layout.preview_shade, container, false).also { shade ->
+                    container.addView(shade)
                 }
+            }
 
             val homePreviewContainers =
                 previewPager.requireViewById<ViewGroup>(R.id.home_preview).let { previewCard ->
@@ -176,12 +175,11 @@ class SmallPreviewFragment : Hilt_SmallPreviewFragment() {
                         listOf(previewCard.requireViewById(R.id.wallpaper_preview_crop))
                     }
                 }
-            homePreviewShades =
-                homePreviewContainers.map { container ->
-                    layoutInflater.inflate(R.layout.preview_shade, container, false).also { shade ->
-                        container.addView(shade)
-                    }
+            homePreviewShades = homePreviewContainers.map { container ->
+                layoutInflater.inflate(R.layout.preview_shade, container, false).also { shade ->
+                    container.addView(shade)
                 }
+            }
 
             SmallPreviewAlphaAnimationBinder.bind(
                 lockPreviewShades = lockPreviewShades,
@@ -321,17 +319,16 @@ class SmallPreviewFragment : Hilt_SmallPreviewFragment() {
                     )
                     .let { launcher ->
                         arguments?.clear()
-                        launchExtendedEffectWallpaperJob =
-                            mainScope.launch {
-                                context?.let { unwrappedContext ->
-                                    ExtendedWallpaperEffectsUtils.startExtendedWallpaperEffects(
-                                        wallpaperModel,
-                                        launcher,
-                                        unwrappedContext,
-                                        wallpaperConnectionUtils,
-                                    )
-                                }
+                        launchExtendedEffectWallpaperJob = mainScope.launch {
+                            context?.let { unwrappedContext ->
+                                ExtendedWallpaperEffectsUtils.startExtendedWallpaperEffects(
+                                    wallpaperModel,
+                                    launcher,
+                                    unwrappedContext,
+                                    wallpaperConnectionUtils,
+                                )
                             }
+                        }
                     }
             }
         }
@@ -550,9 +547,6 @@ class SmallPreviewFragment : Hilt_SmallPreviewFragment() {
         const val SMALL_PREVIEW_LOCK_UNFOLDED_SHARED_ELEMENT_ID = "small_preview_lock_unfolded"
         const val FULL_PREVIEW_SHARED_ELEMENT_ID = "full_preview"
         const val ARG_EDIT_INTENT = "arg_edit_intent"
-        const val PREVIEW_RESULT_REGISTRY = "preview_result_registry"
-        const val SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS =
-            "should_navigate_to_extended_wallpaper_effects"
         const val TAG = "SmallPreviewFragment"
     }
 }
