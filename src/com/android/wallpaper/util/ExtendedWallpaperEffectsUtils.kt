@@ -346,7 +346,15 @@ object ExtendedWallpaperEffectsUtils {
         ) {}
     }
 
-    fun launchIntent(intent: Intent, launcher: ActivityResultLauncher<Intent>) {
+    fun launchIntent(
+        intent: Intent,
+        wallpaperPreviewViewModel: WallpaperPreviewViewModel,
+        launcher: ActivityResultLauncher<Intent>,
+    ) {
+        (wallpaperPreviewViewModel.wallpaper.value as? LiveWallpaperModel)
+            ?.liveWallpaperData
+            ?.description
+            ?.let { intent.putExtra(WALLPAPER_DESCRIPTION_CONTENT_HANDLING, it) }
         try {
             launcher.launch(intent)
         } catch (e: ActivityNotFoundException) {

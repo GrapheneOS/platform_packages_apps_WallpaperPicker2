@@ -76,11 +76,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -109,6 +112,10 @@ import com.android.wallpaper.util.SizeCalculator
 import com.bumptech.glide.Glide
 
 private const val TAG = "CategoriesScreen"
+
+const val CATEGORY_GRID_TEST_TAG = "com.google.android.apps.wallpaper:id/category_grid"
+const val SECTION_CATEGORY_TEST_TAG = "com.google.android.apps.wallpaper:id/section_category"
+const val THUMBNAIL_TEST_TAG = "wp_thumbnail"
 
 private object CategoryGridConfig {
     const val COLUMN_THRESHOLD_DP = 820
@@ -186,7 +193,10 @@ fun CategoriesScreen(
             val statusBarsInsets = WindowInsets.statusBars.asPaddingValues()
             Column(
                 modifier =
-                    modifier.fillMaxSize().padding(top = statusBarsInsets.calculateTopPadding())
+                    modifier
+                        .fillMaxSize()
+                        .padding(top = statusBarsInsets.calculateTopPadding())
+                        .semantics { testTagsAsResourceId = true }
             ) {
                 CategoriesTopToolbar(
                     title = stringResource(R.string.wallpaper_title),
@@ -203,7 +213,7 @@ fun CategoriesScreen(
                         val systemBarsInsets = WindowInsets.systemBars.asPaddingValues()
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(spanCount),
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxSize().testTag(CATEGORY_GRID_TEST_TAG),
                             contentPadding =
                                 PaddingValues(
                                     start = edgeSpace,
@@ -262,7 +272,7 @@ fun CategorySection(section: SectionViewModel, spanCount: Int, modifier: Modifie
             BaseFlags.get(context).shouldShowDesktopUi(context)
     }
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().testTag(SECTION_CATEGORY_TEST_TAG)) {
         if (section.sectionTitle != null) {
             Text(
                 text = section.sectionTitle!!,
@@ -360,11 +370,12 @@ fun CategoryTile(
         Card(
             onClick = { tile.onClicked?.invoke() },
             modifier =
-                if (isFeatured) {
-                    Modifier.fillMaxWidth().height(sizeDp.height)
-                } else {
-                    Modifier.size(sizeDp)
-                },
+                (if (isFeatured) {
+                        Modifier.fillMaxWidth().height(sizeDp.height)
+                    } else {
+                        Modifier.size(sizeDp)
+                    })
+                    .testTag(THUMBNAIL_TEST_TAG),
             shape = shape,
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
@@ -464,7 +475,7 @@ fun PhotosSection(
             BaseFlags.get(context).shouldShowDesktopUi(context)
     }
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().testTag(SECTION_CATEGORY_TEST_TAG)) {
         if (section.sectionTitle != null && section.isSuggestedPhotoCarouselVisible) {
             Text(
                 text = section.sectionTitle,

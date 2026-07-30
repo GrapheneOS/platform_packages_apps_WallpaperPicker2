@@ -918,7 +918,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 )
         } else {
             // For other edit events, just launch the edit intent directly
-            ExtendedWallpaperEffectsUtils.launchIntent(intent, launcher)
+            ExtendedWallpaperEffectsUtils.launchIntent(intent, wallpaperPreviewViewModel, launcher)
         }
     }
 
