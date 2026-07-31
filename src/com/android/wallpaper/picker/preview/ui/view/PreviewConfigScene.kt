@@ -37,8 +37,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,10 +58,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
@@ -99,79 +102,58 @@ fun ContentScope.PreviewConfigScene(
     onDone: () -> Unit,
 ) {
     val systemBarPadding: PaddingValues = WindowInsets.systemBars.asPaddingValues()
-    val colorScheme: ColorScheme = MaterialTheme.colorScheme
     val selectedGroup: OptionGroup? by
         configViewModel.selectedGroup.collectAsStateWithLifecycle(null)
     val selectedOptions: Map<OptionGroup, Option>? by
         configViewModel.selectedOptions.collectAsStateWithLifecycle(null)
 
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(modifier = Modifier.align(Alignment.TopCenter)) {
-            Spacer(modifier = Modifier.height(systemBarPadding.calculateTopPadding()))
+    Column(modifier = Modifier.fillMaxSize()) {
+        Spacer(modifier = Modifier.height(systemBarPadding.calculateTopPadding()))
 
-            PreviewConfigTopToolbar(onCancel = onCancel, onDone = onDone, title = title)
+        PreviewConfigTopToolbar(onCancel = onCancel, onDone = onDone, title = title)
 
-            Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-            if (isFoldable) {
-                FoldablePreviewPager(
-                    viewModel = previewViewModel,
-                    sceneState = sceneState,
-                    pagerState = pagerState,
-                    lockScreenPreview = lockScreenPreview,
-                    lockScreenUnfoldedPreview = checkNotNull(lockScreenUnfoldedPreview),
-                    homeScreenPreview = homeScreenPreview,
-                    homeScreenUnfoldedPreview = checkNotNull(homeScreenUnfoldedPreview),
-                    enableNavToFullPreview = true,
-                    pagerCheckBoxViewModel = null,
-                    displaySizes = displaySizes,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                )
-            } else {
-                SinglePreviewPager(
-                    viewModel = previewViewModel,
-                    sceneState = sceneState,
-                    pagerState = pagerState,
-                    lockScreenPreview = lockScreenPreview,
-                    homeScreenPreview = homeScreenPreview,
-                    displaySizes = displaySizes,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Column(
-                modifier =
-                    Modifier.background(
-                            color = colorScheme.surfaceBright,
-                            shape = RoundedCornerShape(size = 28.dp),
-                        )
-                        .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Top),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                OptionSet(selectedGroup, selectedOptions, configViewModel, onOptionChosen)
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Column(
-                modifier =
-                    Modifier.background(
-                            color = colorScheme.surfaceBright,
-                            shape = RoundedCornerShape(size = 28.dp),
-                        )
-                        .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Top),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                GroupSet(configViewModel.options, selectedGroup, configViewModel)
-            }
-
-            // Bottom handle bar space to avoid the bottom icon overlapping with the handle bar.
-            Spacer(modifier = Modifier.height(systemBarPadding.calculateBottomPadding()))
+        if (isFoldable) {
+            FoldablePreviewPager(
+                viewModel = previewViewModel,
+                sceneState = sceneState,
+                pagerState = pagerState,
+                lockScreenPreview = lockScreenPreview,
+                lockScreenUnfoldedPreview = checkNotNull(lockScreenUnfoldedPreview),
+                homeScreenPreview = homeScreenPreview,
+                homeScreenUnfoldedPreview = checkNotNull(homeScreenUnfoldedPreview),
+                enableNavToFullPreview = true,
+                pagerCheckBoxViewModel = null,
+                displaySizes = displaySizes,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            )
+        } else {
+            SinglePreviewPager(
+                viewModel = previewViewModel,
+                sceneState = sceneState,
+                pagerState = pagerState,
+                lockScreenPreview = lockScreenPreview,
+                homeScreenPreview = homeScreenPreview,
+                displaySizes = displaySizes,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            )
         }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 17.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Top),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            OptionSet(selectedGroup, selectedOptions, configViewModel, onOptionChosen)
+
+            GroupSet(configViewModel.options, selectedGroup, configViewModel)
+        }
+
+        // Bottom handle bar space to avoid the bottom icon overlapping with the handle bar.
+        Spacer(modifier = Modifier.height(systemBarPadding.calculateBottomPadding()))
     }
 }
 
@@ -182,8 +164,14 @@ fun GroupSet(
     configViewModel: PreviewConfigViewModel,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        modifier =
+            Modifier.wrapContentWidth()
+                .background(
+                    color = MaterialTheme.colorScheme.surfaceBright,
+                    shape = RoundedCornerShape(size = 360.dp),
+                )
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         groups.forEach { group ->
@@ -208,28 +196,34 @@ private fun GroupButton(
     val colorScheme: ColorScheme = MaterialTheme.colorScheme
 
     Button(
-        modifier = modifier.height(56.dp),
+        modifier = modifier.height(48.dp).padding(vertical = 4.dp),
         onClick = { onClick.invoke() },
         colors =
             ButtonDefaults.buttonColors(
                 containerColor =
-                    if (selected) colorScheme.secondaryContainer else colorScheme.surfaceBright,
-                contentColor =
-                    if (selected) colorScheme.onSecondaryContainer else colorScheme.onSurfaceVariant,
+                    if (selected) colorScheme.secondaryContainer else colorScheme.surfaceBright
             ),
-        shape = RoundedCornerShape(percent = 50),
-        contentPadding = PaddingValues(horizontal = 20.dp),
+        shape = RoundedCornerShape(size = 360.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
-            Image(
-                bitmap = drawable.toBitmap().asImageBitmap(),
-                contentDescription = null, // Handled by the button label
-                modifier = Modifier.visible(selected),
+            if (selected) {
+                Image(
+                    bitmap = drawable.toBitmap().asImageBitmap(),
+                    contentDescription = null, // Handled by the button label
+                    colorFilter = ColorFilter.tint(colorScheme.onSecondaryContainer),
+                )
+            }
+            Text(
+                text = label,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                color = colorScheme.onSecondaryContainer,
+                fontWeight = FontWeight(if (selected) 600 else 500),
+                textAlign = TextAlign.Center,
             )
-            Text(text = label)
         }
     }
 }
@@ -241,21 +235,32 @@ fun OptionSet(
     configViewModel: PreviewConfigViewModel,
     action: (PersistableBundle?) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.Top,
+    Column(
+        modifier =
+            Modifier.background(
+                    color = MaterialTheme.colorScheme.surfaceBright,
+                    shape = RoundedCornerShape(size = 28.dp),
+                )
+                .padding(all = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Top),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val currentOption = currentOptions?.get(group)
-        group?.options?.forEach { option ->
-            OptionButton(
-                option = option,
-                selected = option == currentOption,
-                onClick = {
-                    configViewModel.setSelectedOption(group, option)
-                    action(option.contentDiff)
-                },
-            )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        ) {
+            val currentOption = currentOptions?.get(group)
+            group?.options?.forEach { option ->
+                OptionButton(
+                    option = option,
+                    selected = option == currentOption,
+                    onClick = {
+                        configViewModel.setSelectedOption(group, option)
+                        action(option.contentDiff)
+                    },
+                )
+            }
         }
     }
 }
@@ -268,7 +273,12 @@ private fun OptionButton(
     modifier: Modifier = Modifier,
 ) {
     val colorScheme: ColorScheme = MaterialTheme.colorScheme
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Top),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.width(64.dp),
+    ) {
+        val iconColor = if (selected) colorScheme.onPrimaryFixed else colorScheme.onSurfaceVariant
         Button(
             modifier = modifier.height(56.dp),
             onClick = { onClick.invoke() },
@@ -277,17 +287,24 @@ private fun OptionButton(
                     containerColor =
                         if (selected) LocalAndroidColorScheme.current.primaryFixedDim
                         else colorScheme.surfaceContainerHigh,
-                    contentColor = colorScheme.primary,
+                    contentColor = iconColor,
                 ),
-            shape = RoundedCornerShape(percent = 50),
-            contentPadding = PaddingValues(horizontal = 20.dp),
+            shape = RoundedCornerShape(size = if (selected) 24.dp else 360.dp),
         ) {
             Image(
                 bitmap = option.drawable.toBitmap().asImageBitmap(),
                 contentDescription = null, // Handled by the button label
+                colorFilter = ColorFilter.tint(iconColor),
             )
         }
-        Text(text = option.label, fontSize = 12.sp, color = colorScheme.onSurfaceVariant)
+        Text(
+            text = option.label,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            textAlign = TextAlign.Center,
+            fontWeight = FontWeight(if (selected) 600 else 500),
+            color = if (selected) colorScheme.onSurface else colorScheme.onSurfaceVariant,
+        )
     }
 }
 
