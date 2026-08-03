@@ -102,6 +102,7 @@ object ActivityUtils {
      * @param isCreativeCategories: Set to true for "creative" wallpaper categories
      * @param shouldNavigateToExtendedWallpaperEffects: If true, opens magic portrait effects
      *   options
+     * @param defaultSelectedEffect: By default select the specified tab.
      * @param isViewAsHome: If true, previews the wallpaper on the home screen
      * @param requestCode: A unique code to identify the result when the preview screen closes
      * @param isMultiPanesEnabled: If true, uses a multi-pane layout suitable for large screens like
@@ -113,6 +114,7 @@ object ActivityUtils {
         activity: Activity,
         isCreativeCategories: Boolean,
         shouldNavigateToExtendedWallpaperEffects: Boolean,
+        defaultSelectedEffect: String? = null,
         isViewAsHome: Boolean,
         requestCode: Int,
         isMultiPanesEnabled: Boolean,
@@ -129,6 +131,7 @@ object ActivityUtils {
                 .newTask(isNewTask)
                 .refreshCategory(isCreativeCategories)
                 .navigateToExtendedEffects(shouldNavigateToExtendedWallpaperEffects)
+                .defaultEffectType(defaultSelectedEffect)
                 .entryPoint(setWallpaperEntryPoint)
                 .wallpaperLaunchSource(wallpaperLaunchSource)
                 .showWallpaperSettingsOnLaunch(showWallpaperSettingsOnLaunch)

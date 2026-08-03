@@ -82,7 +82,7 @@ object CustomizationPickerBinder2 {
         navigateToScreenSaverSettingsActivity: () -> Unit,
         navigateToWallpaperCollectionScreen:
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
-        navigateToExtendedWallpaperEffects: (() -> Unit)?,
+        navigateToExtendedWallpaperEffects: ((defaultSelectedEffect: String?) -> Unit)?,
         clockEditorlauncher: ActivityResultLauncher<Intent>?,
         quickAffordancePickerLauncher: ActivityResultLauncher<Intent>? = null,
         packThemeSuggestedChip: PackThemeSuggestedChip?,

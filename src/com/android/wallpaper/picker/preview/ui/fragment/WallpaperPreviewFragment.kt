@@ -414,6 +414,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                         extendedWallpaperEffectActivityLauncher,
                         requireActivity().applicationContext,
                         liveWallpaperConnectionUtils,
+                        defaultSelectedEffect = wallpaperPreviewViewModel.defaultSelectedEffect,
                     )
                 }
             }

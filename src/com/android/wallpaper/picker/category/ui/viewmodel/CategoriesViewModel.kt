@@ -307,15 +307,16 @@ constructor(
                         tileViewModels =
                             listOf(
                                 TileViewModel(
-                                    /* defaultDrawable = */ category.thirdPartyCategoryData
-                                        ?.defaultDrawable,
-                                    /* thumbnailAsset = */ null,
-                                    /* text = */ category.commonCategoryData.title,
-                                ) {
-                                    category.thirdPartyCategoryData?.resolveInfo?.let {
-                                        navigateToThirdPartyApp(it)
-                                    }
-                                }
+                                    defaultDrawable =
+                                        category.thirdPartyCategoryData?.defaultDrawable,
+                                    thumbnailAsset = null,
+                                    text = category.commonCategoryData.title,
+                                    onClicked = {
+                                        category.thirdPartyCategoryData?.resolveInfo?.let {
+                                            navigateToThirdPartyApp(it)
+                                        }
+                                    },
+                                )
                             ),
                         columnCount = 1,
                         sectionTitle = null,
@@ -335,12 +336,13 @@ constructor(
                                     defaultDrawable = null,
                                     thumbnailAsset = category.collectionCategoryData?.thumbAsset,
                                     text = category.commonCategoryData.title,
-                                ) {
-                                    handleCategorySelection(
-                                        category,
-                                        CategoryType.DefaultCategories,
-                                    )
-                                }
+                                    onClicked = {
+                                        handleCategorySelection(
+                                            category,
+                                            CategoryType.DefaultCategories,
+                                        )
+                                    },
+                                )
                             ),
                         columnCount = 1,
                         sectionTitle = null,
@@ -365,13 +367,12 @@ constructor(
             .map { categories ->
                 val tiles = categories.map { category ->
                     TileViewModel(
-                        defaultDrawable = category.commonCategoryData?.thumbnailDrawable,
+                        defaultDrawable = category.commonCategoryData.thumbnailDrawable,
                         thumbnailAsset = category.collectionCategoryData?.thumbAsset,
                         text = category.commonCategoryData.title,
                         maxCategoriesInRow = SectionCardinality.Single,
-                    ) {
-                        navigateToExtendedWallpaperEffects()
-                    }
+                        onClicked = { navigateToExtendedWallpaperEffects() },
+                    )
                 }
 
                 if (tiles.isEmpty()) {
@@ -405,18 +406,21 @@ constructor(
                                 thumbnailAsset = null,
                                 text = category.commonCategoryData.title,
                                 maxCategoriesInRow = SectionCardinality.Triple,
-                            ) {
-                                navigateToIntent(model)
-                            }
+                                onClicked = { navigateToIntent(model) },
+                            )
                         } else {
                             TileViewModel(
                                 defaultDrawable = null,
                                 thumbnailAsset = category.collectionCategoryData?.thumbAsset,
                                 text = category.commonCategoryData.title,
                                 maxCategoriesInRow = SectionCardinality.Triple,
-                            ) {
-                                handleCategorySelection(category, CategoryType.CreativeCategories)
-                            }
+                                onClicked = {
+                                    handleCategorySelection(
+                                        category,
+                                        CategoryType.CreativeCategories,
+                                    )
+                                },
+                            )
                         }
                     }
                     .filterNotNull()
@@ -476,14 +480,15 @@ constructor(
                                     total,
                                 ),
                             isApplied = isApplied,
-                        ) {
-                            onWallpaperSelected(
-                                wallpaperModel.value,
-                                CategoryType.MyPhotosCategories,
-                                StyleEnums
-                                    .SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW_SUGGESTED_PHOTOS_CATEGORY_SCREEN,
-                            )
-                        }
+                            onClicked = {
+                                onWallpaperSelected(
+                                    wallpaperModel.value,
+                                    CategoryType.MyPhotosCategories,
+                                    StyleEnums
+                                        .SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW_SUGGESTED_PHOTOS_CATEGORY_SCREEN,
+                                )
+                            },
+                        )
                     } ?: emptyList()
 
             val isSuggestedPhotoCarouselVisible = tileViewModels.size >= 3

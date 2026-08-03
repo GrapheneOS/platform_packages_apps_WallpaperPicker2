@@ -39,16 +39,20 @@ import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.category.ui.view.adapter.CuratedPhotosAdapter
 import com.android.wallpaper.picker.category.ui.view.adapter.LoadingAnimationAdapter
 import com.android.wallpaper.picker.customization.shared.model.CategoryType
+import com.android.wallpaper.picker.customization.ui.binder.WallpaperPickerEntryBinder.bindWallpaperCarouselDesktop
 import com.android.wallpaper.picker.customization.ui.compose.desktop.WallpaperCarouselDesktop
 import com.android.wallpaper.picker.customization.ui.view.WallpaperPickerEntry
 import com.android.wallpaper.picker.customization.ui.view.listener.CarouselHorizontalScrollEnforcer
 import com.android.wallpaper.picker.customization.ui.view.listener.WallpaperTitleScrollListener
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2
+import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent
+import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToExtendedWallpaperEffects
+import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToIntent
+import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToPackTheme
+import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToPreviewScreen
+import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToWallpaperCollection
 import com.android.wallpaper.picker.customization.ui.viewmodel.WallpaperCarouselViewModel
-import com.android.wallpaper.picker.customization.ui.viewmodel.WallpaperCarouselViewModel.NavigationEvent.NavigateToExtendedWallpaperEffects
-import com.android.wallpaper.picker.customization.ui.viewmodel.WallpaperCarouselViewModel.NavigationEvent.NavigateToPreviewScreen
-import com.android.wallpaper.picker.customization.ui.viewmodel.WallpaperCarouselViewModel.NavigationEvent.NavigateToWallpaperCollection
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.category.CategoryModel
 import com.android.wallpaper.util.CuratedPhotosTimeUtil
@@ -85,7 +89,7 @@ object WallpaperPickerEntryBinder {
             ((wallpaperModel: WallpaperModel, setWallpaperEntryPoint: Int) -> Unit)?,
         navigateToWallpaperCollectionScreen:
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
-        navigateToExtendedWallpaperEffects: (() -> Unit)?,
+        navigateToExtendedWallpaperEffects: ((defaultSelectedEffect: String?) -> Unit)?,
         navigateToPackThemeActivity: (intent: Intent) -> Unit,
         navigateToIntent: ((wallpaperModel: WallpaperModel) -> Unit),
         curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
@@ -235,15 +239,14 @@ object WallpaperPickerEntryBinder {
             ((wallpaperModel: WallpaperModel, setWallpaperEntryPoint: Int) -> Unit)?,
         navigateToWallpaperCollectionScreen:
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
-        navigateToExtendedWallpaperEffects: (() -> Unit)?,
+        navigateToExtendedWallpaperEffects: ((defaultSelectedEffect: String?) -> Unit)?,
         navigateToPackThemeActivity: (intent: Intent) -> Unit,
         navigateToIntent: ((wallpaperModel: WallpaperModel) -> Unit),
     ) {
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 // Collect and handle navigation events once.
-                viewModel.navigationEvents.collect {
-                    navigationEvent: WallpaperCarouselViewModel.NavigationEvent ->
+                viewModel.navigationEvents.collect { navigationEvent: NavigationEvent ->
                     when (navigationEvent) {
                         is NavigateToWallpaperCollection -> {
                             navigateToWallpaperCollectionScreen?.invoke(
@@ -258,12 +261,14 @@ object WallpaperPickerEntryBinder {
                             )
                         }
                         is NavigateToExtendedWallpaperEffects -> {
-                            navigateToExtendedWallpaperEffects?.invoke()
+                            navigateToExtendedWallpaperEffects?.invoke(
+                                navigationEvent.defaultSelectedEffect
+                            )
                         }
-                        is WallpaperCarouselViewModel.NavigationEvent.NavigateToPackTheme -> {
+                        is NavigateToPackTheme -> {
                             navigateToPackThemeActivity.invoke(navigationEvent.intent)
                         }
-                        is WallpaperCarouselViewModel.NavigationEvent.NavigateToIntent -> {
+                        is NavigateToIntent -> {
                             navigateToIntent.invoke(navigationEvent.wallpaperModel)
                         }
                     }
