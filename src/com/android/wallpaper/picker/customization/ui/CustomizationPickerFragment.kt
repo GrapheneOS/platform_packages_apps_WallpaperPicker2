@@ -950,6 +950,9 @@ class CustomizationPickerFragment :
                         )
                     }
                 },
+                navigateToIconStyle = { iconStyle ->
+                    iconStyleViewUtil.getOnClick(iconStyle)?.invoke()
+                },
                 packThemeSuggestedChip = packThemeSuggestedChip,
                 packThemeSuggestedEntryBinder = packThemeSuggestedEntryBinder,
                 curatedPhotosTimeUtil = curatedPhotosTimeUtil,
