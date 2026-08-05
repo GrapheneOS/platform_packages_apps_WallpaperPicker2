@@ -152,6 +152,9 @@ flag {
     namespace: "customization_picker"
     description: "Enables highlighting promotional UI for new features on the picker main screen."
     bug: "510325163"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
 }
 
 flag {
