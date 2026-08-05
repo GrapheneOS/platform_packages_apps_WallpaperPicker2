@@ -84,7 +84,8 @@ object CustomizationPickerBinder2 {
         navigateToWallpaperCollectionScreen:
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
         navigateToExtendedWallpaperEffects: ((defaultSelectedEffect: String?) -> Unit)?,
-        navigateToIconStyle: ((iconStyle: IconStyle) -> Unit),
+        navigateToIconStyle: (iconStyle: IconStyle) -> Unit,
+        navigateToClockEditor: (intent: Intent) -> Unit,
         clockEditorlauncher: ActivityResultLauncher<Intent>?,
         quickAffordancePickerLauncher: ActivityResultLauncher<Intent>? = null,
         packThemeSuggestedChip: PackThemeSuggestedChip?,
@@ -172,6 +173,7 @@ object CustomizationPickerBinder2 {
             navigateToPackThemeActivity = navigateToPackThemeActivity,
             navigateToIntent = navigateToIntent,
             navigateToIconStyle = navigateToIconStyle,
+            navigateToClockEditor = navigateToClockEditor,
             curatedPhotosTimeUtil = curatedPhotosTimeUtil,
             userEventLogger = userEventLogger,
         )

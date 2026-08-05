@@ -42,4 +42,8 @@ class DefaultClockStyleViewUtil @Inject constructor() : ClockStyleViewUtil {
     }
 
     override fun refreshPresetClocks() {}
+
+    override fun createClockEditorIntent(clockId: String?): Intent {
+        return Intent()
+    }
 }

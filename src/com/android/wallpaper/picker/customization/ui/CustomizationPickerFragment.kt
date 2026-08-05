@@ -953,6 +953,9 @@ class CustomizationPickerFragment :
                 navigateToIconStyle = { iconStyle ->
                     iconStyleViewUtil.getOnClick(iconStyle)?.invoke()
                 },
+                navigateToClockEditor = { intent ->
+                    lifecycleScope.launch { clockEditorLauncher?.launch(intent) }
+                },
                 packThemeSuggestedChip = packThemeSuggestedChip,
                 packThemeSuggestedEntryBinder = packThemeSuggestedEntryBinder,
                 curatedPhotosTimeUtil = curatedPhotosTimeUtil,
