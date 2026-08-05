@@ -47,4 +47,6 @@ interface ClockStyleViewUtil {
         context: Context,
         requestNavigation: ((intent: Intent) -> Unit)?,
     ): Flow<List<OptionItemViewModel2<ClockStyleModel>>>
+
+    fun refreshPresetClocks() {}
 }

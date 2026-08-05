@@ -40,4 +40,6 @@ class DefaultClockStyleViewUtil @Inject constructor() : ClockStyleViewUtil {
     ): Flow<List<OptionItemViewModel2<ClockStyleModel>>> {
         return emptyFlow()
     }
+
+    override fun refreshPresetClocks() {}
 }
