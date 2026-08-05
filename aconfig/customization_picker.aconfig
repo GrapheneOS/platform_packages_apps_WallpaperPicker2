@@ -148,7 +148,7 @@ flag {
 }
 
 flag {
-    name: "enable_picker_main_screen_promo_ui"
+    name: "enable_picker_main_screen_promo_carousel"
     namespace: "customization_picker"
     description: "Enables highlighting promotional UI for new features on the picker main screen."
     bug: "510325163"
