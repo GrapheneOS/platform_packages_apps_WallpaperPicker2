@@ -209,6 +209,7 @@ constructor(
         }
     }
 
+    /** Handles wallpaper tile selection for the desktop streamlined experience. */
     private fun onWallpaperSelected(
         wallpaperModel: WallpaperModel,
         categoryType: CategoryType,
@@ -220,7 +221,9 @@ constructor(
                     directSetWallpaperUtils.shouldDirectSet(wallpaperModel) &&
                     !wallpaperAppliedStatusChecker.isApplied(wallpaperModel)
             ) {
-                _isWallpaperApplying.value = true
+                // Setting static wallpapers takes time. We will show a status indicating setting is
+                // in progress.
+                _isWallpaperApplying.value = wallpaperModel is WallpaperModel.StaticWallpaperModel
                 try {
                     val success = wallpaperInteractor.setWallpaperDirectly(wallpaperModel)
                     if (success) {

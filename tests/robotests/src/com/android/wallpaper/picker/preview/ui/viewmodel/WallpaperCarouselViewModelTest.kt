@@ -36,6 +36,8 @@ import com.android.wallpaper.testing.FakeCreativeWallpaperInteractor
 import com.android.wallpaper.testing.FakeCuratedPhotosInteractorImpl
 import com.android.wallpaper.testing.FakeDirectSetWallpaperUtils
 import com.android.wallpaper.testing.FakeOnDeviceWallpapersInteractor
+import com.android.wallpaper.testing.ShadowWallpaperInfo
+import com.android.wallpaper.testing.WallpaperInfoUtils
 import com.android.wallpaper.testing.WallpaperModelTestUtils
 import com.android.wallpaper.testing.collectLastValue
 import com.android.wallpaper.util.WallpaperAppliedStatusChecker
@@ -61,10 +63,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 @HiltAndroidTest
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowWallpaperInfo::class])
 class WallpaperCarouselViewModelTest {
 
     @get:Rule var hiltRule = HiltAndroidRule(this)
@@ -351,6 +355,77 @@ class WallpaperCarouselViewModelTest {
 
         // We expect [false, true, false]
         assertThat(applyingStates).containsExactly(false, true, false).inOrder()
+
+        job.cancel()
+    }
+
+    @Test
+    fun onWallpaperSelected_liveWallpaper_directSetEnabled_skipsApplyingProgress() = runTest {
+        val fakeDirectSet = FakeDirectSetWallpaperUtils().apply { isDirectSetEnabled = true }
+        val testWallpaperRepository =
+            WallpaperRepository(
+                scope = testScope.backgroundScope,
+                client = wallpaperClient,
+                wallpaperPreferences = wallpaperPreferences,
+                backgroundDispatcher = testDispatcher,
+                broadcastDispatcher = broadcastDispatcher,
+            )
+        val testWallpaperInteractor =
+            WallpaperInteractor(
+                repository = testWallpaperRepository,
+                directSetWallpaperUtils = fakeDirectSet,
+                headlessWallpaperConnector = headlessWallpaperConnector,
+                context = context,
+            )
+        val componentName =
+            android.content.ComponentName(
+                WallpaperInfoUtils.STUB_PACKAGE,
+                WallpaperInfoUtils.WALLPAPER_CLASS,
+            )
+        val wallpaperInfo =
+            WallpaperInfoUtils.createWallpaperInfo(context, componentName = componentName)
+        val liveWallpaperModel =
+            WallpaperModelTestUtils.getLiveWallpaperModel(
+                wallpaperId = "live_wp_1",
+                collectionId = "collection1",
+                groupName = "",
+                systemWallpaperInfo = wallpaperInfo,
+            )
+        shadowOf(context.applicationContext as android.app.Application)
+            .setComponentNameAndServiceForBindService(componentName, android.os.Binder())
+        onDeviceWallpapersInteractor.setDefaultWallpapers(
+            listOf(liveWallpaperModel, liveWallpaperModel, liveWallpaperModel)
+        )
+        curatedPhotosInteractor.setCategory(null)
+        creativeCategoryInteractor.setCreativeCategories(emptyList())
+
+        underTest =
+            WallpaperCarouselViewModel(
+                context = context,
+                packThemeViewModel = packThemeViewModel,
+                curatedPhotosInteractor = curatedPhotosInteractor,
+                creativeCategoryInteractor = creativeCategoryInteractor,
+                onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
+                viewModelScope = testScope,
+                wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
+                wallpaperInteractor = testWallpaperInteractor,
+                directSetWallpaperUtils = fakeDirectSet,
+                promotionUtil = promotionUtil,
+            )
+
+        val items = collectLastValue(underTest.wallpaperCarouselItems).invoke()
+        val firstItem = items?.firstOrNull()
+        assertThat(firstItem).isNotNull()
+
+        val applyingStates = mutableListOf<Boolean>()
+        val job = launch { underTest.isWallpaperApplying.collect { applyingStates.add(it) } }
+
+        // Trigger click
+        firstItem?.onClicked?.invoke()
+        flushAllTasks()
+
+        // For live wallpaper, isWallpaperApplying stays false
+        assertThat(applyingStates).containsExactly(false)
 
         job.cancel()
     }

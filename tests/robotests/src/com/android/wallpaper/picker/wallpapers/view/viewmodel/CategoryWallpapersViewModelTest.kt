@@ -837,6 +837,11 @@ class CategoryWallpapersViewModelTest {
 
         // 6. Verify the preview flow was NOT triggered
         assertWithMessage("Navigate to preview event").that(navigateToPreview()).isNull()
+
+        // 7. Verify isWallpaperApplying was not set for live wallpaper
+        assertWithMessage("isWallpaperApplying should be false for live wallpaper")
+            .that(testViewModel.isWallpaperApplying.value)
+            .isFalse()
     }
 
     @Test

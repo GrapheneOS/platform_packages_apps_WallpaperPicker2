@@ -25,12 +25,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 @Singleton
 class FakeOnDeviceWallpapersInteractor @Inject constructor() : OnDeviceWallpapersInteractor {
-    private val _defaultWallpapers = MutableStateFlow(fakeOnDeviceWallpapers)
+    private val _defaultWallpapers = MutableStateFlow<List<WallpaperModel>>(fakeOnDeviceWallpapers)
 
     override val defaultWallpapers: Flow<List<WallpaperModel>>
         get() = _defaultWallpapers
 
-    fun setDefaultWallpapers(newWallpapers: List<WallpaperModel.StaticWallpaperModel>) {
+    fun setDefaultWallpapers(newWallpapers: List<WallpaperModel>) {
         _defaultWallpapers.value = newWallpapers
     }
 

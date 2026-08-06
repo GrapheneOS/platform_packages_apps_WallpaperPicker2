@@ -56,6 +56,7 @@ import com.bumptech.glide.request.target.Target;
 
 import java.io.IOException;
 import java.security.MessageDigest;
+import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -304,6 +305,30 @@ public class LiveWallpaperThumbAsset extends Asset {
             Log.w(TAG, "Couldn't obtain low res bitmap", e);
         }
         return null;
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        }
+        if (!(object instanceof LiveWallpaperThumbAsset)) {
+            return false;
+        }
+        LiveWallpaperThumbAsset otherAsset = (LiveWallpaperThumbAsset) object;
+        return Objects.equals(mInfo != null ? mInfo.getPackageName() : null,
+                        otherAsset.mInfo != null ? otherAsset.mInfo.getPackageName() : null)
+                && Objects.equals(mInfo != null ? mInfo.getServiceName() : null,
+                        otherAsset.mInfo != null ? otherAsset.mInfo.getServiceName() : null)
+                && Objects.equals(mUri, otherAsset.mUri);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(
+                mInfo != null ? mInfo.getPackageName() : null,
+                mInfo != null ? mInfo.getServiceName() : null,
+                mUri);
     }
 
     /**

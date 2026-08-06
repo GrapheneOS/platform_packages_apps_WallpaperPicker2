@@ -177,6 +177,11 @@ fun WallpaperItem(
                 },
                 modifier = Modifier.fillMaxSize(),
                 update = { imageView ->
+                    val currentAssetTag = item.thumbnailAsset to item.defaultDrawable
+                    // Skip redundant image loads on recomposition if the asset and drawable haven't
+                    // changed.
+                    if (imageView.tag == currentAssetTag) return@AndroidView
+                    imageView.tag = currentAssetTag
                     item.thumbnailAsset?.let { asset ->
                         asset.loadDrawableWithTransition(
                             /* context= */ context,
@@ -234,6 +239,10 @@ fun WallpaperItem(
                                 )
                                 .into(imageView)
                         }
+                },
+                onRelease = { imageView ->
+                    imageView.tag = null
+                    Glide.with(context.applicationContext).clear(imageView)
                 },
             )
             if (item.isApplied) {
