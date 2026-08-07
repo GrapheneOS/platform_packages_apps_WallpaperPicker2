@@ -23,6 +23,7 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Bundle
+import android.os.PerfettoCategories
 import android.util.Log
 import android.widget.FrameLayout
 import android.widget.Toast
@@ -42,6 +43,7 @@ import com.android.wallpaper.picker.category.ui.view.CategoriesFragment
 import com.android.wallpaper.picker.category.ui.viewmodel.CategoriesViewModel
 import com.android.wallpaper.picker.common.preview.data.repository.PersistentWallpaperModelRepository
 import com.android.wallpaper.picker.common.preview.ui.binder.WorkspaceCallbackBinder
+import com.android.wallpaper.picker.compose.ComposeTracingStartable
 import com.android.wallpaper.picker.customization.ui.binder.ColorUpdateBinder
 import com.android.wallpaper.picker.customization.ui.binder.ToolbarBinder
 import com.android.wallpaper.picker.customization.ui.util.CustomizationOptionViewUtil
@@ -73,6 +75,7 @@ class CustomizationPickerActivity :
         fun onEnterAnimationCompleteAfterActivityCreated()
     }
 
+    @Inject lateinit var composeTracingStartable: ComposeTracingStartable
     @Inject lateinit var multiPanesChecker: MultiPanesChecker
     @Inject lateinit var customizationOptionViewUtil: CustomizationOptionViewUtil
     @Inject lateinit var workspaceCallbackBinder: WorkspaceCallbackBinder
@@ -95,6 +98,10 @@ class CustomizationPickerActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enforcePortraitForHandheldAndFoldedDisplay()
+
+        // enable tracing
+        PerfettoCategories.registerCategories()
+        composeTracingStartable.start()
 
         DailyLoggingAlarmScheduler.setAlarm(applicationContext)
 
