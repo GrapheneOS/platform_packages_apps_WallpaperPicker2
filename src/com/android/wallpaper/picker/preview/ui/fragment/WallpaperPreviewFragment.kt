@@ -513,23 +513,33 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
 
         // Pager state needs to be outside the scope of the SceneTransitionLayout so that after
         // transitioning back to the small preview scene, the selected page index can be retained.
-        val pagerState: PagerState =
+        val smallPreviewPagerState: PagerState =
             rememberPagerState(
                 initialPage = wallpaperPreviewViewModel.getSmallPreviewTabIndex(),
                 pageCount = { wallpaperPreviewViewModel.smallPreviewTabs.size },
             )
-        // This is only needed for the apply wallpaper scene on foldables. We need a separate
-        // PagerState for the ApplyWallpaperScene because when alwaysCompose is true, the scene
-        // is composed even when not active. Having a separate PagerState allows the
-        // ApplyWallpaperScene to manage its pager independently while still syncing with the
-        // main pagerState used in SmallPreviewScene.
+        // Separate page states are needed for the preview config scene and apply wallpaper scenes
+        // on foldables, because when alwaysCompose is true, the scene is composed even when not
+        // active. Having a separate PagerState allows the other scenes to manage their pagers
+        // independently while still syncing with the main pagerState used in SmallPreviewScene.
+        // TODO (b/543895910): combine PreviewConfigScene with SmallPreviewScene & remove pagerState
+        val previewConfigPagerState: PagerState? =
+            if (isFoldable) {
+                rememberPagerState(
+                        initialPage = smallPreviewPagerState.currentPage,
+                        pageCount = { smallPreviewPagerState.pageCount },
+                    )
+                    .also { LaunchedSyncPagerState(smallPreviewPagerState, it) }
+            } else {
+                null
+            }
         val applyWallpaperScenePagerState: PagerState? =
             if (isFoldable) {
                 rememberPagerState(
-                        initialPage = pagerState.currentPage,
-                        pageCount = { pagerState.pageCount },
+                        initialPage = smallPreviewPagerState.currentPage,
+                        pageCount = { smallPreviewPagerState.pageCount },
                     )
-                    .also { LaunchedSyncPagerState(pagerState, it) }
+                    .also { LaunchedSyncPagerState(smallPreviewPagerState, it) }
             } else {
                 null
             }
@@ -551,7 +561,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                     DesktopPreviewScene(
                         viewModel = wallpaperPreviewViewModel,
                         sceneState = sceneState,
-                        pagerState = pagerState,
+                        pagerState = smallPreviewPagerState,
                         lockScreenPreview = lockScreenPreview,
                         homeScreenPreview = homeScreenPreview,
                         displaySizes = displaySizes,
@@ -572,7 +582,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                         isFoldable = isFoldable,
                         viewModel = wallpaperPreviewViewModel,
                         sceneState = sceneState,
-                        pagerState = pagerState,
+                        pagerState = smallPreviewPagerState,
                         lockScreenPreview = lockScreenPreview,
                         lockScreenUnfoldedPreview = lockScreenUnfoldedPreview,
                         homeScreenPreview = homeScreenPreview,
@@ -596,6 +606,9 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 scene(
                     key = Scenes.ConfigurePreview,
                     userActions = mapOf(Back to Scenes.SmallPreview),
+                    // For foldables, we need to compose the scene first since the scene is
+                    // comparatively heavier to compose. It can introduce jank if it composes on the
+                    // fly when transition starts.
                     alwaysCompose = isFoldable,
                 ) {
                     val liveModel: LiveWallpaperModel? =
@@ -615,7 +628,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                             isFoldable = isFoldable,
                             previewViewModel = wallpaperPreviewViewModel,
                             sceneState = sceneState,
-                            pagerState = pagerState,
+                            pagerState = previewConfigPagerState ?: smallPreviewPagerState,
                             lockScreenPreview = lockScreenPreview,
                             lockScreenUnfoldedPreview = lockScreenUnfoldedPreview,
                             homeScreenPreview = homeScreenPreview,
