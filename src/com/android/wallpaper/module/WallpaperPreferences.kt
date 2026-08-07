@@ -438,6 +438,30 @@ interface WallpaperPreferences {
     /** Gets whether the preview tooltip should be shown. */
     fun getHasFullPreviewTooltipBeenShown(): Boolean
 
+    /** Sets the "NEW" label version for icons. */
+    fun setIconsNewLabelVersion(version: Int)
+
+    /** Gets the "NEW" label version for icons. */
+    fun getIconsNewLabelVersion(): Int
+
+    /** Sets the "NEW" label version for clock. */
+    fun setClockNewLabelVersion(version: Int)
+
+    /** Gets the "NEW" label version for clock. */
+    fun getClockNewLabelVersion(): Int
+
+    /** Sets the "NEW" label version for colors. */
+    fun setColorsNewLabelVersion(version: Int)
+
+    /** Gets the "NEW" label version for colors. */
+    fun getColorsNewLabelVersion(): Int
+
+    /** Sets the "NEW" label version for pack theme. */
+    fun setPackThemeNewLabelVersion(version: Int)
+
+    /** Gets the "NEW" label version for pack theme. */
+    fun getPackThemeNewLabelVersion(): Int
+
     /** The possible wallpaper presentation modes, i.e., either "static" or "rotating". */
     @IntDef(PRESENTATION_MODE_STATIC, PRESENTATION_MODE_ROTATING) annotation class PresentationMode
 
