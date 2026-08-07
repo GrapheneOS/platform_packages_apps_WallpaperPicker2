@@ -140,6 +140,8 @@ constructor(
         )
     val colorSecondary =
         createColorFlow(DColors.materialColorSecondary, MaterialDynamicColors().secondary())
+    val colorOnSecondary =
+        createColorFlow(DColors.materialColorOnSecondary, MaterialDynamicColors().onSecondary())
     val colorSecondaryContainer =
         createColorFlow(
             DColors.materialColorSecondaryContainer,
