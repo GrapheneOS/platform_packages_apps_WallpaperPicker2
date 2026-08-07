@@ -113,13 +113,14 @@ constructor(
                             total,
                         ),
                     isApplied = isApplied,
-                ) {
-                    onWallpaperSelected(
-                        wallpaperModelWithIndex.value,
-                        CategoryType.CuratedPhotos,
-                        SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW_SUGGESTED_PHOTOS_HOME_SCREEN,
-                    )
-                }
+                    onClicked = {
+                        onWallpaperSelected(
+                            wallpaperModelWithIndex.value,
+                            CategoryType.CuratedPhotos,
+                            SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW_SUGGESTED_PHOTOS_HOME_SCREEN,
+                        )
+                    },
+                )
             } ?: emptyList()
         }
 
@@ -157,13 +158,14 @@ constructor(
                     contentDescription = defaultWallpaperContentDescription,
                     maxCategoriesInRow = SectionCardinality.Single,
                     isApplied = isApplied,
-                ) {
-                    onWallpaperSelected(
-                        wallpaperModel.value,
-                        CategoryType.Default,
-                        StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
-                    )
-                }
+                    onClicked = {
+                        onWallpaperSelected(
+                            wallpaperModel.value,
+                            CategoryType.Default,
+                            StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
+                        )
+                    },
+                )
             } ?: emptyList()
         }
 
@@ -184,17 +186,23 @@ constructor(
                         showTitle = true,
                         maxCategoriesInRow = SectionCardinality.Triple,
                         contentDescription = category.commonCategoryData.title,
-                    ) {
-                        if (category.collectionCategoryData?.isSingleWallpaperCategory == true) {
-                            onWallpaperSelected(
-                                category.collectionCategoryData.wallpaperModels[0],
-                                CategoryType.CreativeCategories,
-                                StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
-                            )
-                        } else {
-                            navigateToWallpaperCollection(category, CategoryType.CreativeCategories)
-                        }
-                    }
+                        onClicked = {
+                            if (
+                                category.collectionCategoryData?.isSingleWallpaperCategory == true
+                            ) {
+                                onWallpaperSelected(
+                                    category.collectionCategoryData.wallpaperModels[0],
+                                    CategoryType.CreativeCategories,
+                                    StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
+                                )
+                            } else {
+                                navigateToWallpaperCollection(
+                                    category,
+                                    CategoryType.CreativeCategories,
+                                )
+                            }
+                        },
+                    )
                 }
                 .filterNotNull()
         }
@@ -209,9 +217,8 @@ constructor(
                     text = category.commonCategoryData.title,
                     showTitle = true,
                     maxCategoriesInRow = SectionCardinality.Triple,
-                ) {
-                    navigateToExtendedWallpaperEffects()
-                }
+                    onClicked = { navigateToExtendedWallpaperEffects() },
+                )
             }
         }
 
@@ -266,9 +273,8 @@ constructor(
                                 thumbnailAsset = null,
                                 text = category.commonCategoryData.title,
                                 maxCategoriesInRow = SectionCardinality.Triple,
-                            ) {
-                                navigateToIntent(model)
-                            }
+                                onClicked = { navigateToIntent(model) },
+                            )
                         )
                     }
                 } else {
@@ -280,22 +286,24 @@ constructor(
                             showTitle = true,
                             maxCategoriesInRow = SectionCardinality.Triple,
                             contentDescription = category.commonCategoryData.title,
-                        ) {
-                            if (
-                                category.collectionCategoryData?.isSingleWallpaperCategory == true
-                            ) {
-                                onWallpaperSelected(
-                                    category.collectionCategoryData.wallpaperModels[0],
-                                    CategoryType.CreativeCategories,
-                                    StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
-                                )
-                            } else {
-                                navigateToWallpaperCollection(
-                                    category,
-                                    CategoryType.CreativeCategories,
-                                )
-                            }
-                        }
+                            onClicked = {
+                                if (
+                                    category.collectionCategoryData?.isSingleWallpaperCategory ==
+                                        true
+                                ) {
+                                    onWallpaperSelected(
+                                        category.collectionCategoryData.wallpaperModels[0],
+                                        CategoryType.CreativeCategories,
+                                        StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
+                                    )
+                                } else {
+                                    navigateToWallpaperCollection(
+                                        category,
+                                        CategoryType.CreativeCategories,
+                                    )
+                                }
+                            },
+                        )
                     )
                 }
             }
@@ -325,7 +333,19 @@ constructor(
 
             val promotionItems: List<TileViewModel> = buildList {
                 addAll(creatives.first)
-                addAll(promotionUtil.getPromotionTileViewModelList())
+                addAll(
+                    promotionUtil.getPromotionTileViewModelList().map {
+                        it.copy(
+                            onClicked = {
+                                viewModelScope.launch {
+                                    it.navigationEvent?.let { event ->
+                                        _navigationEvents.emit(event)
+                                    }
+                                }
+                            }
+                        )
+                    }
+                )
                 packThemePromotionTileViewModel?.let { add(it) }
                 if (BaseFlags.get(context).isMagicPortraitEntryPointsEnabled()) {
                     addAll(standAlone)
@@ -432,25 +452,5 @@ constructor(
     @AssistedFactory
     interface Factory {
         fun create(viewModelScope: CoroutineScope): WallpaperCarouselViewModel
-    }
-
-    sealed class NavigationEvent {
-        data class NavigateToPreviewScreen(
-            val wallpaperModel: WallpaperModel,
-            val categoryType: CategoryType,
-            val entryPoint: Int,
-        ) : NavigationEvent()
-
-        data class NavigateToWallpaperCollection(
-            val categoryModel: CategoryModel,
-            val categoryType: CategoryType,
-        ) : NavigationEvent()
-
-        data class NavigateToExtendedWallpaperEffects(val wallpaperModel: WallpaperModel?) :
-            NavigationEvent()
-
-        data class NavigateToPackTheme(val intent: Intent) : NavigationEvent()
-
-        data class NavigateToIntent(val wallpaperModel: WallpaperModel) : NavigationEvent()
     }
 }

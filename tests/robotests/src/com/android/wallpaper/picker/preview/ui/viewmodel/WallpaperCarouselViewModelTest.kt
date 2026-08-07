@@ -28,6 +28,8 @@ import com.android.wallpaper.picker.customization.data.content.PromotionUtil
 import com.android.wallpaper.picker.customization.data.content.WallpaperClient
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.domain.interactor.WallpaperInteractor
+import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToIntent
+import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToPreviewScreen
 import com.android.wallpaper.picker.customization.ui.viewmodel.WallpaperCarouselViewModel
 import com.android.wallpaper.picker.data.category.CategoryModel
 import com.android.wallpaper.picker.data.category.CollectionCategoryData
@@ -302,8 +304,7 @@ class WallpaperCarouselViewModelTest {
         intentTile?.onClicked?.invoke()
         flushAllTasks()
 
-        assertThat(navigationEvent())
-            .isEqualTo(WallpaperCarouselViewModel.NavigationEvent.NavigateToIntent(testModel))
+        assertThat(navigationEvent()).isEqualTo(NavigateToIntent(testModel))
     }
 
     @Test
@@ -402,10 +403,7 @@ class WallpaperCarouselViewModelTest {
         // We expect it to remain false
         assertThat(applyingStates).containsExactly(false)
         // And navigate event should be triggered
-        assertThat(navigationEvent())
-            .isInstanceOf(
-                WallpaperCarouselViewModel.NavigationEvent.NavigateToPreviewScreen::class.java
-            )
+        assertThat(navigationEvent()).isInstanceOf(NavigateToPreviewScreen::class.java)
 
         job.cancel()
     }

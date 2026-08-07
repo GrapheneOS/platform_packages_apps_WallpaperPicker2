@@ -19,9 +19,10 @@ package com.android.wallpaper.picker.category.ui.viewmodel
 import android.graphics.drawable.Drawable
 import com.android.wallpaper.asset.Asset
 import com.android.wallpaper.picker.category.ui.view.SectionCardinality
+import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent
 
 /** This class represents the view model for a single category tile. */
-class TileViewModel(
+data class TileViewModel(
     /** This is the fallback drawable in the case thumbnailAsset is null */
     val defaultDrawable: Drawable?,
     /** This is the primary image source for the tile */
@@ -32,4 +33,9 @@ class TileViewModel(
     val contentDescription: String? = null,
     val isApplied: Boolean = false,
     val onClicked: (() -> Unit)? = null,
+    /**
+     * Navigation event when clicking on the tile. When not null, execute the navigation after
+     * [onClicked] *
+     */
+    val navigationEvent: NavigationEvent? = null,
 )

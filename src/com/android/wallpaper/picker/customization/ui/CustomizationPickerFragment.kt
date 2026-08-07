@@ -156,6 +156,7 @@ class CustomizationPickerFragment :
 
     private var onBackPressedCallback: OnBackPressedCallback? = null
     private lateinit var extendedWallpaperEffectsLauncher: ActivityResultLauncher<Intent>
+    private var defaultSelectedEffect: String? = null
 
     private var clockEditorLauncher: ActivityResultLauncher<Intent>? = null
     private var packThemeLauncher: ActivityResultLauncher<Intent>? = null
@@ -243,6 +244,7 @@ class CustomizationPickerFragment :
                                 activity = requireActivity(),
                                 isCreativeCategories = false,
                                 shouldNavigateToExtendedWallpaperEffects = true,
+                                defaultSelectedEffect = defaultSelectedEffect,
                                 isViewAsHome = true,
                                 requestCode =
                                     CustomizationPickerActivity
@@ -926,7 +928,7 @@ class CustomizationPickerFragment :
                         )
                     }
                 },
-                navigateToExtendedWallpaperEffects = {
+                navigateToExtendedWallpaperEffects = { defaultSelectedEffect ->
                     if (BaseFlags.get(pickerMotionContainer.context).isPhotoPickerEnabled()) {
                         switchFragment(
                             PhotoPickerFragment.newInstance(
@@ -936,6 +938,7 @@ class CustomizationPickerFragment :
                             )
                         )
                     } else {
+                        this.defaultSelectedEffect = defaultSelectedEffect
                         myPhotosStarterImpl.requestCustomPhotoPicker(
                             object : MyPhotosStarter.PermissionChangedListener {
                                 override fun onPermissionsGranted() {}
