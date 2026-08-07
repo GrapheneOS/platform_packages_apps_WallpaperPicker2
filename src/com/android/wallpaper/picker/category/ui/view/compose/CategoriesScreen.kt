@@ -476,14 +476,41 @@ fun PhotosSection(
     }
 
     Column(modifier = modifier.fillMaxWidth().testTag(SECTION_CATEGORY_TEST_TAG)) {
-        if (section.sectionTitle != null && section.isSuggestedPhotoCarouselVisible) {
-            Text(
-                text = section.sectionTitle,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.W500,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
-            )
+        if (section.isSuggestedPhotoCarouselVisible) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (section.sectionTitle != null) {
+                    Text(
+                        text = section.sectionTitle,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.W500,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+                Button(
+                    onClick = { section.onSectionClicked?.invoke() },
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                    shape = RoundedCornerShape(100), // Pill shape
+                ) {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(R.drawable.photo_library_24px),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = stringResource(R.string.more_photos))
+                }
+            }
         }
 
         // Sign-in banner
