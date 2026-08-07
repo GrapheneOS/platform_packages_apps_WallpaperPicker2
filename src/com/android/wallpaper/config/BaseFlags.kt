@@ -32,7 +32,7 @@ import com.android.wallpaper.Flags.enableAiClocks
 import com.android.wallpaper.Flags.enableAndroidPhotopicker
 import com.android.wallpaper.Flags.enableFocusRings
 import com.android.wallpaper.Flags.enablePackThemeEntry
-import com.android.wallpaper.Flags.enablePickerMainScreenPromoUi
+import com.android.wallpaper.Flags.enablePickerMainScreenPromoCarousel
 import com.android.wallpaper.Flags.enableRecentWallpaperDeletion
 import com.android.wallpaper.Flags.enableRecentsDeletionViaProvider
 import com.android.wallpaper.Flags.fullscreenPreviewFlowFix
@@ -188,7 +188,7 @@ abstract class BaseFlags {
 
     open fun isProactiveSuggestionsEnabled(): Boolean = proactiveSuggestions()
 
-    open fun isPromoUi(): Boolean = enablePickerMainScreenPromoUi()
+    open fun isPromoUi(): Boolean = enablePickerMainScreenPromoCarousel()
 
     open fun enableMagicFlow(): Boolean {
         return false
