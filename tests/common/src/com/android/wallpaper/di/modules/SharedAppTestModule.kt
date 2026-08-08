@@ -25,6 +25,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.Process
+import com.android.compose.tracing.RecompositionCauseTracing
 import com.android.wallpaper.binder.FakeBannerProvider
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.module.CreativeHelper
@@ -301,6 +302,14 @@ internal abstract class SharedAppTestModule {
             return if (baseFlags.isThemeServiceEnabled()) {
                 context.getSystemService(ThemeManager::class.java)
             } else null
+        }
+
+        @Provides
+        @Singleton
+        fun provideRecompositionCauseTracing(
+            @BackgroundDispatcher coroutineScope: CoroutineScope
+        ): RecompositionCauseTracing {
+            return RecompositionCauseTracing(coroutineScope)
         }
     }
 }

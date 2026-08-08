@@ -27,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.android.wallpaper.module.logging.NoOpUserEventLogger
 import com.android.wallpaper.picker.category.ui.view.SectionCardinality
+import com.android.wallpaper.picker.category.ui.viewmodel.PhotosViewModel
 import com.android.wallpaper.picker.category.ui.viewmodel.SectionViewModel
 import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
 import com.android.wallpaper.util.CuratedPhotosTimeUtil
@@ -128,6 +129,63 @@ class CategoriesScreenTest {
 
         composeTestRule.onNodeWithTag(THUMBNAIL_TEST_TAG).performClick()
 
+        assertThat(clicked).isTrue()
+    }
+
+    @Test
+    fun photosSection_carouselVisible_displaysTitleAndMorePhotosButton() {
+        var clicked = false
+        val sections =
+            listOf(
+                PhotosViewModel(
+                    isDismissed = false,
+                    isSuggestedPhotoCarouselVisible = true,
+                    pendingIntent = null,
+                    tileViewModels =
+                        listOf(
+                            TileViewModel(
+                                defaultDrawable = null,
+                                thumbnailAsset = null,
+                                text = "Photo 1",
+                                maxCategoriesInRow = SectionCardinality.Single,
+                            )
+                        ),
+                    columnCount = 1,
+                    sectionTitle = "Suggested photos",
+                    onSectionClicked = { clicked = true },
+                )
+            )
+
+        setContentAndWait(isLoading = false, sections = sections)
+
+        composeTestRule.onNodeWithText("Suggested photos").assertIsDisplayed()
+        composeTestRule.onNodeWithText("More Photos").assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("More Photos").performClick()
+        assertThat(clicked).isTrue()
+    }
+
+    @Test
+    fun photosSection_carouselHidden_displaysChooseAPhotoButton() {
+        var clicked = false
+        val sections =
+            listOf(
+                PhotosViewModel(
+                    isDismissed = false,
+                    isSuggestedPhotoCarouselVisible = false,
+                    pendingIntent = null,
+                    tileViewModels = emptyList(),
+                    columnCount = 1,
+                    sectionTitle = "Suggested photos",
+                    onSectionClicked = { clicked = true },
+                )
+            )
+
+        setContentAndWait(isLoading = false, sections = sections)
+
+        composeTestRule.onNodeWithText("Choose a photo").assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Choose a photo").performClick()
         assertThat(clicked).isTrue()
     }
 

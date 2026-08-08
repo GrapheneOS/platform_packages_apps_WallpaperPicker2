@@ -121,7 +121,8 @@ class CategoriesScreenScreenshotTest(emulationSpec: DeviceEmulationSpec) {
                             thumbnailAsset = asset10,
                             text = "My Photos",
                             maxCategoriesInRow = SectionCardinality.Single,
-                        ) {}
+                            onClicked = {},
+                        )
                     ),
                 columnCount = 3,
                 sectionTitle = "Photos",
@@ -135,19 +136,22 @@ class CategoriesScreenScreenshotTest(emulationSpec: DeviceEmulationSpec) {
                             thumbnailAsset = asset2,
                             text = "Art 1",
                             maxCategoriesInRow = SectionCardinality.Triple,
-                        ) {},
+                            onClicked = {},
+                        ),
                         TileViewModel(
                             defaultDrawable = null,
                             thumbnailAsset = asset3,
                             text = "Art 2",
                             maxCategoriesInRow = SectionCardinality.Triple,
-                        ) {},
+                            onClicked = {},
+                        ),
                         TileViewModel(
                             defaultDrawable = null,
                             thumbnailAsset = asset4,
                             text = "Art 3",
                             maxCategoriesInRow = SectionCardinality.Triple,
-                        ) {},
+                            onClicked = {},
+                        ),
                     ),
                 columnCount = 3,
                 sectionTitle = "Creative Wallpapers",
@@ -166,7 +170,8 @@ class CategoriesScreenScreenshotTest(emulationSpec: DeviceEmulationSpec) {
                             defaultDrawable = null,
                             thumbnailAsset = asset1,
                             text = "Collection 1",
-                        ) {}
+                            onClicked = {},
+                        )
                     ),
                 columnCount = 1,
                 sectionTitle = null,
@@ -178,7 +183,8 @@ class CategoriesScreenScreenshotTest(emulationSpec: DeviceEmulationSpec) {
                             defaultDrawable = null,
                             thumbnailAsset = asset5,
                             text = "Collection 2",
-                        ) {}
+                            onClicked = {},
+                        )
                     ),
                 columnCount = 1,
                 sectionTitle = null,
@@ -190,7 +196,8 @@ class CategoriesScreenScreenshotTest(emulationSpec: DeviceEmulationSpec) {
                             defaultDrawable = null,
                             thumbnailAsset = asset6,
                             text = "Collection 3",
-                        ) {}
+                            onClicked = {},
+                        )
                     ),
                 columnCount = 1,
                 sectionTitle = null,
@@ -202,7 +209,8 @@ class CategoriesScreenScreenshotTest(emulationSpec: DeviceEmulationSpec) {
                             defaultDrawable = null,
                             thumbnailAsset = asset7,
                             text = "Collection 4",
-                        ) {}
+                            onClicked = {},
+                        )
                     ),
                 columnCount = 1,
                 sectionTitle = null,
@@ -214,7 +222,8 @@ class CategoriesScreenScreenshotTest(emulationSpec: DeviceEmulationSpec) {
                             defaultDrawable = null,
                             thumbnailAsset = asset8,
                             text = "Collection 5",
-                        ) {}
+                            onClicked = {},
+                        )
                     ),
                 columnCount = 1,
                 sectionTitle = null,
@@ -226,7 +235,8 @@ class CategoriesScreenScreenshotTest(emulationSpec: DeviceEmulationSpec) {
                             defaultDrawable = null,
                             thumbnailAsset = asset9,
                             text = "Collection 6",
-                        ) {}
+                            onClicked = {},
+                        )
                     ),
                 columnCount = 1,
                 sectionTitle = null,

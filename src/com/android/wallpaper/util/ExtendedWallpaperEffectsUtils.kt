@@ -39,6 +39,7 @@ import com.android.wallpaper.picker.data.Destination
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.data.WallpaperModel.StaticWallpaperModel
+import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity.Companion.DEFAULT_EFFECT_TYPE
 import com.android.wallpaper.picker.preview.ui.util.ContentHandlingUtil
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.util.wallpaperconnection.LiveWallpaperConnectionUtils
@@ -227,7 +228,13 @@ object ExtendedWallpaperEffectsUtils {
         wallpaperConnectionUtils: WallpaperConnectionUtils,
     ) {
         val isExtendedEffect = isExtendedEffectWallpaperModel(wallpaper, context)
-        launchExtendedWallpaperEffects(wallpaper, launcher, isExtendedEffect, context)
+        launchExtendedWallpaperEffects(
+            context = context,
+            wallpaper = wallpaper,
+            launcher = launcher,
+            isExtendedEffect = isExtendedEffect,
+            defaultSelectedEffect = null,
+        )
         if (isExtendedEffect) {
             // Disconnect engine if it's live extended effect wallpaper
             wallpaperConnectionUtils.disconnect(
@@ -245,9 +252,16 @@ object ExtendedWallpaperEffectsUtils {
         launcher: ActivityResultLauncher<Intent>,
         context: Context,
         liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils,
+        defaultSelectedEffect: String? = null,
     ) {
         val isExtendedEffect = isExtendedEffectWallpaperModel(wallpaper, context)
-        launchExtendedWallpaperEffects(wallpaper, launcher, isExtendedEffect, context)
+        launchExtendedWallpaperEffects(
+            context = context,
+            wallpaper = wallpaper,
+            launcher = launcher,
+            isExtendedEffect = isExtendedEffect,
+            defaultSelectedEffect = defaultSelectedEffect,
+        )
         if (isExtendedEffect) {
             // Disconnect engine if it's live extended effect wallpaper
             liveWallpaperConnectionUtils.disconnect(
@@ -261,13 +275,15 @@ object ExtendedWallpaperEffectsUtils {
     }
 
     private fun launchExtendedWallpaperEffects(
+        context: Context,
         wallpaper: WallpaperModel,
         launcher: ActivityResultLauncher<Intent>,
         isExtendedEffect: Boolean,
-        context: Context,
+        defaultSelectedEffect: String? = null,
     ) {
         val extendedWallpaperIntent = getExtendedEffectsHelper(context).getExtendedEffectIntent()
         val extendedWallpaperPackageName = extendedWallpaperIntent.component?.packageName ?: ""
+        defaultSelectedEffect?.let { extendedWallpaperIntent.putExtra(DEFAULT_EFFECT_TYPE, it) }
         if (isExtendedEffect) {
             // Extended effect wallpaper, launch with description
             extendedWallpaperIntent.putExtra(

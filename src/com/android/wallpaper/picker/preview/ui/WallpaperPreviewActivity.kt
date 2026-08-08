@@ -170,6 +170,7 @@ class WallpaperPreviewActivity :
                     // entering and exiting to remove activity transition jank.
                     putBoolean(HIDE_SURFACES_FOR_ENTER_TRANSITION, true)
                     putBoolean(HIDE_SURFACES_FOR_EXIT_TRANSITION, true)
+                    putString(DEFAULT_EFFECT_TYPE, intent.getStringExtra(DEFAULT_EFFECT_TYPE))
                 } else if (
                     wallpaper is WallpaperModel.LiveWallpaperModel &&
                         wallpaper.isNewCreativeWallpaper(this@WallpaperPreviewActivity)
@@ -437,6 +438,7 @@ class WallpaperPreviewActivity :
         const val HIDE_SURFACES_FOR_EXIT_TRANSITION = "hide_surfaces_for_exit_transition"
         const val SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS =
             "should_navigate_to_extended_wallpaper_effects"
+        const val DEFAULT_EFFECT_TYPE = "DEFAULT_EFFECT_TYPE"
         private const val LAUNCH_SETTINGS_ACTIVITY = "launch_settings_activity"
         private const val HIDE_INFO_SHEET = "hide_info_sheet"
 
@@ -452,6 +454,7 @@ class WallpaperPreviewActivity :
             shouldCategoryRefresh: Boolean,
             hideInfoSheet: Boolean,
             shouldNavigateToExtendedWallpaperEffects: Boolean,
+            defaultSelectedEffect: String?,
             @UserEventLogger.SetWallpaperEntryPoint setWallpaperEntryPoint: Int,
             wallpaperLaunchSource: String?,
             showWallpaperSettingsOnLaunch: Boolean,
@@ -479,6 +482,7 @@ class WallpaperPreviewActivity :
                 SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS,
                 shouldNavigateToExtendedWallpaperEffects,
             )
+            intent.putExtra(DEFAULT_EFFECT_TYPE, defaultSelectedEffect)
             intent.putExtra(WALLPAPER_ENTRYPOINT, setWallpaperEntryPoint)
             intent.putExtra(WALLPAPER_LAUNCH_SOURCE, wallpaperLaunchSource)
             intent.putExtra(LAUNCH_SETTINGS_ACTIVITY, showWallpaperSettingsOnLaunch)
@@ -513,6 +517,7 @@ class WallpaperPreviewActivity :
             private var shouldCategoryRefresh: Boolean = false
             private var hideInfoSheet: Boolean = false
             private var shouldNavigateToExtendedWallpaperEffects: Boolean = false
+            private var defaultSelectedEffect: String? = null
             private var wallpaperLaunchSource: String? = null
             private var setWallpaperEntryPoint: Int =
                 StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW
@@ -538,6 +543,10 @@ class WallpaperPreviewActivity :
 
             fun navigateToExtendedEffects(navigate: Boolean) = apply {
                 this.shouldNavigateToExtendedWallpaperEffects = navigate
+            }
+
+            fun defaultEffectType(effectType: String?) = apply {
+                this.defaultSelectedEffect = effectType
             }
 
             fun entryPoint(@UserEventLogger.SetWallpaperEntryPoint entryPoint: Int) = apply {
@@ -571,6 +580,7 @@ class WallpaperPreviewActivity :
                     hideInfoSheet = hideInfoSheet,
                     shouldNavigateToExtendedWallpaperEffects =
                         shouldNavigateToExtendedWallpaperEffects,
+                    defaultSelectedEffect = defaultSelectedEffect,
                     setWallpaperEntryPoint = setWallpaperEntryPoint,
                     wallpaperLaunchSource = wallpaperLaunchSource,
                     showWallpaperSettingsOnLaunch = showWallpaperSettingsOnLaunch,

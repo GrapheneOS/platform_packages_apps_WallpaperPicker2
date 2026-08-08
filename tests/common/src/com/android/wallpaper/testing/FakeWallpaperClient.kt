@@ -59,6 +59,8 @@ class FakeWallpaperClient @Inject constructor() : WallpaperClient {
     private var isPaused = false
     private var deferred = mutableListOf<(suspend () -> Unit)>()
 
+    private val listeners: MutableList<(WallpaperColors?, Int) -> Unit> = mutableListOf()
+
     fun setRecentWallpapers(
         recentWallpapersByDestination: Map<WallpaperDestination, List<LegacyRecentWallpaperModel>>
     ) {
@@ -199,11 +201,11 @@ class FakeWallpaperClient @Inject constructor() : WallpaperClient {
         listener: (WallpaperColors?, Int) -> Unit,
         handler: Handler,
     ) {
-        TODO("Not yet implemented")
+        listeners.add(listener)
     }
 
     override fun removeOnColorsChangedListener(listener: (WallpaperColors?, Int) -> Unit) {
-        TODO("Not yet implemented")
+        listeners.remove(listener)
     }
 
     companion object {
