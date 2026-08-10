@@ -337,6 +337,7 @@ constructor(
                     promotionUtil.getPromotionTileViewModelList().map {
                         it.copy(
                             onClicked = {
+                                it.onClicked?.invoke()
                                 viewModelScope.launch {
                                     it.navigationEvent?.let { event ->
                                         _navigationEvents.emit(event)

@@ -25,6 +25,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.android.customization.picker.icon.shared.model.IconStyle
 import com.android.customization.picker.icon.ui.util.IconStyleViewUtil
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
@@ -83,6 +84,7 @@ object CustomizationPickerBinder2 {
         navigateToWallpaperCollectionScreen:
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
         navigateToExtendedWallpaperEffects: ((defaultSelectedEffect: String?) -> Unit)?,
+        navigateToIconStyle: ((iconStyle: IconStyle) -> Unit),
         clockEditorlauncher: ActivityResultLauncher<Intent>?,
         quickAffordancePickerLauncher: ActivityResultLauncher<Intent>? = null,
         packThemeSuggestedChip: PackThemeSuggestedChip?,
@@ -169,6 +171,7 @@ object CustomizationPickerBinder2 {
             navigateToExtendedWallpaperEffects = navigateToExtendedWallpaperEffects,
             navigateToPackThemeActivity = navigateToPackThemeActivity,
             navigateToIntent = navigateToIntent,
+            navigateToIconStyle = navigateToIconStyle,
             curatedPhotosTimeUtil = curatedPhotosTimeUtil,
             userEventLogger = userEventLogger,
         )

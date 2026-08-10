@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
+import com.android.customization.picker.icon.shared.model.IconStyle
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.Screen
@@ -48,6 +49,7 @@ import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewMo
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2
 import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent
 import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToExtendedWallpaperEffects
+import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToIconStyle
 import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToIntent
 import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToPackTheme
 import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToPreviewScreen
@@ -60,6 +62,10 @@ import com.google.android.material.carousel.CarouselLayoutManager
 import com.google.android.material.carousel.CarouselSnapHelper
 import kotlinx.coroutines.launch
 
+/**
+ * This binder binds the carousel view with the view model. The carousel view can be used as
+ * suggested photos, as well as the promo thumbnails that bring users to the new features.
+ */
 object WallpaperPickerEntryBinder {
 
     private class CustomScrollableCarouselLayoutManager : CarouselLayoutManager() {
@@ -92,6 +98,7 @@ object WallpaperPickerEntryBinder {
         navigateToExtendedWallpaperEffects: ((defaultSelectedEffect: String?) -> Unit)?,
         navigateToPackThemeActivity: (intent: Intent) -> Unit,
         navigateToIntent: ((wallpaperModel: WallpaperModel) -> Unit),
+        navigateToIconStyle: ((iconStyle: IconStyle) -> Unit),
         curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
         userEventLogger: UserEventLogger,
     ) {
@@ -110,6 +117,7 @@ object WallpaperPickerEntryBinder {
             navigateToExtendedWallpaperEffects = navigateToExtendedWallpaperEffects,
             navigateToPackThemeActivity = navigateToPackThemeActivity,
             navigateToIntent = navigateToIntent,
+            navigateToIconStyle = navigateToIconStyle,
         )
 
         val shouldShowDesktopUi = BaseFlags.get(view.context).shouldShowDesktopUi(view.context)
@@ -242,6 +250,7 @@ object WallpaperPickerEntryBinder {
         navigateToExtendedWallpaperEffects: ((defaultSelectedEffect: String?) -> Unit)?,
         navigateToPackThemeActivity: (intent: Intent) -> Unit,
         navigateToIntent: ((wallpaperModel: WallpaperModel) -> Unit),
+        navigateToIconStyle: ((iconStyle: IconStyle) -> Unit),
     ) {
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -270,6 +279,9 @@ object WallpaperPickerEntryBinder {
                         }
                         is NavigateToIntent -> {
                             navigateToIntent.invoke(navigationEvent.wallpaperModel)
+                        }
+                        is NavigateToIconStyle -> {
+                            navigateToIconStyle.invoke(navigationEvent.iconStyle)
                         }
                     }
                 }
