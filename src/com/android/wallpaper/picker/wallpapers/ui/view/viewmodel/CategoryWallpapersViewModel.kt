@@ -333,6 +333,7 @@ constructor(
             if (isWifi) NETWORK_PREFERENCE_WIFI_ONLY else NETWORK_PREFERENCE_CELLULAR_OK
     }
 
+    /** Handles wallpaper tile selection for the desktop streamlined experience. */
     private fun selectWallpaper(wallpaperModel: WallpaperModel) {
         viewModelScope.launch {
             persistentWallpaperModelRepository.setWallpaperModel(wallpaperModel)
@@ -341,7 +342,9 @@ constructor(
                     directSetWallpaperUtils.shouldDirectSet(wallpaperModel) &&
                     !wallpaperAppliedStatusChecker.isApplied(wallpaperModel)
             ) {
-                _isWallpaperApplying.value = true
+                // Setting a static image wallpaper takes time. We should show a state indicating
+                // setting in progress.
+                _isWallpaperApplying.value = wallpaperModel is WallpaperModel.StaticWallpaperModel
                 try {
                     val success = categoryWallpapersInteractor.setWallpaperDirectly(wallpaperModel)
                     if (success) {

@@ -113,6 +113,7 @@ import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpap
 import com.android.wallpaper.picker.wallpapers.ui.view.viewmodel.CategoryWallpapersItemViewModel
 import com.android.wallpaper.util.ResourceUtils
 import com.android.wallpaper.util.SizeCalculator
+import com.bumptech.glide.Glide
 import kotlinx.coroutines.launch
 
 /** Scale factor used to calculate the height of template tiles */
@@ -661,11 +662,20 @@ fun AssetImageView(
                 }
             },
             update = { imageView ->
+                val currentAssetTag = thumbnail.thumbnailAsset
+                // Skip redundant image loads on recomposition if the thumbnail asset hasn't
+                // changed.
+                if (imageView.tag == currentAssetTag) return@AndroidView
+                imageView.tag = currentAssetTag
                 thumbnail.thumbnailAsset.loadDrawable(
                     context,
                     imageView,
                     ResourceUtils.getColorAttr(context, android.R.attr.colorSecondary),
                 )
+            },
+            onRelease = { imageView ->
+                imageView.tag = null
+                Glide.with(context.applicationContext).clear(imageView)
             },
             modifier = Modifier.fillMaxSize(),
         )
