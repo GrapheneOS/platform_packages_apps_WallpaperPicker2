@@ -528,11 +528,7 @@ fun PhotosSection(
 
         if (!section.isSuggestedPhotoCarouselVisible) {
             // "Choose a photo" button centered
-            Box(
-                modifier =
-                    Modifier.fillMaxWidth().height(dimensionResource(R.dimen.curated_photo_height)),
-                contentAlignment = Alignment.Center,
-            ) {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Button(
                     onClick = { section.onSectionClicked?.invoke() },
                     colors =
