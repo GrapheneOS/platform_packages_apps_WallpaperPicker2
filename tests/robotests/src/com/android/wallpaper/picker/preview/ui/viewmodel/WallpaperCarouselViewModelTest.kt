@@ -28,9 +28,11 @@ import com.android.wallpaper.picker.customization.data.content.PromotionUtil
 import com.android.wallpaper.picker.customization.data.content.WallpaperClient
 import com.android.wallpaper.picker.customization.data.repository.WallpaperRepository
 import com.android.wallpaper.picker.customization.domain.interactor.WallpaperInteractor
+import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent
 import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToIntent
 import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToPreviewScreen
 import com.android.wallpaper.picker.customization.ui.viewmodel.WallpaperCarouselViewModel
+import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.category.CategoryModel
 import com.android.wallpaper.picker.data.category.CollectionCategoryData
 import com.android.wallpaper.picker.data.category.CommonCategoryData
@@ -191,27 +193,35 @@ class WallpaperCarouselViewModelTest {
     @Test
     fun wallpaperCarouselPromotionItems_whenCreativesAtLeastMinimum_returnsPromotionItems() =
         runTest {
+            val model1 = WallpaperModelTestUtils.getStaticWallpaperModel("workshop_1", "workshop")
+            val model2 = WallpaperModelTestUtils.getStaticWallpaperModel("cinematic_1", "cinematic")
+            val model3 = WallpaperModelTestUtils.getStaticWallpaperModel("emoji_1", "emoji")
+            val intentCategory1 = createIntentCategory("Workshop", "workshop_wallpapers", 1, model1)
+            val intentCategory2 =
+                createIntentCategory("Cinematic", "cinematic_wallpapers", 2, model2)
+            val intentCategory3 = createIntentCategory("Emoji", "emoji_wallpapers", 3, model3)
+
             creativeCategoryInteractor.setCreativeCategories(
-                FakeCreativeWallpaperInteractor.dataListMinimumOrMore
+                listOf(intentCategory1, intentCategory2, intentCategory3)
             )
             val tileViewModels =
                 collectLastValue<List<TileViewModel>>(underTest.wallpaperCarouselPromotionItems)
                     .invoke()
             assertThat(tileViewModels).isNotEmpty()
-            assertThat(tileViewModels?.get(0)?.text)
-                .isEqualTo(
-                    FakeCreativeWallpaperInteractor.dataListMinimumOrMore
-                        .get(0)
-                        .commonCategoryData
-                        .title
-                )
+            assertThat(tileViewModels?.size).isEqualTo(3)
+            assertThat(tileViewModels?.get(0)?.text).isEqualTo("Workshop")
+            assertThat(tileViewModels?.get(1)?.text).isEqualTo("Cinematic")
+            assertThat(tileViewModels?.get(2)?.text).isEqualTo("Emoji")
         }
 
     @Test
     fun wallpaperCarouselPromotionItems_whenLessThanMinimum_returnsEmptyList() = runTest {
-        creativeCategoryInteractor.setCreativeCategories(
-            FakeCreativeWallpaperInteractor.dataListLessThanMinimum
-        )
+        val model1 = WallpaperModelTestUtils.getStaticWallpaperModel("workshop_1", "workshop")
+        val model2 = WallpaperModelTestUtils.getStaticWallpaperModel("cinematic_1", "cinematic")
+        val intentCategory1 = createIntentCategory("Workshop", "workshop_wallpapers", 1, model1)
+        val intentCategory2 = createIntentCategory("Cinematic", "cinematic_wallpapers", 2, model2)
+
+        creativeCategoryInteractor.setCreativeCategories(listOf(intentCategory1, intentCategory2))
         val tileViewModels =
             collectLastValue<List<TileViewModel>>(underTest.wallpaperCarouselPromotionItems)
                 .invoke()
@@ -219,82 +229,287 @@ class WallpaperCarouselViewModelTest {
     }
 
     @Test
-    fun wallpaperCarouselPromotionItems_splitsCreativePromotionTiles_intentTilesFirstAndOtherTilesLast() =
-        runTest {
-            val testModel =
-                WallpaperModelTestUtils.getStaticWallpaperModel(
-                    wallpaperId = "workshop_1",
-                    collectionId = "workshop",
-                )
-            val intentCategory =
-                CategoryModel(
-                    commonCategoryData = CommonCategoryData("Workshop", "workshop_wallpapers", 1),
-                    collectionCategoryData =
-                        CollectionCategoryData(
-                            wallpaperModels = mutableListOf(testModel),
-                            thumbAsset = null,
-                            featuredThumbnailIndex = 0,
-                            isSingleWallpaperCategory = false,
-                            showWallpaperSettingsOnOpen = true,
-                        ),
-                )
-            val regularCategory =
-                CategoryModel(
-                    commonCategoryData = CommonCategoryData("Emoji", "emoji_wallpapers", 2),
-                    collectionCategoryData = null,
-                )
-            val regularCategory2 =
-                CategoryModel(
-                    commonCategoryData = CommonCategoryData("A.I.", "ai_wallpapers", 3),
-                    collectionCategoryData = null,
-                )
-
-            creativeCategoryInteractor.setCreativeCategories(
-                listOf(regularCategory, intentCategory, regularCategory2)
+    fun wallpaperCarouselPromotionItems_filtersOutNonIntentCreatives() = runTest {
+        val model1 = WallpaperModelTestUtils.getStaticWallpaperModel("workshop_1", "workshop")
+        val model2 = WallpaperModelTestUtils.getStaticWallpaperModel("cinematic_1", "cinematic")
+        val model3 = WallpaperModelTestUtils.getStaticWallpaperModel("emoji_1", "emoji")
+        val intentCategory1 = createIntentCategory("Workshop", "workshop_wallpapers", 1, model1)
+        val intentCategory2 = createIntentCategory("Cinematic", "cinematic_wallpapers", 2, model2)
+        val intentCategory3 = createIntentCategory("Emoji", "emoji_wallpapers", 3, model3)
+        val regularCategory =
+            CategoryModel(
+                commonCategoryData = CommonCategoryData("A.I.", "ai_wallpapers", 4),
+                collectionCategoryData = null,
             )
+
+        creativeCategoryInteractor.setCreativeCategories(
+            listOf(regularCategory, intentCategory1, intentCategory2, intentCategory3)
+        )
+
+        val tileViewModels =
+            collectLastValue<List<TileViewModel>>(underTest.wallpaperCarouselPromotionItems)
+                .invoke()
+        assertThat(tileViewModels?.map { it.text })
+            .containsExactly("Workshop", "Cinematic", "Emoji")
+            .inOrder()
+    }
+
+    @Test
+    fun wallpaperCarouselPromotionItems_orderWithPackThemeAndPromotionUtil() = runTest {
+        val model1 = WallpaperModelTestUtils.getStaticWallpaperModel("workshop_1", "workshop")
+        val intentCategory1 = createIntentCategory("Workshop", "workshop_wallpapers", 1, model1)
+        creativeCategoryInteractor.setCreativeCategories(listOf(intentCategory1))
+
+        val packThemeTile =
+            TileViewModel(defaultDrawable = null, thumbnailAsset = null, text = "Pack Theme")
+        val customPromotionTile =
+            TileViewModel(defaultDrawable = null, thumbnailAsset = null, text = "Custom Promotion")
+
+        val fakePromotionUtil =
+            object : PromotionUtil {
+                override fun getPromotionTileViewModelList(): List<TileViewModel> {
+                    return listOf(customPromotionTile)
+                }
+
+                override fun getPackThemePromotionTile(onTileClicked: () -> Unit): TileViewModel {
+                    return packThemeTile.copy(onClicked = onTileClicked)
+                }
+            }
+
+        val fakePackThemeInteractor =
+            object : PackThemeInteractor {
+                override val packThemeData =
+                    kotlinx.coroutines.flow.flowOf(
+                        com.android.customization.packtheme.data.PackThemeData(
+                            launchingPackageName = "com.test.packtheme",
+                            launchingDetailActivityClass = "com.test.packtheme.DetailActivity",
+                        )
+                    )
+
+                override fun refetchPackTheme() {}
+
+                override val noAppErrorMessage = ""
+            }
+        val customPackThemeViewModel = PackThemeViewModel(context, fakePackThemeInteractor)
+
+        underTest =
+            WallpaperCarouselViewModel(
+                context = context,
+                packThemeViewModel = customPackThemeViewModel,
+                curatedPhotosInteractor = curatedPhotosInteractor,
+                creativeCategoryInteractor = creativeCategoryInteractor,
+                onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
+                viewModelScope = testScope,
+                wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
+                wallpaperInteractor = wallpaperInteractor,
+                directSetWallpaperUtils = directSetWallpaperUtils,
+                promotionUtil = fakePromotionUtil,
+            )
+
+        val tileViewModels =
+            collectLastValue<List<TileViewModel>>(underTest.wallpaperCarouselPromotionItems)
+                .invoke()
+        assertThat(tileViewModels?.map { it.text })
+            .containsExactly("Workshop", "Pack Theme", "Custom Promotion")
+            .inOrder()
+    }
+
+    @Test
+    fun wallpaperCarouselPromotionItems_packThemeTileClicked_triggersNavigateToPackTheme() =
+        runTest {
+            val model1 = WallpaperModelTestUtils.getStaticWallpaperModel("workshop_1", "workshop")
+            val intentCategory1 = createIntentCategory("Workshop", "workshop_wallpapers", 1, model1)
+            val intentCategory2 =
+                createIntentCategory("Cinematic", "cinematic_wallpapers", 2, model1)
+            creativeCategoryInteractor.setCreativeCategories(
+                listOf(intentCategory1, intentCategory2)
+            )
+
+            var packThemeTileClicked = false
+            val fakePromotionUtil =
+                object : PromotionUtil {
+                    override fun getPromotionTileViewModelList(): List<TileViewModel> = emptyList()
+
+                    override fun getPackThemePromotionTile(
+                        onTileClicked: () -> Unit
+                    ): TileViewModel {
+                        return TileViewModel(
+                            defaultDrawable = null,
+                            thumbnailAsset = null,
+                            text = "Pack Theme",
+                            onClicked = {
+                                packThemeTileClicked = true
+                                onTileClicked()
+                            },
+                        )
+                    }
+                }
+
+            val fakePackThemeInteractor =
+                object : PackThemeInteractor {
+                    override val packThemeData =
+                        kotlinx.coroutines.flow.flowOf(
+                            com.android.customization.packtheme.data.PackThemeData(
+                                launchingPackageName = "com.test.packtheme",
+                                launchingDetailActivityClass = "com.test.packtheme.DetailActivity",
+                            )
+                        )
+
+                    override fun refetchPackTheme() {}
+
+                    override val noAppErrorMessage = ""
+                }
+            val customPackThemeViewModel = PackThemeViewModel(context, fakePackThemeInteractor)
+
+            underTest =
+                WallpaperCarouselViewModel(
+                    context = context,
+                    packThemeViewModel = customPackThemeViewModel,
+                    curatedPhotosInteractor = curatedPhotosInteractor,
+                    creativeCategoryInteractor = creativeCategoryInteractor,
+                    onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
+                    viewModelScope = testScope,
+                    wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
+                    wallpaperInteractor = wallpaperInteractor,
+                    directSetWallpaperUtils = directSetWallpaperUtils,
+                    promotionUtil = fakePromotionUtil,
+                )
 
             val tileViewModels =
                 collectLastValue<List<TileViewModel>>(underTest.wallpaperCarouselPromotionItems)
                     .invoke()
-            assertThat(tileViewModels).isNotNull()
-            // Intent tile comes first
-            assertThat(tileViewModels?.first()?.text).isEqualTo("Workshop")
-            // Other tiles come last
-            assertThat(tileViewModels?.last()?.text).isEqualTo("A.I.")
+            val navigationEvent = collectLastValue(underTest.navigationEvents)
+
+            val packThemeItem = tileViewModels?.find { it.text == "Pack Theme" }
+            assertThat(packThemeItem).isNotNull()
+
+            packThemeItem?.onClicked?.invoke()
+            flushAllTasks()
+
+            assertThat(packThemeTileClicked).isTrue()
+            assertThat(navigationEvent())
+                .isInstanceOf(NavigationEvent.NavigateToPackTheme::class.java)
+        }
+
+    @Test
+    fun wallpaperCarouselPromotionItems_promotionUtilTileClicked_triggersNavigationEvent() =
+        runTest {
+            val model1 = WallpaperModelTestUtils.getStaticWallpaperModel("workshop_1", "workshop")
+            val model2 = WallpaperModelTestUtils.getStaticWallpaperModel("cinematic_1", "cinematic")
+            val intentCategory1 = createIntentCategory("Workshop", "workshop_wallpapers", 1, model1)
+            val intentCategory2 =
+                createIntentCategory("Cinematic", "cinematic_wallpapers", 2, model2)
+            creativeCategoryInteractor.setCreativeCategories(
+                listOf(intentCategory1, intentCategory2)
+            )
+
+            var promotionTileClicked = false
+            val expectedEvent = NavigationEvent.NavigateToExtendedWallpaperEffects()
+            val customPromotionTile =
+                TileViewModel(
+                    defaultDrawable = null,
+                    thumbnailAsset = null,
+                    text = "Custom Promotion",
+                    onClicked = { promotionTileClicked = true },
+                    navigationEvent = expectedEvent,
+                )
+
+            val fakePromotionUtil =
+                object : PromotionUtil {
+                    override fun getPromotionTileViewModelList(): List<TileViewModel> {
+                        return listOf(customPromotionTile)
+                    }
+
+                    override fun getPackThemePromotionTile(
+                        onTileClicked: () -> Unit
+                    ): TileViewModel? = null
+                }
+
+            underTest =
+                WallpaperCarouselViewModel(
+                    context = context,
+                    packThemeViewModel = packThemeViewModel,
+                    curatedPhotosInteractor = curatedPhotosInteractor,
+                    creativeCategoryInteractor = creativeCategoryInteractor,
+                    onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
+                    viewModelScope = testScope,
+                    wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
+                    wallpaperInteractor = wallpaperInteractor,
+                    directSetWallpaperUtils = directSetWallpaperUtils,
+                    promotionUtil = fakePromotionUtil,
+                )
+
+            val tileViewModels =
+                collectLastValue<List<TileViewModel>>(underTest.wallpaperCarouselPromotionItems)
+                    .invoke()
+            val navigationEvent = collectLastValue(underTest.navigationEvents)
+
+            val promotionItem = tileViewModels?.find { it.text == "Custom Promotion" }
+            assertThat(promotionItem).isNotNull()
+
+            promotionItem?.onClicked?.invoke()
+            flushAllTasks()
+
+            assertThat(promotionTileClicked).isTrue()
+            assertThat(navigationEvent()).isEqualTo(expectedEvent)
         }
 
     @Test
     fun wallpaperCarouselPromotionItems_intentTileClicked_triggersNavigateToIntent() = runTest {
-        val testModel =
+        val model1 =
             WallpaperModelTestUtils.getStaticWallpaperModel(
                 wallpaperId = "workshop_1",
                 collectionId = "workshop",
             )
-        val intentCategory =
+        val model2 =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "cinematic_1",
+                collectionId = "cinematic",
+            )
+        val model3 =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "emoji_1",
+                collectionId = "emoji",
+            )
+        val intentCategory1 =
             CategoryModel(
                 commonCategoryData = CommonCategoryData("Workshop", "workshop_wallpapers", 1),
                 collectionCategoryData =
                     CollectionCategoryData(
-                        wallpaperModels = mutableListOf(testModel),
+                        wallpaperModels = mutableListOf(model1),
                         thumbAsset = null,
                         featuredThumbnailIndex = 0,
                         isSingleWallpaperCategory = false,
                         showWallpaperSettingsOnOpen = true,
                     ),
             )
-        val regularCategory =
+        val intentCategory2 =
             CategoryModel(
-                commonCategoryData = CommonCategoryData("Emoji", "emoji_wallpapers", 2),
-                collectionCategoryData = null,
+                commonCategoryData = CommonCategoryData("Cinematic", "cinematic_wallpapers", 2),
+                collectionCategoryData =
+                    CollectionCategoryData(
+                        wallpaperModels = mutableListOf(model2),
+                        thumbAsset = null,
+                        featuredThumbnailIndex = 0,
+                        isSingleWallpaperCategory = false,
+                        showWallpaperSettingsOnOpen = true,
+                    ),
             )
-        val regularCategory2 =
+        val intentCategory3 =
             CategoryModel(
-                commonCategoryData = CommonCategoryData("A.I.", "ai_wallpapers", 3),
-                collectionCategoryData = null,
+                commonCategoryData = CommonCategoryData("Emoji", "emoji_wallpapers", 3),
+                collectionCategoryData =
+                    CollectionCategoryData(
+                        wallpaperModels = mutableListOf(model3),
+                        thumbAsset = null,
+                        featuredThumbnailIndex = 0,
+                        isSingleWallpaperCategory = false,
+                        showWallpaperSettingsOnOpen = true,
+                    ),
             )
 
         creativeCategoryInteractor.setCreativeCategories(
-            listOf(intentCategory, regularCategory, regularCategory2)
+            listOf(intentCategory1, intentCategory2, intentCategory3)
         )
 
         val tileViewModels =
@@ -308,7 +523,7 @@ class WallpaperCarouselViewModelTest {
         intentTile?.onClicked?.invoke()
         flushAllTasks()
 
-        assertThat(navigationEvent()).isEqualTo(NavigateToIntent(testModel))
+        assertThat(navigationEvent()).isEqualTo(NavigateToIntent(model1))
     }
 
     @Test
@@ -481,6 +696,25 @@ class WallpaperCarouselViewModelTest {
         assertThat(navigationEvent()).isInstanceOf(NavigateToPreviewScreen::class.java)
 
         job.cancel()
+    }
+
+    private fun createIntentCategory(
+        title: String,
+        collectionId: String,
+        priority: Int,
+        wallpaperModel: WallpaperModel,
+    ): CategoryModel {
+        return CategoryModel(
+            commonCategoryData = CommonCategoryData(title, collectionId, priority),
+            collectionCategoryData =
+                CollectionCategoryData(
+                    wallpaperModels = mutableListOf(wallpaperModel),
+                    thumbAsset = null,
+                    featuredThumbnailIndex = 0,
+                    isSingleWallpaperCategory = false,
+                    showWallpaperSettingsOnOpen = true,
+                ),
+        )
     }
 
     private fun TestScope.flushAllTasks() {
