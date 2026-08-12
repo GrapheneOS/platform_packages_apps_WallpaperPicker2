@@ -74,6 +74,8 @@ interface UserEventLogger {
     /** Log when curated photos are fetched in carousel */
     fun logCuratedPhotosFetched(timeElapsedMillis: Long, status: Status)
 
+    fun logPromoCarouselTileClick(featureId: String)
+
     /** Map a [CustomizationOption] to a picker screen. */
     @CustomizationPickerScreen
     fun transformCustomizationOptionToScreenForLogging(

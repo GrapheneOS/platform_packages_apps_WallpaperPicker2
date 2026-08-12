@@ -69,4 +69,6 @@ open class NoOpUserEventLogger : UserEventLogger {
     override fun logCuratedPhotosRendered(timeElapsedMillis: Long, userPhoto: Boolean) {}
 
     override fun logCuratedPhotosFetched(timeElapsedMillis: Long, status: Status) {}
+
+    override fun logPromoCarouselTileClick(featureId: String) {}
 }
