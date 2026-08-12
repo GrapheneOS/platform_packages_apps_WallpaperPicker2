@@ -17,7 +17,9 @@
 package com.android.wallpaper.picker.preview.ui.view
 
 import android.net.Uri
+import android.view.ContextThemeWrapper
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -231,16 +233,31 @@ fun CreativeEffectContent(
 @Composable
 private fun ComposeSliceView(sliceUri: Uri, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val isDarkTheme = isSystemInDarkTheme()
 
-    val sliceView = remember {
-        SliceView(context).apply {
-            mode = SliceView.MODE_LARGE
-            isScrollable = false
+    // Wrap the context in a theme that forces correct text primary/secondary colors
+    val themedContext =
+        remember(isDarkTheme) {
+            ContextThemeWrapper(
+                context,
+                if (isDarkTheme) {
+                    com.google.android.material.R.style.Theme_Material3_Dark
+                } else {
+                    com.google.android.material.R.style.Theme_Material3_Light
+                },
+            )
         }
-    }
 
-    DisposableEffect(sliceUri) {
-        val liveData = SliceLiveData.fromUri(context, sliceUri)
+    val sliceView =
+        remember(themedContext) {
+            SliceView(themedContext).apply {
+                mode = SliceView.MODE_LARGE
+                isScrollable = false
+            }
+        }
+
+    DisposableEffect(sliceUri, sliceView) {
+        val liveData = SliceLiveData.fromUri(themedContext, sliceUri)
         liveData.observeForever(sliceView)
         onDispose { liveData.removeObserver(sliceView) }
     }
