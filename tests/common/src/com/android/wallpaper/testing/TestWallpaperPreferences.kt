@@ -89,6 +89,11 @@ open class TestWallpaperPreferences @Inject constructor() : WallpaperPreferences
     private var hasHomepagePreviewTooltipBeenShown = false
     private var hasFullPreviewTooltipBeenShown = false
 
+    private var iconsNewLabelVersion = 0
+    private var clockNewLabelVersion = 0
+    private var colorsNewLabelVersion = 0
+    private var packThemeNewLabelVersion = 0
+
     init {
         wallpaperPresentationMode = WallpaperPreferences.PRESENTATION_MODE_STATIC
         homeScreenAttributions = mutableListOf<String?>("Android wallpaper")
@@ -518,6 +523,38 @@ open class TestWallpaperPreferences @Inject constructor() : WallpaperPreferences
 
     override fun getHasFullPreviewTooltipBeenShown(): Boolean {
         return hasFullPreviewTooltipBeenShown
+    }
+
+    override fun setIconsNewLabelVersion(version: Int) {
+        this.iconsNewLabelVersion = version
+    }
+
+    override fun getIconsNewLabelVersion(): Int {
+        return iconsNewLabelVersion
+    }
+
+    override fun setClockNewLabelVersion(version: Int) {
+        this.clockNewLabelVersion = version
+    }
+
+    override fun getClockNewLabelVersion(): Int {
+        return clockNewLabelVersion
+    }
+
+    override fun setColorsNewLabelVersion(version: Int) {
+        this.colorsNewLabelVersion = version
+    }
+
+    override fun getColorsNewLabelVersion(): Int {
+        return colorsNewLabelVersion
+    }
+
+    override fun setPackThemeNewLabelVersion(version: Int) {
+        this.packThemeNewLabelVersion = version
+    }
+
+    override fun getPackThemeNewLabelVersion(): Int {
+        return packThemeNewLabelVersion
     }
 
     override suspend fun updateRecentsFromSystem(which: Int) {

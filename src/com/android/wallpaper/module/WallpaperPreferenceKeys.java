@@ -84,5 +84,9 @@ public class WallpaperPreferenceKeys {
         String KEY_PREVIEW_WALLPAPER_COLOR_ID = "preview_wallpaper_color_id";
         String KEY_HOME_WALLPAPER_EFFECTS = "home_wallpaper_effects";
         String KEY_LOCK_WALLPAPER_EFFECTS = "lock_wallpaper_effects";
+        String KEY_ICONS_NEW_LABEL_VERSION = "icons_new_label_version";
+        String KEY_CLOCK_NEW_LABEL_VERSION = "clock_new_label_version";
+        String KEY_COLORS_NEW_LABEL_VERSION = "colors_new_label_version";
+        String KEY_PACK_THEME_NEW_LABEL_VERSION = "pack_theme_new_label_version";
     }
 }
