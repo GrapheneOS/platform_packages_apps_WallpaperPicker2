@@ -48,6 +48,7 @@ import com.android.wallpaper.picker.customization.ui.view.listener.WallpaperTitl
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2
 import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent
+import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToClockEditor
 import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToExtendedWallpaperEffects
 import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToIconStyle
 import com.android.wallpaper.picker.customization.ui.viewmodel.NavigationEvent.NavigateToIntent
@@ -98,7 +99,8 @@ object WallpaperPickerEntryBinder {
         navigateToExtendedWallpaperEffects: ((defaultSelectedEffect: String?) -> Unit)?,
         navigateToPackThemeActivity: (intent: Intent) -> Unit,
         navigateToIntent: ((wallpaperModel: WallpaperModel) -> Unit),
-        navigateToIconStyle: ((iconStyle: IconStyle) -> Unit),
+        navigateToIconStyle: (iconStyle: IconStyle) -> Unit,
+        navigateToClockEditor: (intent: Intent) -> Unit,
         curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
         userEventLogger: UserEventLogger,
     ) {
@@ -118,6 +120,7 @@ object WallpaperPickerEntryBinder {
             navigateToPackThemeActivity = navigateToPackThemeActivity,
             navigateToIntent = navigateToIntent,
             navigateToIconStyle = navigateToIconStyle,
+            navigateToClockEditor = navigateToClockEditor,
         )
 
         val shouldShowDesktopUi = BaseFlags.get(view.context).shouldShowDesktopUi(view.context)
@@ -250,7 +253,8 @@ object WallpaperPickerEntryBinder {
         navigateToExtendedWallpaperEffects: ((defaultSelectedEffect: String?) -> Unit)?,
         navigateToPackThemeActivity: (intent: Intent) -> Unit,
         navigateToIntent: ((wallpaperModel: WallpaperModel) -> Unit),
-        navigateToIconStyle: ((iconStyle: IconStyle) -> Unit),
+        navigateToIconStyle: (iconStyle: IconStyle) -> Unit,
+        navigateToClockEditor: (intent: Intent) -> Unit,
     ) {
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -282,6 +286,9 @@ object WallpaperPickerEntryBinder {
                         }
                         is NavigateToIconStyle -> {
                             navigateToIconStyle.invoke(navigationEvent.iconStyle)
+                        }
+                        is NavigateToClockEditor -> {
+                            navigateToClockEditor.invoke(navigationEvent.intent)
                         }
                     }
                 }
