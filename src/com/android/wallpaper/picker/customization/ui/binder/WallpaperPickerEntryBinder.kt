@@ -96,9 +96,10 @@ object WallpaperPickerEntryBinder {
             ((wallpaperModel: WallpaperModel, setWallpaperEntryPoint: Int) -> Unit)?,
         navigateToWallpaperCollectionScreen:
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
-        navigateToExtendedWallpaperEffects: ((defaultSelectedEffect: String?) -> Unit)?,
+        navigateToExtendedWallpaperEffects:
+            ((defaultSelectedEffect: String?, setWallpaperEntryPoint: Int) -> Unit)?,
         navigateToPackThemeActivity: (intent: Intent) -> Unit,
-        navigateToIntent: ((wallpaperModel: WallpaperModel) -> Unit),
+        navigateToIntent: ((wallpaperModel: WallpaperModel, setWallpaperEntryPoint: Int) -> Unit),
         navigateToIconStyle: (iconStyle: IconStyle) -> Unit,
         navigateToClockEditor: (intent: Intent) -> Unit,
         curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
@@ -261,9 +262,10 @@ object WallpaperPickerEntryBinder {
             ((wallpaperModel: WallpaperModel, setWallpaperEntryPoint: Int) -> Unit)?,
         navigateToWallpaperCollectionScreen:
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
-        navigateToExtendedWallpaperEffects: ((defaultSelectedEffect: String?) -> Unit)?,
+        navigateToExtendedWallpaperEffects:
+            ((defaultSelectedEffect: String?, setWallpaperEntryPoint: Int) -> Unit)?,
         navigateToPackThemeActivity: (intent: Intent) -> Unit,
-        navigateToIntent: ((wallpaperModel: WallpaperModel) -> Unit),
+        navigateToIntent: ((wallpaperModel: WallpaperModel, setWallpaperEntryPoint: Int) -> Unit),
         navigateToIconStyle: (iconStyle: IconStyle) -> Unit,
         navigateToClockEditor: (intent: Intent) -> Unit,
     ) {
@@ -286,14 +288,18 @@ object WallpaperPickerEntryBinder {
                         }
                         is NavigateToExtendedWallpaperEffects -> {
                             navigateToExtendedWallpaperEffects?.invoke(
-                                navigationEvent.defaultSelectedEffect
+                                navigationEvent.defaultSelectedEffect,
+                                navigationEvent.setWallpaperEntryPoint,
                             )
                         }
                         is NavigateToPackTheme -> {
                             navigateToPackThemeActivity.invoke(navigationEvent.intent)
                         }
                         is NavigateToIntent -> {
-                            navigateToIntent.invoke(navigationEvent.wallpaperModel)
+                            navigateToIntent.invoke(
+                                navigationEvent.wallpaperModel,
+                                navigationEvent.setWallpaperEntryPoint,
+                            )
                         }
                         is NavigateToIconStyle -> {
                             navigateToIconStyle.invoke(navigationEvent.iconStyle)

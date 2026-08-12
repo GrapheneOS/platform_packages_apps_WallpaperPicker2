@@ -18,6 +18,7 @@ package com.android.wallpaper.picker.customization.ui.viewmodel
 
 import android.content.Intent
 import com.android.customization.picker.icon.shared.model.IconStyle
+import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.customization.shared.model.CategoryType
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.category.CategoryModel
@@ -34,12 +35,17 @@ sealed class NavigationEvent {
         val categoryType: CategoryType,
     ) : NavigationEvent()
 
-    data class NavigateToExtendedWallpaperEffects(val defaultSelectedEffect: String? = null) :
-        NavigationEvent()
+    data class NavigateToExtendedWallpaperEffects(
+        val defaultSelectedEffect: String?,
+        @UserEventLogger.SetWallpaperEntryPoint val setWallpaperEntryPoint: Int,
+    ) : NavigationEvent()
 
     data class NavigateToPackTheme(val intent: Intent) : NavigationEvent()
 
-    data class NavigateToIntent(val wallpaperModel: WallpaperModel) : NavigationEvent()
+    data class NavigateToIntent(
+        val wallpaperModel: WallpaperModel,
+        @UserEventLogger.SetWallpaperEntryPoint val setWallpaperEntryPoint: Int,
+    ) : NavigationEvent()
 
     data class NavigateToIconStyle(val iconStyle: IconStyle) : NavigationEvent()
 
