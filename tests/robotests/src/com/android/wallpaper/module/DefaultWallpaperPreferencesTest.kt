@@ -201,4 +201,57 @@ class DefaultWallpaperPreferencesTest {
             .isEqualTo(null)
         assertThat(noBackupPref.getInt(NoBackupKeys.KEY_LOCK_WALLPAPER_MANAGER_ID, 0)).isEqualTo(2)
     }
+
+    @Test
+    fun setIconsNewLabelVersion_versionShouldBeSavedToPreferences() {
+        wallpaperPreferences.setIconsNewLabelVersion(1)
+
+        val noBackupPref =
+            (ApplicationProvider.getApplicationContext() as Context).getSharedPreferences(
+                DefaultWallpaperPreferences.NO_BACKUP_PREFS_NAME,
+                Context.MODE_PRIVATE,
+            )
+        assertThat(noBackupPref.getInt(NoBackupKeys.KEY_ICONS_NEW_LABEL_VERSION, 0)).isEqualTo(1)
+        assertThat(wallpaperPreferences.getIconsNewLabelVersion()).isEqualTo(1)
+    }
+
+    @Test
+    fun setClockNewLabelVersion_versionShouldBeSavedToPreferences() {
+        wallpaperPreferences.setClockNewLabelVersion(2)
+
+        val noBackupPref =
+            (ApplicationProvider.getApplicationContext() as Context).getSharedPreferences(
+                DefaultWallpaperPreferences.NO_BACKUP_PREFS_NAME,
+                Context.MODE_PRIVATE,
+            )
+        assertThat(noBackupPref.getInt(NoBackupKeys.KEY_CLOCK_NEW_LABEL_VERSION, 0)).isEqualTo(2)
+        assertThat(wallpaperPreferences.getClockNewLabelVersion()).isEqualTo(2)
+    }
+
+    @Test
+    fun setColorsNewLabelVersion_versionShouldBeSavedToPreferences() {
+        wallpaperPreferences.setColorsNewLabelVersion(3)
+
+        val noBackupPref =
+            (ApplicationProvider.getApplicationContext() as Context).getSharedPreferences(
+                DefaultWallpaperPreferences.NO_BACKUP_PREFS_NAME,
+                Context.MODE_PRIVATE,
+            )
+        assertThat(noBackupPref.getInt(NoBackupKeys.KEY_COLORS_NEW_LABEL_VERSION, 0)).isEqualTo(3)
+        assertThat(wallpaperPreferences.getColorsNewLabelVersion()).isEqualTo(3)
+    }
+
+    @Test
+    fun setPackThemeNewLabelVersion_versionShouldBeSavedToPreferences() {
+        wallpaperPreferences.setPackThemeNewLabelVersion(4)
+
+        val noBackupPref =
+            (ApplicationProvider.getApplicationContext() as Context).getSharedPreferences(
+                DefaultWallpaperPreferences.NO_BACKUP_PREFS_NAME,
+                Context.MODE_PRIVATE,
+            )
+        assertThat(noBackupPref.getInt(NoBackupKeys.KEY_PACK_THEME_NEW_LABEL_VERSION, 0))
+            .isEqualTo(4)
+        assertThat(wallpaperPreferences.getPackThemeNewLabelVersion()).isEqualTo(4)
+    }
 }

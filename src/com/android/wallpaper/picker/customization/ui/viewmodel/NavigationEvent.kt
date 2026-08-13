@@ -42,4 +42,6 @@ sealed class NavigationEvent {
     data class NavigateToIntent(val wallpaperModel: WallpaperModel) : NavigationEvent()
 
     data class NavigateToIconStyle(val iconStyle: IconStyle) : NavigationEvent()
+
+    data class NavigateToClockEditor(val intent: Intent) : NavigationEvent()
 }

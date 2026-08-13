@@ -49,4 +49,6 @@ interface ClockStyleViewUtil {
     ): Flow<List<OptionItemViewModel2<ClockStyleModel>>>
 
     fun refreshPresetClocks() {}
+
+    fun createClockEditorIntent(clockId: String? = null): Intent
 }
