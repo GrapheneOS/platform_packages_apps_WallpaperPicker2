@@ -34,7 +34,7 @@ sealed class NavigationEvent {
         val categoryType: CategoryType,
     ) : NavigationEvent()
 
-    data class NavigateToExtendedWallpaperEffects(val defaultSelectedEffect: String?) :
+    data class NavigateToExtendedWallpaperEffects(val defaultSelectedEffect: String? = null) :
         NavigationEvent()
 
     data class NavigateToPackTheme(val intent: Intent) : NavigationEvent()

@@ -34,7 +34,7 @@ constructor(
     @ApplicationContext val appContext: Context,
     private val interactor: PackThemeInteractor,
 ) {
-    val startThemePackActivityIntent: Flow<Intent?> =
+    val startPackThemeActivityIntent: Flow<Intent?> =
         interactor.packThemeData.map { data ->
             if (
                 data.launchingPackageName.isNotEmpty() &&
