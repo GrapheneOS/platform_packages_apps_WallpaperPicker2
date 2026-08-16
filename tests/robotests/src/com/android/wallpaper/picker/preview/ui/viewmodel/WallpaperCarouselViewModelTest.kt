@@ -47,6 +47,7 @@ import com.android.wallpaper.testing.collectLastValue
 import com.android.wallpaper.util.WallpaperAppliedStatusChecker
 import com.android.wallpaper.util.wallpaperconnection.HeadlessWallpaperConnector
 import com.google.common.truth.Truth.assertThat
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -113,7 +114,7 @@ class WallpaperCarouselViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = wallpaperInteractor,
                 directSetWallpaperUtils = directSetWallpaperUtils,
-                promotionUtil = promotionUtil,
+                promotionUtil = Lazy { promotionUtil },
             )
     }
 
@@ -303,7 +304,7 @@ class WallpaperCarouselViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = wallpaperInteractor,
                 directSetWallpaperUtils = directSetWallpaperUtils,
-                promotionUtil = fakePromotionUtil,
+                promotionUtil = Lazy { fakePromotionUtil },
             )
 
         val tileViewModels =
@@ -372,7 +373,7 @@ class WallpaperCarouselViewModelTest {
                     wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                     wallpaperInteractor = wallpaperInteractor,
                     directSetWallpaperUtils = directSetWallpaperUtils,
-                    promotionUtil = fakePromotionUtil,
+                    promotionUtil = Lazy { fakePromotionUtil },
                 )
 
             val tileViewModels =
@@ -436,7 +437,7 @@ class WallpaperCarouselViewModelTest {
                     wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                     wallpaperInteractor = wallpaperInteractor,
                     directSetWallpaperUtils = directSetWallpaperUtils,
-                    promotionUtil = fakePromotionUtil,
+                    promotionUtil = Lazy { fakePromotionUtil },
                 )
 
             val tileViewModels =
@@ -555,7 +556,7 @@ class WallpaperCarouselViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = testWallpaperInteractor,
                 directSetWallpaperUtils = fakeDirectSet,
-                promotionUtil = promotionUtil,
+                promotionUtil = Lazy { promotionUtil },
             )
         curatedPhotosInteractor.setCategory(FakeCuratedPhotosInteractorImpl.threeCuratedPhotos)
         val items = collectLastValue(underTest.wallpaperCarouselItems).invoke()
@@ -626,7 +627,7 @@ class WallpaperCarouselViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = testWallpaperInteractor,
                 directSetWallpaperUtils = fakeDirectSet,
-                promotionUtil = promotionUtil,
+                promotionUtil = Lazy { promotionUtil },
             )
 
         val items = collectLastValue(underTest.wallpaperCarouselItems).invoke()
@@ -675,7 +676,7 @@ class WallpaperCarouselViewModelTest {
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = testWallpaperInteractor,
                 directSetWallpaperUtils = fakeDirectSet,
-                promotionUtil = promotionUtil,
+                promotionUtil = Lazy { promotionUtil },
             )
         curatedPhotosInteractor.setCategory(FakeCuratedPhotosInteractorImpl.threeCuratedPhotos)
         val items = collectLastValue(underTest.wallpaperCarouselItems).invoke()

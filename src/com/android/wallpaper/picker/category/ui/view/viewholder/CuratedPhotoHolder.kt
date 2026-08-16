@@ -25,6 +25,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.android.wallpaper.R
+import com.android.wallpaper.asset.Asset
 import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
 import com.android.wallpaper.picker.customization.animation.view.LoadingAnimation2
@@ -56,80 +57,19 @@ class CuratedPhotoHolder(
     ) {
         curatedPhotoImage.contentDescription = item.contentDescription
 
-        item.thumbnailAsset?.let { asset ->
-            asset.loadDrawableWithTransition(
-                /* context= */ context,
-                /* imageView= */ curatedPhotoImage,
-                /* transitionDurationMillis= */ context.resources.getInteger(
-                    android.R.integer.config_mediumAnimTime
-                ),
-                /* drawableLoadedListener= */ {
-                    val startTime = curatedPhotosTimeUtil.getStartTime()
-                    val timeMilliseconds = System.currentTimeMillis() - startTime
-                    userEventLogger.logCuratedPhotosRendered(timeMilliseconds, true)
-                    loadingAnimation?.playRevealAnimation {
-                        loadingAnimation = null
-                        backgroundColorBinding?.destroy()
-                        backgroundColorBinding = null
-                    }
-                },
-                /* placeholderColor= */ context.getColor(
-                    com.android.systemui.dynamiccolors.R.color.materialColorSurfaceBright
-                ),
-                /* permissionErrorListener= */ { onInvalidPhoto },
-            )
-        }
-            ?: run {
-                // Glide will render the gif and on completion or failure will dismiss the
-                // place-holder animation
-                Glide.with(itemView.context)
-                    .load(item.defaultDrawable)
-                    .addListener(
-                        object : RequestListener<Drawable> {
-                            override fun onResourceReady(
-                                resource: Drawable,
-                                model: Any,
-                                target: Target<Drawable>,
-                                dataSource: DataSource,
-                                isFirstResource: Boolean,
-                            ): Boolean {
-                                // Check if it's a GIF and set it to play only once
-                                if (resource is AnimatedImageDrawable) {
-                                    // repeat count here means to replay the gif more than once
-                                    // so we need to set it to zero
-                                    resource.repeatCount = 0
-                                    resource.start()
-                                }
-
-                                val startTime = curatedPhotosTimeUtil.getStartTime()
-                                val timeMilliseconds = System.currentTimeMillis() - startTime
-                                userEventLogger.logCuratedPhotosRendered(timeMilliseconds, false)
-                                loadingAnimation?.playRevealAnimation {
-                                    loadingAnimation = null
-                                    backgroundColorBinding?.destroy()
-                                    backgroundColorBinding = null
-                                }
-                                return false
-                            }
-
-                            override fun onLoadFailed(
-                                e: GlideException?,
-                                model: Any?,
-                                target: Target<Drawable>,
-                                isFirstResource: Boolean,
-                            ): Boolean {
-                                // TODO(b/406560705): define behaviour if gif loading fails
-                                loadingAnimation?.playRevealAnimation {
-                                    loadingAnimation = null
-                                    backgroundColorBinding?.destroy()
-                                    backgroundColorBinding = null
-                                }
-                                return false
-                            }
-                        }
-                    )
-                    .into(curatedPhotoImage)
+        val asset = item.thumbnailAsset
+        val drawable = item.defaultDrawable
+        if (asset != null) {
+            asset.loadImage(context, onInvalidPhoto)
+        } else if (drawable != null) {
+            if (drawable is AnimatedImageDrawable) {
+                // Only use Glide on AnimatedImageDrawable for animations
+                drawable.loadImageWithGlide()
+            } else {
+                drawable.loadImage()
             }
+        }
+
         curatedPhotoImage.layoutParams.height =
             context.resources.getDimension(R.dimen.curated_photo_height).toInt()
 
@@ -138,7 +78,94 @@ class CuratedPhotoHolder(
         itemView.setOnClickListener { _ -> item.onClicked?.invoke() }
     }
 
-    public fun updateTitleVisibility(item: TileViewModel, context: Context, isFirst: Boolean) {
+    private fun Asset.loadImage(context: Context, onInvalidPhoto: (TileViewModel) -> Unit) {
+        this.loadDrawableWithTransition(
+            /* context= */ context,
+            /* imageView= */ curatedPhotoImage,
+            /* transitionDurationMillis= */ context.resources.getInteger(
+                android.R.integer.config_mediumAnimTime
+            ),
+            /* drawableLoadedListener= */ {
+                val startTime = curatedPhotosTimeUtil.getStartTime()
+                val timeMilliseconds = System.currentTimeMillis() - startTime
+                userEventLogger.logCuratedPhotosRendered(timeMilliseconds, true)
+                loadingAnimation?.playRevealAnimation {
+                    loadingAnimation = null
+                    backgroundColorBinding?.destroy()
+                    backgroundColorBinding = null
+                }
+            },
+            /* placeholderColor= */ context.getColor(
+                com.android.systemui.dynamiccolors.R.color.materialColorSurfaceBright
+            ),
+            /* permissionErrorListener= */ { onInvalidPhoto },
+        )
+    }
+
+    private fun Drawable.loadImage() {
+        // Directly set static drawables without initializing Glide
+        curatedPhotoImage.setImageDrawable(this)
+        val startTime = curatedPhotosTimeUtil.getStartTime()
+        val timeMilliseconds = System.currentTimeMillis() - startTime
+        userEventLogger.logCuratedPhotosRendered(timeMilliseconds, false)
+        loadingAnimation?.playRevealAnimation {
+            loadingAnimation = null
+            backgroundColorBinding?.destroy()
+            backgroundColorBinding = null
+        }
+    }
+
+    private fun AnimatedImageDrawable.loadImageWithGlide() {
+        Glide.with(itemView.context)
+            .load(this)
+            .addListener(
+                object : RequestListener<Drawable> {
+                    override fun onResourceReady(
+                        resource: Drawable,
+                        model: Any,
+                        target: Target<Drawable>,
+                        dataSource: DataSource,
+                        isFirstResource: Boolean,
+                    ): Boolean {
+                        // Check if it's a GIF and set it to play only once
+                        if (resource is AnimatedImageDrawable) {
+                            // repeat count here means to replay the gif more than once
+                            // so we need to set it to zero
+                            resource.repeatCount = 0
+                            resource.start()
+                        }
+
+                        val startTime = curatedPhotosTimeUtil.getStartTime()
+                        val timeMilliseconds = System.currentTimeMillis() - startTime
+                        userEventLogger.logCuratedPhotosRendered(timeMilliseconds, false)
+                        loadingAnimation?.playRevealAnimation {
+                            loadingAnimation = null
+                            backgroundColorBinding?.destroy()
+                            backgroundColorBinding = null
+                        }
+                        return false
+                    }
+
+                    override fun onLoadFailed(
+                        e: GlideException?,
+                        model: Any?,
+                        target: Target<Drawable>,
+                        isFirstResource: Boolean,
+                    ): Boolean {
+                        // TODO(b/406560705): define behaviour if gif loading fails
+                        loadingAnimation?.playRevealAnimation {
+                            loadingAnimation = null
+                            backgroundColorBinding?.destroy()
+                            backgroundColorBinding = null
+                        }
+                        return false
+                    }
+                }
+            )
+            .into(curatedPhotoImage)
+    }
+
+    fun updateTitleVisibility(item: TileViewModel, context: Context, isFirst: Boolean) {
         curatedPhotoTitle.text = item.text
         curatedPhotoTitle.visibility =
             if (isFirst && item.showTitle) {
