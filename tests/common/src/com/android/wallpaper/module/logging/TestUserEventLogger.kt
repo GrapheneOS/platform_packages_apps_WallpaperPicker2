@@ -78,7 +78,7 @@ open class TestUserEventLogger @Inject constructor() : UserEventLogger {
         // intentional no-op
     }
 
-    override fun logCuratedPhotosFetched(timeElapsedMillis: Long, status: Status) {
-        TODO("Not yet implemented")
-    }
+    override fun logCuratedPhotosFetched(timeElapsedMillis: Long, status: Status) {}
+
+    override fun logPromoCarouselTileClick(featureId: String) {}
 }
