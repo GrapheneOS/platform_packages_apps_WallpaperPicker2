@@ -145,15 +145,18 @@ object WallpaperPickerEntryBinder {
             )
 
             if (!isPromoUi) {
-                bindWallpaperPickerEntryLabels(
-                    container =
-                        view.requireViewById<ConstraintLayout>(
-                            R.id.wallpaper_picker_entry_expanded_container
-                        ),
-                    suggestedPhotosLabel = view.suggestedPhotosText,
-                    viewModel = viewModel.customizationOptionsViewModel.wallpaperCarouselViewModel,
-                    lifecycleOwner = lifecycleOwner,
-                )
+                view.suggestedPhotosText?.let { suggestedPhotoText ->
+                    bindWallpaperPickerEntryLabels(
+                        container =
+                            view.requireViewById<ConstraintLayout>(
+                                R.id.wallpaper_picker_entry_expanded_container
+                            ),
+                        suggestedPhotosLabel = suggestedPhotoText,
+                        viewModel =
+                            viewModel.customizationOptionsViewModel.wallpaperCarouselViewModel,
+                        lifecycleOwner = lifecycleOwner,
+                    )
+                }
             }
         }
 
@@ -166,8 +169,10 @@ object WallpaperPickerEntryBinder {
                         view.collapsedButton.setOnClickListener {
                             navigateToWallpaperCategoriesScreen.invoke(previewScreen)
                         }
-                        view.moreWallpapersButton.setOnClickListener {
-                            navigateToWallpaperCategoriesScreen.invoke(previewScreen)
+                        view.moreWallpapersButton?.let { moreWallpapersButton ->
+                            moreWallpapersButton.setOnClickListener {
+                                navigateToWallpaperCategoriesScreen.invoke(previewScreen)
+                            }
                         }
                     }
                 }
@@ -186,11 +191,13 @@ object WallpaperPickerEntryBinder {
         ColorUpdateBinder.bind(
             setColor = { color ->
                 if (!isPromoUi) {
-                    TextViewCompat.setCompoundDrawableTintList(
-                        view.moreWallpapersButton,
-                        ColorStateList.valueOf(color),
-                    )
-                    view.moreWallpapersButton.setTextColor(color)
+                    view.moreWallpapersButton?.let { moreWallpapersButton ->
+                        TextViewCompat.setCompoundDrawableTintList(
+                            moreWallpapersButton,
+                            ColorStateList.valueOf(color),
+                        )
+                        moreWallpapersButton.setTextColor(color)
+                    }
                 }
                 TextViewCompat.setCompoundDrawableTintList(
                     view.collapsedButton,
@@ -204,25 +211,29 @@ object WallpaperPickerEntryBinder {
         )
 
         if (!isPromoUi) {
-            view.moreWallpapersButton.background?.let { background ->
-                ColorUpdateBinder.bind(
-                    setColor = { color ->
-                        DrawableCompat.setTint(DrawableCompat.wrap(background), color)
-                    },
-                    color = colorUpdateViewModel.colorSurfaceContainer,
-                    shouldAnimate = isOnMainScreen,
-                    lifecycleOwner = lifecycleOwner,
-                )
+            view.moreWallpapersButton?.let { moreWallpapersButton ->
+                moreWallpapersButton.background?.let { background ->
+                    ColorUpdateBinder.bind(
+                        setColor = { color ->
+                            DrawableCompat.setTint(DrawableCompat.wrap(background), color)
+                        },
+                        color = colorUpdateViewModel.colorSurfaceContainer,
+                        shouldAnimate = isOnMainScreen,
+                        lifecycleOwner = lifecycleOwner,
+                    )
+                }
             }
         }
 
         if (!isPromoUi) {
-            ColorUpdateBinder.bind(
-                setColor = { color -> view.suggestedPhotosText.setTextColor(color) },
-                color = colorUpdateViewModel.colorSecondary,
-                shouldAnimate = isOnMainScreen,
-                lifecycleOwner = lifecycleOwner,
-            )
+            view.suggestedPhotosText?.let { suggestedPhotosText ->
+                ColorUpdateBinder.bind(
+                    setColor = { color -> suggestedPhotosText.setTextColor(color) },
+                    color = colorUpdateViewModel.colorSecondary,
+                    shouldAnimate = isOnMainScreen,
+                    lifecycleOwner = lifecycleOwner,
+                )
+            }
         }
     }
 
@@ -314,25 +325,25 @@ object WallpaperPickerEntryBinder {
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    val loadingAnimationAdapter =
-                        LoadingAnimationAdapter(
-                            size = 3,
-                            colorUpdateViewModel = colorUpdateViewModel,
-                            shouldAnimateColor = shouldAnimateColor,
-                            lifecycleOwner = lifecycleOwner,
-                            curatedPhotosTimeUtil = curatedPhotosTimeUtil,
-                            userEventLogger = userEventLogger,
-                        )
-                    wallpaperCarousel.adapter = loadingAnimationAdapter
-
                     setupWallpaperCarouselRecyclerView(wallpaperCarousel)
-
                     val itemsFlow =
                         if (isPromoUi) {
                             viewModel.wallpaperCarouselPromotionItems
                         } else {
                             viewModel.wallpaperCarouselItems
                         }
+                    if (!isPromoUi) {
+                        // When promo UI, there is no wait time to fetch the local promo thumbnails.
+                        wallpaperCarousel.adapter =
+                            LoadingAnimationAdapter(
+                                size = 3,
+                                colorUpdateViewModel = colorUpdateViewModel,
+                                shouldAnimateColor = shouldAnimateColor,
+                                lifecycleOwner = lifecycleOwner,
+                                curatedPhotosTimeUtil = curatedPhotosTimeUtil,
+                                userEventLogger = userEventLogger,
+                            )
+                    }
                     itemsFlow.collect { items ->
                         if (items.isNotEmpty()) {
                             wallpaperPickerEntryView.setExpandable(expandable = true)

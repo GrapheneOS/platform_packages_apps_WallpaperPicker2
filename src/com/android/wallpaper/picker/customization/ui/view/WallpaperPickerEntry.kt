@@ -26,12 +26,10 @@ import android.util.AttributeSet
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.ui.platform.ComposeView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.doOnLayout
 import androidx.core.view.isInvisible
-import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
@@ -56,8 +54,8 @@ constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context
     }
 
     val collapsedButton: TextView
-    val moreWallpapersButton: TextView
-    val suggestedPhotosText: TextView
+    var moreWallpapersButton: TextView? = null
+    var suggestedPhotosText: TextView? = null
     val wallpaperCarousel: RecyclerView?
     val wallpaperCarouselDesktop: ComposeView?
 
@@ -83,6 +81,8 @@ constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context
         val layoutResource =
             if (shouldShowDesktopUi) {
                 R.layout.wallpaper_picker_entry_desktop
+            } else if (isPromoUi) {
+                R.layout.wallpaper_picker_entry_promo
             } else {
                 R.layout.wallpaper_picker_entry
             }
@@ -90,8 +90,10 @@ constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context
 
         collapsedButton =
             requireViewById(R.id.customization_option_entry_wallpaper_collapsed_button)
-        moreWallpapersButton = requireViewById(R.id.more_wallpapers_button)
-        suggestedPhotosText = requireViewById(R.id.wallpaper_picker_entry_title)
+        if (!isPromoUi) {
+            moreWallpapersButton = requireViewById(R.id.more_wallpapers_button)
+            suggestedPhotosText = requireViewById(R.id.wallpaper_picker_entry_title)
+        }
         wallpaperCarousel =
             if (!shouldShowDesktopUi) requireViewById(R.id.wallpaper_carousel) else null
         wallpaperCarouselDesktop =
@@ -99,30 +101,6 @@ constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context
         backgroundLayout = requireViewById(R.id.wallpaper_picker_entry_background)
         background = backgroundLayout.background as GradientDrawable
         expandedContainer = requireViewById(R.id.wallpaper_picker_entry_expanded_container)
-
-        if (isPromoUi) {
-            collapsedButton.text = context.getString(R.string.featured)
-            val icDrawable =
-                AppCompatResources.getDrawable(context, R.drawable.ic_palette_filled_24px)
-            collapsedButton.setCompoundDrawablesWithIntrinsicBounds(
-                icDrawable, // Start
-                null, // Top
-                null, // End
-                null, // Bottom
-            )
-            moreWallpapersButton.isVisible = false
-            suggestedPhotosText.isVisible = false
-            val largeVerticalPadding =
-                resources.getDimensionPixelSize(
-                    R.dimen.customization_option_entry_vertical_padding_large
-                )
-            expandedContainer.setPadding(
-                expandedContainer.paddingLeft,
-                expandedContainer.paddingTop,
-                expandedContainer.paddingRight,
-                largeVerticalPadding,
-            )
-        }
 
         defaultCornerRadius =
             resources

@@ -39,6 +39,7 @@ import com.android.wallpaper.picker.customization.ui.util.PhotoMediaUtils
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.data.category.CategoryModel
 import com.android.wallpaper.util.WallpaperAppliedStatusChecker
+import dagger.Lazy
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -67,7 +68,7 @@ constructor(
     private val wallpaperAppliedStatusChecker: WallpaperAppliedStatusChecker,
     private val wallpaperInteractor: WallpaperInteractor,
     private val directSetWallpaperUtils: DirectSetWallpaperUtils,
-    private val promotionUtil: PromotionUtil,
+    private val promotionUtil: Lazy<PromotionUtil>,
     @Assisted private val viewModelScope: CoroutineScope,
 ) {
     private val carouselItemsMinCount =
@@ -280,13 +281,15 @@ constructor(
     private val packThemePromotionTile: Flow<TileViewModel?> =
         packThemeViewModel.startPackThemeActivityIntent.map {
             it?.let {
-                promotionUtil.getPackThemePromotionTile(
-                    onTileClicked = {
-                        viewModelScope.launch {
-                            _navigationEvents.emit(NavigationEvent.NavigateToPackTheme(it))
+                promotionUtil
+                    .get()
+                    .getPackThemePromotionTile(
+                        onTileClicked = {
+                            viewModelScope.launch {
+                                _navigationEvents.emit(NavigationEvent.NavigateToPackTheme(it))
+                            }
                         }
-                    }
-                )
+                    )
             }
         }
 
@@ -298,7 +301,7 @@ constructor(
                 addAll(creatives)
                 packThemePromotionTile?.let { add(it) }
                 addAll(
-                    promotionUtil.getPromotionTileViewModelList().map {
+                    promotionUtil.get().getPromotionTileViewModelList().map {
                         it.copy(
                             onClicked = {
                                 it.onClicked?.invoke()
