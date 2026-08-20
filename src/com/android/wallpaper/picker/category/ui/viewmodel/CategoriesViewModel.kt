@@ -313,6 +313,7 @@ constructor(
                                     defaultDrawable =
                                         category.thirdPartyCategoryData?.defaultDrawable,
                                     thumbnailAsset = null,
+                                    overlayIcon = category.commonCategoryData.overlayIcon,
                                     text = category.commonCategoryData.title,
                                     onClicked = {
                                         category.thirdPartyCategoryData?.resolveInfo?.let {
@@ -338,6 +339,7 @@ constructor(
                                 TileViewModel(
                                     defaultDrawable = null,
                                     thumbnailAsset = category.collectionCategoryData?.thumbAsset,
+                                    overlayIcon = category.commonCategoryData.overlayIcon,
                                     text = category.commonCategoryData.title,
                                     onClicked = {
                                         handleCategorySelection(
@@ -372,6 +374,7 @@ constructor(
                     TileViewModel(
                         defaultDrawable = category.commonCategoryData.thumbnailDrawable,
                         thumbnailAsset = category.collectionCategoryData?.thumbAsset,
+                        overlayIcon = category.commonCategoryData.overlayIcon,
                         text = category.commonCategoryData.title,
                         maxCategoriesInRow = SectionCardinality.Single,
                         onClicked = { navigateToExtendedWallpaperEffects() },
@@ -407,6 +410,7 @@ constructor(
                             TileViewModel(
                                 defaultDrawable = category.commonCategoryData.thumbnailDrawable,
                                 thumbnailAsset = null,
+                                overlayIcon = category.commonCategoryData.overlayIcon,
                                 text = category.commonCategoryData.title,
                                 maxCategoriesInRow = SectionCardinality.Triple,
                                 onClicked = { navigateToIntent(model) },
@@ -415,6 +419,7 @@ constructor(
                             TileViewModel(
                                 defaultDrawable = null,
                                 thumbnailAsset = category.collectionCategoryData?.thumbAsset,
+                                overlayIcon = category.commonCategoryData.overlayIcon,
                                 text = category.commonCategoryData.title,
                                 maxCategoriesInRow = SectionCardinality.Triple,
                                 onClicked = {
@@ -474,6 +479,7 @@ constructor(
                                     context,
                                     staticWallpaperModel?.imageWallpaperData?.uri,
                                 ),
+                            overlayIcon = category.categoryModel.commonCategoryData.overlayIcon,
                             text = category.categoryModel.commonCategoryData.title,
                             maxCategoriesInRow = SectionCardinality.Single,
                             contentDescription =

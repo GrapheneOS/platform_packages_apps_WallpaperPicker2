@@ -49,6 +49,8 @@ class CuratedPhotoHolder(
 
     private val curatedPhotoTitle: TextView = itemView.requireViewById(R.id.carousel_text_view)
 
+    private val curatedOverlayIcon: ImageView = itemView.requireViewById(R.id.carousel_overlay_icon)
+
     fun bind(
         item: TileViewModel,
         context: Context,
@@ -171,7 +173,7 @@ class CuratedPhotoHolder(
             if (isFirst && item.showTitle) {
                 View.VISIBLE
             } else {
-                View.GONE
+                View.INVISIBLE
             }
 
         if (isFirst && item.showTitle) {
@@ -180,6 +182,13 @@ class CuratedPhotoHolder(
             curatedPhotoImage.foreground = gradientDrawable
         } else {
             curatedPhotoImage.foreground = null
+        }
+
+        if (item.overlayIcon != null) {
+            curatedOverlayIcon.setImageDrawable(item.overlayIcon)
+            curatedOverlayIcon.visibility = View.VISIBLE
+        } else {
+            curatedOverlayIcon.visibility = View.GONE
         }
     }
 
