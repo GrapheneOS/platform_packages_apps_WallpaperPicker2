@@ -60,8 +60,8 @@ public abstract class WallpaperInfo implements Parcelable {
     }
 
     protected WallpaperInfo(Parcel in) {
-        mColorInfo = new ColorInfo(in.readParcelable(WallpaperColors.class.getClassLoader()),
-                in.readInt());
+        mColorInfo = new ColorInfo(in.readParcelable(WallpaperColors.class.getClassLoader(),
+                WallpaperColors.class), in.readInt());
     }
 
     @Override
