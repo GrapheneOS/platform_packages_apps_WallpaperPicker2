@@ -207,8 +207,13 @@ class CustomizationPickerFragment :
 
         if (BaseFlags.get(requireContext()).isPackThemeEnabled()) {
             packThemeLauncher =
-                registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { _ ->
+                registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result
+                    ->
                     clockViewFactory.refreshSettings()
+                    if (result.resultCode == Activity.RESULT_OK) {
+                        activity?.finish()
+                        return@registerForActivityResult
+                    }
                 }
         }
 
