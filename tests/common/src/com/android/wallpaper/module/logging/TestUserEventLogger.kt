@@ -30,10 +30,6 @@ import javax.inject.Singleton
 @Singleton
 open class TestUserEventLogger @Inject constructor() : UserEventLogger {
 
-    val numWallpaperSetEvents = 0
-    var numWallpaperSetResultEvents = 0
-        private set
-
     override suspend fun logSnapshot() {}
 
     override fun logAppLaunched(launchSource: Intent) {}

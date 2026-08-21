@@ -69,6 +69,7 @@ constructor(
     private val wallpaperInteractor: WallpaperInteractor,
     private val directSetWallpaperUtils: DirectSetWallpaperUtils,
     private val promotionUtil: Lazy<PromotionUtil>,
+    private val logger: UserEventLogger,
     @Assisted private val viewModelScope: CoroutineScope,
 ) {
     private val carouselItemsMinCount =
@@ -217,7 +218,17 @@ constructor(
                     text = category.commonCategoryData.title,
                     showTitle = true,
                     maxCategoriesInRow = SectionCardinality.Triple,
-                    onClicked = { navigateToExtendedWallpaperEffects() },
+                    onClicked = {
+                        viewModelScope.launch {
+                            _navigationEvents.emit(
+                                NavigationEvent.NavigateToExtendedWallpaperEffects(
+                                    defaultSelectedEffect = null,
+                                    setWallpaperEntryPoint =
+                                        StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
+                                )
+                            )
+                        }
+                    },
                 )
             }
         }
@@ -271,7 +282,20 @@ constructor(
                             thumbnailAsset = null,
                             text = category.commonCategoryData.title,
                             maxCategoriesInRow = SectionCardinality.Triple,
-                            onClicked = { navigateToIntent(model) },
+                            onClicked = {
+                                logger.logPromoCarouselTileClick(
+                                    category.commonCategoryData.title.toLoggingFeatureId()
+                                )
+                                viewModelScope.launch {
+                                    _navigationEvents.emit(
+                                        NavigationEvent.NavigateToIntent(
+                                            wallpaperModel = model,
+                                            setWallpaperEntryPoint =
+                                                StyleEnums.SET_WALLPAPER_ENTRY_POINT_PROMO_CAROUSEL,
+                                        )
+                                    )
+                                }
+                            },
                         )
                     }
                 }
@@ -285,6 +309,7 @@ constructor(
                     .get()
                     .getPackThemePromotionTile(
                         onTileClicked = {
+                            logger.logPromoCarouselTileClick(LOGGING_PROMO_FEATURE_ANIMATE)
                             viewModelScope.launch {
                                 _navigationEvents.emit(NavigationEvent.NavigateToPackTheme(it))
                             }
@@ -402,21 +427,17 @@ constructor(
         }
     }
 
-    private fun navigateToExtendedWallpaperEffects() {
-        viewModelScope.launch {
-            _navigationEvents.emit(NavigationEvent.NavigateToExtendedWallpaperEffects())
-        }
-    }
-
-    private fun navigateToIntent(wallpaperModel: WallpaperModel) {
-        viewModelScope.launch {
-            _navigationEvents.emit(NavigationEvent.NavigateToIntent(wallpaperModel))
-        }
-    }
-
     @ViewModelScoped
     @AssistedFactory
     interface Factory {
         fun create(viewModelScope: CoroutineScope): WallpaperCarouselViewModel
+    }
+
+    companion object {
+        private const val LOGGING_PROMO_FEATURE_ANIMATE = "pack_theme"
+
+        private fun String.toLoggingFeatureId(): String {
+            return replace(" ", "_").lowercase()
+        }
     }
 }

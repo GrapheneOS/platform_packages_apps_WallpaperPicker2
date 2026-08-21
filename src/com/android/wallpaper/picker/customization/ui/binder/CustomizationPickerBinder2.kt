@@ -79,11 +79,12 @@ object CustomizationPickerBinder2 {
         navigateToPreviewScreen:
             ((wallpaperModel: WallpaperModel, setWallpaperEntryPoint: Int) -> Unit)?,
         navigateToPackThemeActivity: (Intent) -> Unit,
-        navigateToIntent: ((wallpaperModel: WallpaperModel) -> Unit),
+        navigateToIntent: ((wallpaperModel: WallpaperModel, setWallpaperEntryPoint: Int) -> Unit),
         navigateToScreenSaverSettingsActivity: () -> Unit,
         navigateToWallpaperCollectionScreen:
             ((categoryModel: CategoryModel, categoryType: CategoryType) -> Unit)?,
-        navigateToExtendedWallpaperEffects: ((defaultSelectedEffect: String?) -> Unit)?,
+        navigateToExtendedWallpaperEffects:
+            ((defaultSelectedEffect: String?, setWallpaperEntryPoint: Int) -> Unit)?,
         navigateToIconStyle: (iconStyle: IconStyle) -> Unit,
         navigateToClockEditor: (intent: Intent) -> Unit,
         clockEditorlauncher: ActivityResultLauncher<Intent>?,

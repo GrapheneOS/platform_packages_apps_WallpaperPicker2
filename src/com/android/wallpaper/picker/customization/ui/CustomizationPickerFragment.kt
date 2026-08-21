@@ -157,6 +157,9 @@ class CustomizationPickerFragment :
     private var onBackPressedCallback: OnBackPressedCallback? = null
     private lateinit var extendedWallpaperEffectsLauncher: ActivityResultLauncher<Intent>
     private var defaultSelectedEffect: String? = null
+    @UserEventLogger.SetWallpaperEntryPoint
+    private var setWallpaperEntryPointForExtendedWallpaperEffectLauncher: Int =
+        StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW
 
     private var clockEditorLauncher: ActivityResultLauncher<Intent>? = null
     private var packThemeLauncher: ActivityResultLauncher<Intent>? = null
@@ -207,8 +210,13 @@ class CustomizationPickerFragment :
 
         if (BaseFlags.get(requireContext()).isPackThemeEnabled()) {
             packThemeLauncher =
-                registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { _ ->
+                registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result
+                    ->
                     clockViewFactory.refreshSettings()
+                    if (result.resultCode == Activity.RESULT_OK) {
+                        activity?.finish()
+                        return@registerForActivityResult
+                    }
                 }
         }
 
@@ -252,7 +260,7 @@ class CustomizationPickerFragment :
                                 isMultiPanesEnabled =
                                     multiPanesChecker.isMultiPanesEnabled(requireContext()),
                                 setWallpaperEntryPoint =
-                                    StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
+                                    setWallpaperEntryPointForExtendedWallpaperEffectLauncher,
                                 wallpaperLaunchSource =
                                     arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "",
                                 showWallpaperSettingsOnLaunch = false,
@@ -892,7 +900,7 @@ class CustomizationPickerFragment :
                         context?.startActivity(intent)
                     }
                 },
-                navigateToIntent = { wallpaperModel ->
+                navigateToIntent = { wallpaperModel, setWallpaperEntryPoint ->
                     persistentWallpaperModelRepository.setWallpaperModel(wallpaperModel)
                     ActivityUtils.startWallpaperPreviewActivity(
                         activity = requireActivity(),
@@ -905,8 +913,7 @@ class CustomizationPickerFragment :
                             CustomizationPickerActivity.VIEW_ONLY_PREVIEW_WALLPAPER_REQUEST_CODE,
                         isMultiPanesEnabled =
                             multiPanesChecker.isMultiPanesEnabled(requireContext()),
-                        // TODO (b/510325163): Create a new value for promo carousel
-                        setWallpaperEntryPoint = StyleEnums.SET_WALLPAPER_ENTRY_POINT_UNSPECIFIED,
+                        setWallpaperEntryPoint = setWallpaperEntryPoint,
                         wallpaperLaunchSource = arguments?.getString(WALLPAPER_LAUNCH_SOURCE) ?: "",
                         showWallpaperSettingsOnLaunch = true,
                     )
@@ -928,7 +935,10 @@ class CustomizationPickerFragment :
                         )
                     }
                 },
-                navigateToExtendedWallpaperEffects = { defaultSelectedEffect ->
+                navigateToExtendedWallpaperEffects = { defaultSelectedEffect, setWallpaperEntryPoint
+                    ->
+                    this.setWallpaperEntryPointForExtendedWallpaperEffectLauncher =
+                        setWallpaperEntryPoint
                     if (BaseFlags.get(pickerMotionContainer.context).isPhotoPickerEnabled()) {
                         switchFragment(
                             PhotoPickerFragment.newInstance(

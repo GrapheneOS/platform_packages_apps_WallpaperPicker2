@@ -18,10 +18,12 @@ package com.android.wallpaper.picker.preview.ui.viewmodel
 
 import android.content.Context
 import android.os.Looper
+import android.stats.style.StyleEnums
 import com.android.customization.packtheme.domain.interactor.PackThemeInteractor
 import com.android.customization.packtheme.ui.viewmodel.PackThemeViewModel
 import com.android.wallpaper.config.DirectSetWallpaperUtils
 import com.android.wallpaper.module.WallpaperPreferences
+import com.android.wallpaper.module.logging.UserEventLogger
 import com.android.wallpaper.picker.broadcast.BroadcastDispatcher
 import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
 import com.android.wallpaper.picker.customization.data.content.PromotionUtil
@@ -93,6 +95,7 @@ class WallpaperCarouselViewModelTest {
     @Inject lateinit var broadcastDispatcher: BroadcastDispatcher
     @Inject lateinit var promotionUtil: PromotionUtil
     @Inject lateinit var packThemeInteractor: PackThemeInteractor
+    @Inject lateinit var logger: UserEventLogger
     private lateinit var underTest: WallpaperCarouselViewModel
     private lateinit var packThemeViewModel: PackThemeViewModel
 
@@ -110,11 +113,12 @@ class WallpaperCarouselViewModelTest {
                 curatedPhotosInteractor = curatedPhotosInteractor,
                 creativeCategoryInteractor = creativeCategoryInteractor,
                 onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
-                viewModelScope = testScope,
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = wallpaperInteractor,
                 directSetWallpaperUtils = directSetWallpaperUtils,
                 promotionUtil = Lazy { promotionUtil },
+                logger = logger,
+                viewModelScope = testScope,
             )
     }
 
@@ -300,11 +304,12 @@ class WallpaperCarouselViewModelTest {
                 curatedPhotosInteractor = curatedPhotosInteractor,
                 creativeCategoryInteractor = creativeCategoryInteractor,
                 onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
-                viewModelScope = testScope,
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = wallpaperInteractor,
                 directSetWallpaperUtils = directSetWallpaperUtils,
                 promotionUtil = Lazy { fakePromotionUtil },
+                logger = logger,
+                viewModelScope = testScope,
             )
 
         val tileViewModels =
@@ -369,11 +374,12 @@ class WallpaperCarouselViewModelTest {
                     curatedPhotosInteractor = curatedPhotosInteractor,
                     creativeCategoryInteractor = creativeCategoryInteractor,
                     onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
-                    viewModelScope = testScope,
                     wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                     wallpaperInteractor = wallpaperInteractor,
                     directSetWallpaperUtils = directSetWallpaperUtils,
                     promotionUtil = Lazy { fakePromotionUtil },
+                    logger = logger,
+                    viewModelScope = testScope,
                 )
 
             val tileViewModels =
@@ -405,7 +411,11 @@ class WallpaperCarouselViewModelTest {
             )
 
             var promotionTileClicked = false
-            val expectedEvent = NavigationEvent.NavigateToExtendedWallpaperEffects()
+            val expectedEvent =
+                NavigationEvent.NavigateToExtendedWallpaperEffects(
+                    defaultSelectedEffect = null,
+                    setWallpaperEntryPoint = StyleEnums.SET_WALLPAPER_ENTRY_POINT_WALLPAPER_PREVIEW,
+                )
             val customPromotionTile =
                 TileViewModel(
                     defaultDrawable = null,
@@ -433,11 +443,12 @@ class WallpaperCarouselViewModelTest {
                     curatedPhotosInteractor = curatedPhotosInteractor,
                     creativeCategoryInteractor = creativeCategoryInteractor,
                     onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
-                    viewModelScope = testScope,
                     wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                     wallpaperInteractor = wallpaperInteractor,
                     directSetWallpaperUtils = directSetWallpaperUtils,
                     promotionUtil = Lazy { fakePromotionUtil },
+                    logger = logger,
+                    viewModelScope = testScope,
                 )
 
             val tileViewModels =
@@ -524,7 +535,10 @@ class WallpaperCarouselViewModelTest {
         intentTile?.onClicked?.invoke()
         flushAllTasks()
 
-        assertThat(navigationEvent()).isEqualTo(NavigateToIntent(model1))
+        assertThat(navigationEvent())
+            .isEqualTo(
+                NavigateToIntent(model1, StyleEnums.SET_WALLPAPER_ENTRY_POINT_PROMO_CAROUSEL)
+            )
     }
 
     @Test
@@ -552,11 +566,12 @@ class WallpaperCarouselViewModelTest {
                 curatedPhotosInteractor = curatedPhotosInteractor,
                 creativeCategoryInteractor = creativeCategoryInteractor,
                 onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
-                viewModelScope = testScope,
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = testWallpaperInteractor,
                 directSetWallpaperUtils = fakeDirectSet,
                 promotionUtil = Lazy { promotionUtil },
+                logger = logger,
+                viewModelScope = testScope,
             )
         curatedPhotosInteractor.setCategory(FakeCuratedPhotosInteractorImpl.threeCuratedPhotos)
         val items = collectLastValue(underTest.wallpaperCarouselItems).invoke()
@@ -623,11 +638,12 @@ class WallpaperCarouselViewModelTest {
                 curatedPhotosInteractor = curatedPhotosInteractor,
                 creativeCategoryInteractor = creativeCategoryInteractor,
                 onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
-                viewModelScope = testScope,
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = testWallpaperInteractor,
                 directSetWallpaperUtils = fakeDirectSet,
                 promotionUtil = Lazy { promotionUtil },
+                logger = logger,
+                viewModelScope = testScope,
             )
 
         val items = collectLastValue(underTest.wallpaperCarouselItems).invoke()
@@ -672,11 +688,12 @@ class WallpaperCarouselViewModelTest {
                 curatedPhotosInteractor = curatedPhotosInteractor,
                 creativeCategoryInteractor = creativeCategoryInteractor,
                 onDeviceWallpapersInteractor = onDeviceWallpapersInteractor,
-                viewModelScope = testScope,
                 wallpaperAppliedStatusChecker = wallpaperAppliedStatusChecker,
                 wallpaperInteractor = testWallpaperInteractor,
                 directSetWallpaperUtils = fakeDirectSet,
                 promotionUtil = Lazy { promotionUtil },
+                logger = logger,
+                viewModelScope = testScope,
             )
         curatedPhotosInteractor.setCategory(FakeCuratedPhotosInteractorImpl.threeCuratedPhotos)
         val items = collectLastValue(underTest.wallpaperCarouselItems).invoke()
