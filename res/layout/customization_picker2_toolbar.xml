@@ -27,7 +27,7 @@
         android:layout_marginStart="@dimen/nav_button_start_margin"
         android:contentDescription="@string/bottom_action_bar_back"
         android:theme="@style/Theme.Material3.DynamicColors.DayNight.FocusRings"
-        app:icon="@drawable/ic_close_24dp"
+        app:icon="@drawable/ic_arrow_back_24dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent" />

@@ -71,13 +71,16 @@ class DefaultToolbarBinder @Inject constructor() : ToolbarBinder {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.selectedOption.collect {
-                        val iconResId =
+                        navButton.apply {
                             if (it == null) {
-                                R.drawable.ic_arrow_back_24dp
+                                setIconResource(R.drawable.ic_arrow_back_24dp)
+                                contentDescription =
+                                    context.getString(R.string.bottom_action_bar_back)
                             } else {
-                                R.drawable.ic_close_24dp
+                                navButton.setIconResource(R.drawable.ic_close_24dp)
+                                contentDescription = context.getString(R.string.close)
                             }
-                        navButton.setIconResource(iconResId)
+                        }
                     }
                 }
             }
