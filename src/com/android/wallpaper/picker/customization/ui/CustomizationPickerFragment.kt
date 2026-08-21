@@ -675,12 +675,14 @@ class CustomizationPickerFragment :
         pickerMotionContainer
             .getConstraintSet(R.id.collapsed_header_primary)
             ?.constrainHeight(R.id.preview_header, collapsedHeaderHeight)
-        // For expanded, it needs to show at least half of the entry view below the wallpaper entry.
+        // For expanded, it needs to show at least one and a half entries.
+        val entryHeight = resources.getDimensionPixelSize(R.dimen.customization_option_entry_height)
         val expandedHeaderHeight =
             (pickerMotionContainer.height -
                     wallpaperPickerEntryExpandedHeight -
                     bottomInset -
-                    resources.getDimensionPixelSize(R.dimen.customization_option_entry_height) / 2)
+                    entryHeight * 1.5f)
+                .toInt()
                 .coerceAtMost(maxExpandedPagerHeight)
                 .coerceAtLeast(minExpandedPagerHeight)
         pickerMotionContainer
