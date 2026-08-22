@@ -17,7 +17,6 @@
 package com.android.wallpaper.picker.preview.ui.view
 
 import android.graphics.drawable.Drawable
-import android.os.PersistableBundle
 import android.view.SurfaceView
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -97,7 +96,6 @@ fun ContentScope.PreviewConfigScene(
     homeScreenUnfoldedPreview: SurfaceView?,
     displaySizes: DisplaySizes,
     configViewModel: PreviewConfigViewModel,
-    onOptionChosen: (PersistableBundle?) -> Unit,
     onCancel: () -> Unit,
     onDone: () -> Unit,
 ) {
@@ -147,7 +145,7 @@ fun ContentScope.PreviewConfigScene(
             verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Top),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            OptionSet(selectedGroup, selectedOptions, configViewModel, onOptionChosen)
+            OptionSet(selectedGroup, selectedOptions, configViewModel)
 
             GroupSet(configViewModel.options, selectedGroup, configViewModel)
         }
@@ -233,7 +231,6 @@ fun OptionSet(
     group: OptionGroup?,
     currentOptions: Map<OptionGroup, Option>?,
     configViewModel: PreviewConfigViewModel,
-    action: (PersistableBundle?) -> Unit,
 ) {
     Column(
         modifier =
@@ -257,7 +254,7 @@ fun OptionSet(
                     selected = option == currentOption,
                     onClick = {
                         configViewModel.setSelectedOption(group, option)
-                        action(option.contentDiff)
+                        option.contentDiff?.let { configViewModel.onOptionChosen(it) }
                     },
                 )
             }

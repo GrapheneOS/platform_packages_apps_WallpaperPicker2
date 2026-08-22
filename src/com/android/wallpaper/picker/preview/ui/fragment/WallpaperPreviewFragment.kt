@@ -21,7 +21,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.IBinder
-import android.os.PersistableBundle
 import android.transition.Slide
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -40,7 +39,6 @@ import androidx.compose.material3.RippleDefaults.InsetFocusRingRippleThemeConfig
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,7 +82,6 @@ import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity.Companion.SHOW_WALLPAPER_APPLIED_TOAST
 import com.android.wallpaper.picker.data.WallpaperModel.LiveWallpaperModel
 import com.android.wallpaper.picker.di.modules.MainDispatcher
-import com.android.wallpaper.picker.preview.shared.model.toPreviewConfigModel
 import com.android.wallpaper.picker.preview.ui.util.AnimationUtil
 import com.android.wallpaper.picker.preview.ui.view.ApplyWallpaperScene
 import com.android.wallpaper.picker.preview.ui.view.DesktopPreviewScene
@@ -92,7 +89,6 @@ import com.android.wallpaper.picker.preview.ui.view.FullWallpaperPreviewScene
 import com.android.wallpaper.picker.preview.ui.view.PreviewConfigScene
 import com.android.wallpaper.picker.preview.ui.view.SmallWallpaperPreviewScene
 import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewActionsViewModel.Companion.getEditActivityIntent
-import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewConfigViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
@@ -611,18 +607,12 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                     // fly when transition starts.
                     alwaysCompose = isFoldable,
                 ) {
-                    val liveModel: LiveWallpaperModel? =
-                        (wallpaperPreviewViewModel.wallpaper.collectAsState().value
-                            as? LiveWallpaperModel)
-                    val configModel =
-                        liveModel
-                            ?.liveWallpaperData
-                            ?.description
-                            ?.toPreviewConfigModel(requireContext())
-                    if (configModel != null) {
-                        val options = configModel.options
-                        val configViewModel = remember(options) { PreviewConfigViewModel(options) }
-                        val title = configModel.option?.label ?: stringResource(R.string.preview)
+                    val configViewModel by
+                        wallpaperPreviewViewModel.livePreviewConfigViewModel
+                            .collectAsStateWithLifecycle(initialValue = null)
+                    configViewModel?.let { viewModel ->
+                        val liveModel = viewModel.liveModel
+                        val title = viewModel.label ?: stringResource(R.string.preview)
                         PreviewConfigScene(
                             title = title,
                             isFoldable = isFoldable,
@@ -634,13 +624,10 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                             homeScreenPreview = homeScreenPreview,
                             homeScreenUnfoldedPreview = homeScreenUnfoldedPreview,
                             displaySizes = displaySizes,
-                            configViewModel = configViewModel,
-                            onOptionChosen = { contentDiff: PersistableBundle? ->
-                                contentDiff?.let { onOptionChosen(it, liveModel, configViewModel) }
-                            },
+                            configViewModel = viewModel,
                             onCancel = {
                                 wallpaperPreviewViewModel.resetCurrentDescription()
-                                configViewModel.reset()
+                                viewModel.reset()
                             },
                             onDone = {
                                 wallpaperPreviewViewModel.updatePreviewWithCurrentDescription(
@@ -813,45 +800,6 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                     }
                 }
         }
-    }
-
-    /**
-     * Handle selecting one option in a group of options displayed in [PreviewConfigScene], most
-     * importantly applying [contentDiff] to the current preview's content bundle and updating the
-     * preview engine.
-     */
-    private fun onOptionChosen(
-        contentDiff: PersistableBundle,
-        liveModel: LiveWallpaperModel,
-        configViewModel: PreviewConfigViewModel,
-    ) {
-        // Create the updated content bundle
-        val currentContent =
-            wallpaperPreviewViewModel.previewDescription?.content
-                ?: liveModel.liveWallpaperData.description.content
-        val newContent = currentContent.apply { putAll(contentDiff) }
-
-        // Create an updated preview config to match the new selections
-        val currentConfig = liveModel.liveWallpaperData.description.previewConfig
-        val newConfig =
-            currentConfig
-                ?.optionGroups
-                ?.toMutableList() // TODO remove this
-                ?.let { groups ->
-                    val idx = configViewModel.getSelectedIndices()
-                    groups.forEachIndexed { index, group -> group.setSelectedIndex(idx[index]) }
-                    currentConfig.toBuilder().setOptionGroups(groups).build()
-                }
-
-        // Update the current description with the new content bundle and preview config
-        val newDescription =
-            liveModel.liveWallpaperData.description
-                .toBuilder()
-                .setContent(newContent)
-                .setPreviewConfig(newConfig)
-                .build()
-        wallpaperPreviewViewModel.previewDescription = newDescription
-        wallpaperPreviewViewModel.updateCurrentDescription(newDescription)
     }
 
     private fun onWallpaperApplied() {

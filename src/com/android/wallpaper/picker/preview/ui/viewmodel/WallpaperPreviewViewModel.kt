@@ -51,6 +51,7 @@ import com.android.wallpaper.picker.preview.data.repository.ImageEffectsReposito
 import com.android.wallpaper.picker.preview.domain.interactor.PreviewActionsInteractor
 import com.android.wallpaper.picker.preview.domain.interactor.WallpaperPreviewInteractor
 import com.android.wallpaper.picker.preview.shared.model.FullPreviewCropModel
+import com.android.wallpaper.picker.preview.shared.model.toPreviewConfigModel
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity.Companion.DEFAULT_EFFECT_TYPE
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity.Companion.SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS
@@ -79,6 +80,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.runningFold
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -184,6 +186,28 @@ constructor(
     private fun getWallpaperPreviewSource(): Screen = if (isViewAsHome) HOME_SCREEN else LOCK_SCREEN
 
     val wallpaper: StateFlow<WallpaperModel?> = interactor.wallpaperModel
+
+    val livePreviewConfigViewModel: Flow<PreviewConfigViewModel?> =
+        wallpaper
+            .map { wallpaperModel ->
+                (wallpaperModel as? LiveWallpaperModel)?.let { liveModel ->
+                    val configModel =
+                        liveModel.liveWallpaperData.description.toPreviewConfigModel(context)
+                    val options = configModel?.options
+                    options?.let {
+                        PreviewConfigViewModel(
+                            options = it,
+                            label = configModel.option?.label,
+                            liveModel = liveModel,
+                            getCurrentDescription = { previewDescription },
+                            updateCurrentDescription = ::updateCurrentDescription,
+                        )
+                    }
+                }
+            }
+            // Make this a shared flow so config change restarts do not trigger re-emit and reset
+            // LivePreviewConfigViewModel
+            .shareIn(scope = viewModelScope, started = SharingStarted.Lazily, replay = 1)
 
     val preferredClockSize: Flow<ClockSize?> = interactor.preferredClockSize
 
