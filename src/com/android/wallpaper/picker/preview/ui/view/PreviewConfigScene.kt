@@ -74,6 +74,7 @@ import com.android.compose.theme.LocalAndroidColorScheme
 import com.android.wallpaper.R
 import com.android.wallpaper.picker.preview.shared.model.PreviewConfigModel.Option
 import com.android.wallpaper.picker.preview.shared.model.PreviewConfigModel.OptionGroup
+import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.Elements
 import com.android.wallpaper.picker.preview.ui.view.previewpager.FoldablePreviewPager
 import com.android.wallpaper.picker.preview.ui.view.previewpager.SinglePreviewPager
 import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewConfigViewModel
@@ -108,7 +109,12 @@ fun ContentScope.PreviewConfigScene(
     Column(modifier = Modifier.fillMaxSize()) {
         Spacer(modifier = Modifier.height(systemBarPadding.calculateTopPadding()))
 
-        PreviewConfigTopToolbar(onCancel = onCancel, onDone = onDone, title = title)
+        PreviewConfigTopToolbar(
+            onCancel = onCancel,
+            onDone = onDone,
+            title = title,
+            modifier = Modifier.element(Elements.PreviewConfigTopToolbar),
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -140,14 +146,19 @@ fun ContentScope.PreviewConfigScene(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 17.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Top),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            OptionSet(selectedGroup, selectedOptions, configViewModel)
+        Box(modifier = Modifier.element(Elements.BottomFloatingSheetContainer)) {
+            Column(
+                modifier =
+                    Modifier.element(Elements.PreviewConfigFloatingSheet)
+                        .fillMaxWidth()
+                        .padding(horizontal = 17.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Top),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                OptionSet(selectedGroup, selectedOptions, configViewModel)
 
-            GroupSet(configViewModel.options, selectedGroup, configViewModel)
+                GroupSet(configViewModel.options, selectedGroup, configViewModel)
+            }
         }
 
         // Bottom handle bar space to avoid the bottom icon overlapping with the handle bar.
@@ -362,7 +373,7 @@ private fun PreviewConfigTopToolbar(
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        Box(modifier = modifier.padding(vertical = 4.dp)) {
+        Box(modifier = Modifier.padding(vertical = 4.dp)) {
             IconButton(
                 modifier = Modifier.width(52.dp).height(40.dp),
                 onClick = {
