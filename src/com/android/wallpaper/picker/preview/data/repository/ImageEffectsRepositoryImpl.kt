@@ -247,7 +247,10 @@ constructor(
     ): LiveWallpaperModel? {
         val componentName =
             if (containsKey(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT)) {
-                getParcelable<ComponentName>(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT)
+                getParcelable(
+                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                    ComponentName::class.java,
+                )
             } else {
                 null
             } ?: return null

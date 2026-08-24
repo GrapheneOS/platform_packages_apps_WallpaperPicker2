@@ -48,12 +48,15 @@ object SurfaceViewUtils {
 
     /** Return the surface package. */
     fun getSurfacePackage(bundle: Bundle): SurfaceControlViewHost.SurfacePackage? {
-        return bundle.getParcelable(KEY_SURFACE_PACKAGE)
+        return bundle.getParcelable(
+            KEY_SURFACE_PACKAGE,
+            SurfaceControlViewHost.SurfacePackage::class.java,
+        )
     }
 
     /** Return the message callback. */
     fun getCallback(bundle: Bundle): Message? {
-        return bundle.getParcelable(KEY_CALLBACK)
+        return bundle.getParcelable(KEY_CALLBACK, Message::class.java)
     }
 
     /** Removes the view from its parent and attaches to the surface control */
