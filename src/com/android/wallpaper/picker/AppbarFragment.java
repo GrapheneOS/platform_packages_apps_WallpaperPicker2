@@ -33,6 +33,7 @@ import android.widget.Toolbar;
 import android.widget.Toolbar.OnMenuItemClickListener;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
@@ -202,14 +203,21 @@ public abstract class AppbarFragment extends BottomActionBarFragment
     }
 
     private void setUpUpArrow() {
-        Drawable backIcon = getResources().getDrawable(
+        Context context = getContext();
+        if (context == null) {
+            return;
+        }
+        Drawable backIcon = AppCompatResources.getDrawable(
+                context,
                 com.android.settingslib.collapsingtoolbar.R.drawable
-                        .settingslib_expressive_icon_back)
-                .mutate();
-        backIcon.setAutoMirrored(true);
-        mToolbar.setNavigationIcon(backIcon);
-        mToolbar.setNavigationContentDescription(R.string.bottom_action_bar_back);
-        mToolbar.setNavigationOnClickListener(v -> mHost.onUpArrowPressed());
+                        .settingslib_expressive_icon_back);
+        if (backIcon != null) {
+            backIcon = backIcon.mutate();
+            backIcon.setAutoMirrored(true);
+            mToolbar.setNavigationIcon(backIcon);
+            mToolbar.setNavigationContentDescription(R.string.bottom_action_bar_back);
+            mToolbar.setNavigationOnClickListener(v -> mHost.onUpArrowPressed());
+        }
     }
 
     /**
