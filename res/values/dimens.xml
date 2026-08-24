@@ -441,7 +441,7 @@
     <dimen name="wallpaper_picker_entry_background_top_corner_radius">42dp</dimen>
     <dimen name="wallpaper_picker_entry_button_drawable_padding">12dp</dimen>
     <dimen name="picker_motion_layout_bottom_padding">0dp</dimen>
-    <dimen name="customization_option_wallpaper_entry_height">68dp</dimen>
+    <dimen name="customization_option_wallpaper_entry_height">60dp</dimen>
 
     <!-- Vertical padding for the customization toolbar. Default is 0dp, but it's overridden
          via desktop RRO to provide more space on desktop. -->
