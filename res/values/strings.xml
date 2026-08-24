@@ -367,6 +367,8 @@
     <string name="wallpaper_description_pane_title_without_subtitle">Wallpaper Description. %1$s</string>
     <!-- Label for a button to close a dialog or pane. [CHAR_LIMIT=20] -->
     <string name="close">Close</string>
+    <!-- State description for when an option is selected. [CHAR LIMIT=none] -->
+    <string name="selected_state_description">Selected</string>
     <!-- Label for the 'Customize' tab of view pager in wallpaper preview activity.
          [CHAR_LIMIT=25] -->
     <string name="tab_customize">Customize</string>
