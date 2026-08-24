@@ -198,7 +198,8 @@ public class LiveWallpaperInfo extends WallpaperInfo {
 
     protected LiveWallpaperInfo(Parcel in) {
         super(in);
-        mInfo = in.readParcelable(android.app.WallpaperInfo.class.getClassLoader());
+        mInfo = in.readParcelable(android.app.WallpaperInfo.class.getClassLoader(),
+                android.app.WallpaperInfo.class);
         mVisibleTitle = in.readInt() == 1;
         mCollectionId = in.readString();
         mWallpaperDescription = in.readParcelable(WallpaperDescription.class.getClassLoader(),
