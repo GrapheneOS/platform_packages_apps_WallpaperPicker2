@@ -232,7 +232,11 @@ fun ContentScope.SinglePreviewPager(
                 onDispose {
                     preview.accessibilityDelegate = null
                     preview.setOnClickListener(null)
+                    // The shared preview is only clickable in this pager
+                    preview.isClickable = false
                     preview.onFocusChangeListener = null
+                    // Keep the shared preview focusable so that accessibility can pick up
+                    preview.isFocusable = true
                 }
             }
 

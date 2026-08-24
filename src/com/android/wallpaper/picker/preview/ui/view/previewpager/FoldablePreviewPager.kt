@@ -364,11 +364,19 @@ fun ContentScope.FoldablePreviewPager(
                 onDispose {
                     foldedPreview.accessibilityDelegate = null
                     foldedPreview.setOnClickListener(null)
+                    // The shared preview is only clickable in this pager
+                    foldedPreview.isClickable = false
                     foldedPreview.onFocusChangeListener = null
+                    // Keep the shared preview focusable so that accessibility can pick up
+                    foldedPreview.isFocusable = true
 
                     unfoldedPreview.accessibilityDelegate = null
                     unfoldedPreview.setOnClickListener(null)
+                    // The shared preview is only clickable in this pager
+                    unfoldedPreview.isClickable = false
                     unfoldedPreview.onFocusChangeListener = null
+                    // Keep the shared preview focusable so that accessibility can pick up
+                    unfoldedPreview.isFocusable = true
                 }
             }
 
