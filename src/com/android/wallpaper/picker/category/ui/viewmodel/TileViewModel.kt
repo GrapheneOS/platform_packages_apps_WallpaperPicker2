@@ -28,6 +28,8 @@ data class TileViewModel(
     /** This is the primary image source for the tile */
     val thumbnailAsset: Asset?,
     val text: String,
+    /** This is an icon shown on the bottom right of the tile */
+    val overlayIcon: Drawable? = null,
     val showTitle: Boolean = true,
     val maxCategoriesInRow: SectionCardinality = SectionCardinality.Single,
     val contentDescription: String? = null,

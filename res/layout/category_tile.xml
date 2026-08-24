@@ -49,6 +49,14 @@
             android:layout_height="match_parent"
             android:background="@color/materialColorOnSurfaceVariant"
             android:scaleType="centerCrop" />
+
+        <ImageView
+            android:id="@+id/overlay_icon"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginHorizontal="10dp"
+            android:layout_marginVertical="10dp"
+            android:layout_gravity="bottom|end"/>
     </androidx.cardview.widget.CardView>
 
     <TextView
