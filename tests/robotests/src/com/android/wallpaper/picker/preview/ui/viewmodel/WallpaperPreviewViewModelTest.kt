@@ -18,14 +18,18 @@ package com.android.wallpaper.picker.preview.ui.viewmodel
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.WallpaperInfo
+import android.app.wallpaper.PreviewConfig
+import android.app.wallpaper.WallpaperDescription
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Rect
+import android.os.PersistableBundle
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.viewModels
 import androidx.test.core.app.ActivityScenario
+import com.android.wallpaper.R
 import com.android.wallpaper.effects.FakeEffectsController
 import com.android.wallpaper.model.Screen
 import com.android.wallpaper.model.wallpaper.DeviceDisplayType
@@ -597,6 +601,200 @@ class WallpaperPreviewViewModelTest {
                 .isEqualTo(0)
             assertThat(enabled).isFalse()
         }
+    }
+
+    @Test
+    fun livePreviewConfigViewModel_null_whenStaticWallpaper() = testScope.runTest {
+        val livePreviewConfigViewModel =
+            collectLastValue(wallpaperPreviewViewModel.livePreviewConfigViewModel)
+        val staticModel =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
+            )
+        wallpaperPreviewRepository.setWallpaperModel(staticModel)
+        executePendingWork(this)
+
+        assertThat(livePreviewConfigViewModel()).isNull()
+    }
+
+    @Test
+    fun livePreviewConfigViewModel_null_whenLiveWallpaperWithoutPreviewConfig() =
+        testScope.runTest {
+            val livePreviewConfigViewModel =
+                collectLastValue(wallpaperPreviewViewModel.livePreviewConfigViewModel)
+            val description =
+                WallpaperDescription.Builder().setComponent(effectsWallpaperInfo.component).build()
+            val liveModel =
+                WallpaperModelTestUtils.getLiveWallpaperModel(
+                    wallpaperId = "testId",
+                    collectionId = "testCollection",
+                    systemWallpaperInfo = effectsWallpaperInfo,
+                    description = description,
+                )
+            wallpaperPreviewRepository.setWallpaperModel(liveModel)
+            executePendingWork(this)
+
+            assertThat(livePreviewConfigViewModel()).isNull()
+        }
+
+    @Test
+    fun livePreviewConfigViewModel_emitsViewModel_whenLiveWallpaperWithPreviewConfig() =
+        testScope.runTest {
+            val livePreviewConfigViewModel =
+                collectLastValue(wallpaperPreviewViewModel.livePreviewConfigViewModel)
+            val wallpaperInfo =
+                WallpaperInfoUtils.createWallpaperInfo(
+                    context = appContext,
+                    componentName = ComponentName(appContext.packageName, "TestWallpaperService"),
+                )
+            val groupOption =
+                PreviewConfig.Option("group1", R.drawable.cancel_icon, R.string.app_name, null)
+            val childOption1 =
+                PreviewConfig.Option(
+                    "option1",
+                    R.drawable.cancel_icon,
+                    R.string.app_name,
+                    PersistableBundle().apply { putString("key", "val1") },
+                )
+            val childOption2 =
+                PreviewConfig.Option(
+                    "option2",
+                    R.drawable.cancel_icon,
+                    R.string.app_name,
+                    PersistableBundle().apply { putString("key", "val2") },
+                )
+            val optionGroup =
+                PreviewConfig.OptionGroup(groupOption, listOf(childOption1, childOption2)).apply {
+                    selectedIndex = 0
+                }
+            val optionsButton =
+                PreviewConfig.Option(
+                    "optionsButton",
+                    R.drawable.cancel_icon,
+                    R.string.app_name,
+                    null,
+                )
+            val previewConfig =
+                PreviewConfig.Builder()
+                    .setOptionsButton(optionsButton)
+                    .setOptionGroups(listOf(optionGroup))
+                    .build()
+            val description =
+                WallpaperDescription.Builder()
+                    .setComponent(wallpaperInfo.component)
+                    .setPreviewConfig(previewConfig)
+                    .build()
+            val liveModel =
+                WallpaperModelTestUtils.getLiveWallpaperModel(
+                    wallpaperId = "testId",
+                    collectionId = "testCollection",
+                    systemWallpaperInfo = wallpaperInfo,
+                    description = description,
+                )
+            wallpaperPreviewRepository.setWallpaperModel(liveModel)
+            executePendingWork(this)
+
+            val previewConfigVm = livePreviewConfigViewModel()
+            assertThat(previewConfigVm).isNotNull()
+            assertThat(previewConfigVm?.options?.size).isEqualTo(1)
+            assertThat(previewConfigVm?.label).isEqualTo(appContext.getString(R.string.app_name))
+            assertThat(previewConfigVm?.liveModel).isEqualTo(liveModel)
+
+            // Verify selecting an option updates previewDescription on WallpaperPreviewViewModel
+            val group = previewConfigVm!!.options.first()
+            previewConfigVm.setSelectedOption(group, group.options[1])
+            val diff = PersistableBundle().apply { putString("key", "val2") }
+            previewConfigVm.onOptionChosen(diff)
+
+            assertThat(wallpaperPreviewViewModel.previewDescription).isNotNull()
+            assertThat(wallpaperPreviewViewModel.previewDescription?.content?.getString("key"))
+                .isEqualTo("val2")
+            assertThat(
+                    wallpaperPreviewViewModel.previewDescription
+                        ?.previewConfig
+                        ?.optionGroups
+                        ?.get(0)
+                        ?.selectedIndex
+                )
+                .isEqualTo(1)
+        }
+
+    @Test
+    fun updateCurrentDescription_updatesPreviewDescription() = testScope.runTest {
+        val description =
+            WallpaperDescription.Builder()
+                .setComponent(effectsWallpaperInfo.component)
+                .setContent(PersistableBundle().apply { putString("testKey", "testVal") })
+                .build()
+
+        wallpaperPreviewViewModel.updateCurrentDescription(description)
+
+        assertThat(wallpaperPreviewViewModel.previewDescription).isEqualTo(description)
+    }
+
+    @Test
+    fun updatePreviewWithCurrentDescription_updatesWallpaperModelAndClearsPreviewDescription() =
+        testScope.runTest {
+            val initialDescription =
+                WallpaperDescription.Builder()
+                    .setComponent(effectsWallpaperInfo.component)
+                    .setContent(PersistableBundle().apply { putString("key1", "val1") })
+                    .build()
+            val liveModel =
+                WallpaperModelTestUtils.getLiveWallpaperModel(
+                    wallpaperId = "testId",
+                    collectionId = "testCollection",
+                    systemWallpaperInfo = effectsWallpaperInfo,
+                    description = initialDescription,
+                )
+            wallpaperPreviewRepository.setWallpaperModel(liveModel)
+            executePendingWork(this)
+
+            val updatedDescription =
+                initialDescription
+                    .toBuilder()
+                    .setContent(PersistableBundle().apply { putString("key2", "val2") })
+                    .build()
+            wallpaperPreviewViewModel.previewDescription = updatedDescription
+
+            wallpaperPreviewViewModel.updatePreviewWithCurrentDescription(liveModel)
+            executePendingWork(this)
+
+            assertThat(wallpaperPreviewViewModel.previewDescription).isNull()
+            val currentWallpaper =
+                wallpaperPreviewViewModel.wallpaper.value as? WallpaperModel.LiveWallpaperModel
+            assertThat(currentWallpaper?.liveWallpaperData?.description)
+                .isEqualTo(updatedDescription)
+        }
+
+    @Test
+    fun resetCurrentDescription_clearsPreviewDescription() = testScope.runTest {
+        val initialDescription =
+            WallpaperDescription.Builder()
+                .setComponent(effectsWallpaperInfo.component)
+                .setContent(PersistableBundle().apply { putString("key1", "val1") })
+                .build()
+        val liveModel =
+            WallpaperModelTestUtils.getLiveWallpaperModel(
+                wallpaperId = "testId",
+                collectionId = "testCollection",
+                systemWallpaperInfo = effectsWallpaperInfo,
+                description = initialDescription,
+            )
+        wallpaperPreviewRepository.setWallpaperModel(liveModel)
+        executePendingWork(this)
+
+        val tempDescription =
+            initialDescription
+                .toBuilder()
+                .setContent(PersistableBundle().apply { putString("tempKey", "tempVal") })
+                .build()
+        wallpaperPreviewViewModel.previewDescription = tempDescription
+
+        wallpaperPreviewViewModel.resetCurrentDescription()
+
+        assertThat(wallpaperPreviewViewModel.previewDescription).isNull()
     }
 
     /**

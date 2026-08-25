@@ -338,6 +338,7 @@ object ExtendedWallpaperEffectsUtils {
         liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils,
         exitActivityOnCancel: Boolean,
     ): ActivityResultLauncher<Intent> {
+        var exitActivityOnCancel = exitActivityOnCancel
         return activity.activityResultRegistry.register(
             key = PREVIEW_SETTINGS_RESULT_REGISTRY,
             lifecycleOwner = lifecycleOwner,
@@ -349,6 +350,7 @@ object ExtendedWallpaperEffectsUtils {
 
                     override fun parseResult(resultCode: Int, intent: Intent?): Int {
                         if (resultCode == RESULT_OK) {
+                            exitActivityOnCancel = false
                             handleSuccessfulResult(
                                 intent,
                                 activity,

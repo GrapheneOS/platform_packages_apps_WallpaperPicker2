@@ -104,6 +104,7 @@ constructor(
                     defaultDrawable = null,
                     thumbnailAsset =
                         ContentUriAsset(context, staticWallpaperModel?.imageWallpaperData?.uri),
+                    overlayIcon = category.categoryModel.commonCategoryData.overlayIcon,
                     text = category.categoryModel.commonCategoryData.title,
                     showTitle = false,
                     maxCategoriesInRow = SectionCardinality.Single,
@@ -154,6 +155,7 @@ constructor(
                 TileViewModel(
                     defaultDrawable = null,
                     thumbnailAsset = staticWallpaperModel?.commonWallpaperData?.thumbAsset,
+                    overlayIcon = null,
                     text = wallpaperModel.value.commonWallpaperData.title ?: "",
                     showTitle = false,
                     contentDescription = defaultWallpaperContentDescription,
@@ -183,6 +185,7 @@ constructor(
                     TileViewModel(
                         defaultDrawable = category.commonCategoryData.thumbnailDrawable,
                         thumbnailAsset = category.collectionCategoryData?.thumbAsset,
+                        overlayIcon = category.commonCategoryData.overlayIcon,
                         text = category.commonCategoryData.title,
                         showTitle = true,
                         maxCategoriesInRow = SectionCardinality.Triple,
@@ -215,6 +218,7 @@ constructor(
                 TileViewModel(
                     defaultDrawable = category.commonCategoryData.thumbnailDrawable,
                     thumbnailAsset = category.collectionCategoryData?.thumbAsset,
+                    overlayIcon = category.commonCategoryData.overlayIcon,
                     text = category.commonCategoryData.title,
                     showTitle = true,
                     maxCategoriesInRow = SectionCardinality.Triple,
@@ -280,6 +284,7 @@ constructor(
                         TileViewModel(
                             defaultDrawable = category.commonCategoryData.thumbnailDrawable,
                             thumbnailAsset = null,
+                            overlayIcon = category.commonCategoryData.overlayIcon,
                             text = category.commonCategoryData.title,
                             maxCategoriesInRow = SectionCardinality.Triple,
                             onClicked = {

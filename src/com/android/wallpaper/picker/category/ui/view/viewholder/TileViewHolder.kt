@@ -44,6 +44,8 @@ class TileViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
     private val wallpaperCategoryImage: ImageView = itemView.requireViewById(R.id.image)
     private val categoryCardView: CardView = itemView.requireViewById(R.id.category)
 
+    private val overlayIcon: ImageView = itemView.findViewById(R.id.overlay_icon)
+
     fun bind(
         item: TileViewModel,
         context: Context,
@@ -102,6 +104,10 @@ class TileViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         categoryCardView.radius = tileRadius.toFloat()
         FocusRingDrawable.findAndMutate(categoryCardView.foreground)?.focusRingRadius =
             categoryCardView.radius
+
+        if (item.overlayIcon != null) {
+            overlayIcon.setImageDrawable(item.overlayIcon)
+        }
 
         if (item.thumbnailAsset != null) {
             val placeHolderColor =

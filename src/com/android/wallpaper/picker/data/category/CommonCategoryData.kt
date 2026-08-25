@@ -25,6 +25,7 @@ data class CommonCategoryData(
     val collectionId: String,
     val priority: Int,
     val thumbnailDrawable: Drawable? = null,
+    val overlayIcon: Drawable? = null,
     val isRotationEnabled: Boolean = false,
 
     /**

@@ -25,6 +25,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -96,6 +97,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.android.compose.modifiers.padding
+import com.android.compose.modifiers.size
+import com.android.compose.ui.graphics.painter.DrawablePainter
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.module.logging.UserEventLogger
@@ -381,6 +385,19 @@ fun CategoryTile(
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 TileImageView(tile = tile, modifier = Modifier.fillMaxSize())
+
+                tile.overlayIcon?.let {
+                    Box(
+                        modifier = Modifier.fillMaxSize().padding(10.dp),
+                        contentAlignment = Alignment.BottomEnd,
+                    ) {
+                        Image(
+                            painter = DrawablePainter(drawable = tile.overlayIcon),
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp),
+                        )
+                    }
+                }
             }
         }
         if (tile.showTitle) {

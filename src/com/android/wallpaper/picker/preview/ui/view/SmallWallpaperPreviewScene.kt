@@ -234,111 +234,115 @@ fun ContentScope.SmallWallpaperPreviewScene(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        Row(
-            modifier =
-                Modifier.element(Elements.SmallPreviewBottomActionBar)
-                    .fillMaxWidth()
-                    .padding(top = 12.dp, bottom = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (!isEditButtonVisible) {
-                if (isEffectsButtonVisible) {
-                    ActionButtonWithLabel(
-                        iconDrawableRes = R.drawable.ic_effect,
-                        labelRes = R.string.tab_effects,
-                        onClick = { onEffectsButtonClicked?.invoke() },
-                    )
-                } else if (isExtendedEffectButtonVisible) {
-                    ActionButtonWithLabel(
-                        iconDrawableRes = R.drawable.ic_effect,
-                        labelRes = R.string.tab_effects,
-                        onClick = {
-                            resetPreviewReady()
-                            onExtendedEffectButtonClicked?.invoke(
-                                extendedWallpaperEffectActivityLauncher
-                            )
-                        },
+        Box(modifier = Modifier.element(Elements.BottomFloatingSheetContainer)) {
+            Row(
+                modifier =
+                    Modifier.element(Elements.SmallPreviewBottomActionBar)
+                        .fillMaxWidth()
+                        .padding(top = 12.dp, bottom = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (!isEditButtonVisible) {
+                    if (isEffectsButtonVisible) {
+                        ActionButtonWithLabel(
+                            iconDrawableRes = R.drawable.ic_effect,
+                            labelRes = R.string.tab_effects,
+                            onClick = { onEffectsButtonClicked?.invoke() },
+                        )
+                    } else if (isExtendedEffectButtonVisible) {
+                        ActionButtonWithLabel(
+                            iconDrawableRes = R.drawable.ic_effect,
+                            labelRes = R.string.tab_effects,
+                            onClick = {
+                                resetPreviewReady()
+                                onExtendedEffectButtonClicked?.invoke(
+                                    extendedWallpaperEffectActivityLauncher
+                                )
+                            },
+                        )
+                    }
+                }
+
+                if (isInformationButtonVisible) {
+                    ActionButton(
+                        iconDrawableRes = R.drawable.ic_info_filled,
+                        contentDescriptionRes = R.string.tab_info,
+                        onClick = { onInformationClicked?.invoke() },
                     )
                 }
-            }
 
-            if (isInformationButtonVisible) {
-                ActionButton(
-                    iconDrawableRes = R.drawable.ic_info_filled,
-                    contentDescriptionRes = R.string.tab_info,
-                    onClick = { onInformationClicked?.invoke() },
-                )
-            }
+                if (isDownloadButtonVisible) {
+                    ActionButton(
+                        iconDrawableRes = R.drawable.ic_file_download_filled,
+                        contentDescriptionRes = R.string.bottom_action_bar_download,
+                        onClick = { onDownloadButtonClicked?.invoke() },
+                        showProgress = isDownloading,
+                    )
+                }
 
-            if (isDownloadButtonVisible) {
-                ActionButton(
-                    iconDrawableRes = R.drawable.ic_file_download_filled,
-                    contentDescriptionRes = R.string.bottom_action_bar_download,
-                    onClick = { onDownloadButtonClicked?.invoke() },
-                    showProgress = isDownloading,
-                )
-            }
-
-            if (isEditButtonVisible) {
-                if (Flags.photoShuffleFlag() && previewConfig?.effects != null) {
-                    previewConfig?.effects?.let { option ->
-                        ActionButtonWithLabel(
-                            drawable = option.drawable,
-                            label = option.label,
+                if (isEditButtonVisible) {
+                    if (Flags.photoShuffleFlag() && previewConfig?.effects != null) {
+                        previewConfig?.effects?.let { option ->
+                            ActionButtonWithLabel(
+                                drawable = option.drawable,
+                                label = option.label,
+                                onClick = {
+                                    editButtonIntent?.let { onNavigateToEditScreen.invoke(it) }
+                                },
+                            )
+                        }
+                    } else {
+                        ActionButton(
+                            iconDrawableRes = R.drawable.ic_edit_filled,
+                            contentDescriptionRes = R.string.edit_live_wallpaper,
                             onClick = {
                                 editButtonIntent?.let { onNavigateToEditScreen.invoke(it) }
                             },
                         )
                     }
-                } else {
+                }
+
+                if (isCustomizeVisible) {
                     ActionButton(
-                        iconDrawableRes = R.drawable.ic_edit_filled,
-                        contentDescriptionRes = R.string.edit_live_wallpaper,
-                        onClick = { editButtonIntent?.let { onNavigateToEditScreen.invoke(it) } },
+                        iconDrawableRes = R.drawable.ic_tune_filled,
+                        contentDescriptionRes = R.string.tab_customize,
+                        onClick = { onCustomizeClicked?.invoke() },
                     )
                 }
-            }
 
-            if (isCustomizeVisible) {
-                ActionButton(
-                    iconDrawableRes = R.drawable.ic_tune_filled,
-                    contentDescriptionRes = R.string.tab_customize,
-                    onClick = { onCustomizeClicked?.invoke() },
-                )
-            }
-
-            if (isShareButtonVisible) {
-                ActionButton(
-                    iconDrawableRes = R.drawable.ic_share_filled,
-                    contentDescriptionRes = R.string.tab_share,
-                    onClick = { shareButtonIntent?.let { onStartShareActivity.invoke(it) } },
-                )
-            }
-
-            if (isDeleteButtonVisible) {
-                ActionButton(
-                    iconDrawableRes = R.drawable.ic_delete_filled,
-                    contentDescriptionRes = R.string.delete_live_wallpaper,
-                    onClick = { onDeleteButtonClicked?.invoke() },
-                    modifier =
-                        Modifier.semantics { testTagsAsResourceId = true }
-                            .testTag(DELETE_BUTTON_TEST_RES_ID),
-                )
-            }
-
-            if (Flags.photoShuffleFlag()) {
-                previewConfig?.option?.let {
-                    ActionButtonWithLabel(
-                        drawable = it.drawable,
-                        label = it.label,
-                        onClick = {
-                            sceneState.setTargetScene(
-                                Scenes.ConfigurePreview,
-                                animationScope = coroutineScope,
-                            )
-                        },
+                if (isShareButtonVisible) {
+                    ActionButton(
+                        iconDrawableRes = R.drawable.ic_share_filled,
+                        contentDescriptionRes = R.string.tab_share,
+                        onClick = { shareButtonIntent?.let { onStartShareActivity.invoke(it) } },
                     )
+                }
+
+                if (isDeleteButtonVisible) {
+                    ActionButton(
+                        iconDrawableRes = R.drawable.ic_delete_filled,
+                        contentDescriptionRes = R.string.delete_live_wallpaper,
+                        onClick = { onDeleteButtonClicked?.invoke() },
+                        modifier =
+                            Modifier.semantics { testTagsAsResourceId = true }
+                                .testTag(DELETE_BUTTON_TEST_RES_ID),
+                    )
+                }
+
+                if (Flags.photoShuffleFlag()) {
+                    previewConfig?.option?.let {
+                        ActionButtonWithLabel(
+                            drawable = it.drawable,
+                            label = it.label,
+                            onClick = {
+                                sceneState.setTargetScene(
+                                    Scenes.ConfigurePreview,
+                                    animationScope = coroutineScope,
+                                )
+                            },
+                        )
+                    }
                 }
             }
         }
