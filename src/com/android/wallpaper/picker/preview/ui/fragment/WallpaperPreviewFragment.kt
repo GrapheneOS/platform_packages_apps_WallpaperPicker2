@@ -155,6 +155,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         val FullPreviewBackground = ElementKey(debugName = "FullPreviewBackground")
         val FullPreviewTooltip = ElementKey(debugName = "FullPreviewTooltip")
         val ApplyWallpaperTitle = ElementKey(debugName = "ApplyWallpaperTitle")
+        val ApplyWallpaperSubTitle = ElementKey(debugName = "ApplyWallpaperSubTitle")
         val ApplyWallpaperLockScreenCheckbox =
             ElementKey(debugName = "ApplyWallpaperLockScreenCheckbox")
         val ApplyWallpaperHomeScreenCheckbox =

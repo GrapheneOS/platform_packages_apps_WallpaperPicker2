@@ -61,6 +61,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
+import com.android.compose.modifiers.padding
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.Screen.HOME_SCREEN
@@ -142,6 +143,10 @@ fun ContentScope.ApplyWallpaperScene(
     val displaySize = displaySizes.single
     val phoneAspectRatio: Float = displaySize.x.toFloat() / displaySize.y.toFloat()
 
+    val subTitle: String? by viewModel.applyWallpaperSubTitle.collectAsStateWithLifecycle(null)
+
+    val disableApplyWallpaperSelectionCheckBox: Boolean by
+        viewModel.disableApplyWallpaperSelectionCheckBox.collectAsStateWithLifecycle(true)
     val isLockScreenChecked: Boolean by
         viewModel.isLockCheckBoxChecked.collectAsStateWithLifecycle(false)
     val onLockScreenCheckChanged: (() -> Unit)? by
@@ -166,32 +171,31 @@ fun ContentScope.ApplyWallpaperScene(
                 )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Box(
+            Column(
                 modifier =
                     Modifier.element(Elements.ApplyWallpaperTitle)
                         .fillMaxWidth()
-                        .then(
-                            if (isDesktopOrFoldable) {
-                                Modifier.padding(24.dp)
-                            } else {
-                                Modifier.padding(
-                                    start = 24.dp,
-                                    top = 80.dp,
-                                    end = 24.dp,
-                                    bottom = 16.dp,
-                                )
-                            }
-                        ),
-                contentAlignment = Alignment.Center,
+                        .padding(
+                            top = if (isDesktopOrFoldable) 24.dp else 80.dp,
+                            bottom = 24.dp,
+                            start = 24.dp,
+                            end = 24.dp,
+                        )
+                        .semantics(mergeDescendants = true) { heading() },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(
                     text = stringResource(R.string.apply_wallpaper_title_text),
-                    modifier = Modifier.semantics { heading() },
                     fontSize = 36.sp,
                     lineHeight = 44.sp,
                     color = colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                 )
+
+                subTitle?.let {
+                    Text(text = it, color = colorScheme.onSurface, textAlign = TextAlign.Center)
+                }
             }
 
             Box(
@@ -211,6 +215,8 @@ fun ContentScope.ApplyWallpaperScene(
                         enableNavToFullPreview = false,
                         pagerCheckBoxViewModel =
                             PagerCheckBoxViewModel(
+                                disableApplyWallpaperSelectionCheckBox =
+                                    disableApplyWallpaperSelectionCheckBox,
                                 isLockScreenChecked = isLockScreenChecked,
                                 isHomeScreenChecked = isHomeScreenChecked,
                                 onCheckChanged = { screen ->
@@ -253,6 +259,7 @@ fun ContentScope.ApplyWallpaperScene(
                                 LabelCheckbox(
                                     modifier =
                                         Modifier.element(Elements.ApplyWallpaperLockScreenCheckbox),
+                                    enabled = !disableApplyWallpaperSelectionCheckBox,
                                     isChecked = isLockScreenChecked,
                                     onCheckedChange = { onLockScreenCheckChanged?.invoke() },
                                     text = stringResource(R.string.lock_screen_tab),
@@ -292,6 +299,7 @@ fun ContentScope.ApplyWallpaperScene(
                                 LabelCheckbox(
                                     modifier =
                                         Modifier.element(Elements.ApplyWallpaperHomeScreenCheckbox),
+                                    enabled = !disableApplyWallpaperSelectionCheckBox,
                                     isChecked = isHomeScreenChecked,
                                     onCheckedChange = { onHomeScreenCheckChanged?.invoke() },
                                     text = stringResource(R.string.home_screen_tab),

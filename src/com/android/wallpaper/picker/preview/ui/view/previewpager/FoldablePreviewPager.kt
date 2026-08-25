@@ -86,6 +86,7 @@ private val CHECKBOX_MIN_HEIGHT = 48.dp
 private val CHECKBOX_TOP_SPACING = 8.dp
 
 data class PagerCheckBoxViewModel(
+    val disableApplyWallpaperSelectionCheckBox: Boolean,
     val isLockScreenChecked: Boolean,
     val isHomeScreenChecked: Boolean,
     val onCheckChanged: ((screen: Screen) -> Unit),
@@ -449,6 +450,7 @@ fun ContentScope.FoldablePreviewPager(
                                 )
                                 .heightIn(min = CHECKBOX_MIN_HEIGHT)
                                 .wrapContentHeight(),
+                        enabled = !pagerCheckBoxViewModel.disableApplyWallpaperSelectionCheckBox,
                         isChecked =
                             when (screen) {
                                 LOCK_SCREEN -> pagerCheckBoxViewModel.isLockScreenChecked
