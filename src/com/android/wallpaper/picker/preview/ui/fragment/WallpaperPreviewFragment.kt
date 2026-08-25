@@ -160,6 +160,10 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         val ApplyWallpaperHomeScreenCheckbox =
             ElementKey(debugName = "ApplyWallpaperHomeScreenCheckbox")
         val ApplyWallpaperBottomButtons = ElementKey(debugName = "ApplyWallpaperBottomButtons")
+        val PreviewConfigTopToolbar = ElementKey(debugName = "PreviewConfigTopToolbar")
+        val PreviewConfigFloatingSheet = ElementKey(debugName = "PreviewConfigFloatingSheet")
+        // Shared container for the bottom floating sheet / action bar
+        val BottomFloatingSheetContainer = ElementKey(debugName = "BottomFloatingSheetContainer")
     }
 
     object SharedElements {
@@ -762,6 +766,31 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                     smallPreviewToFullPreviewTransitionSpec()
                 }
             }
+            from(Scenes.SmallPreview, to = Scenes.ConfigurePreview) {
+                spec = tween(durationMillis = 350)
+                timestampRange(endMillis = 150) {
+                    fade(Elements.SmallPreviewTopToolbar)
+                    fade(Elements.SmallPreviewBottomActionBar)
+                }
+                timestampRange(startMillis = 200) {
+                    fade(Elements.PreviewConfigTopToolbar)
+                    fade(Elements.PreviewConfigFloatingSheet)
+                }
+            }
+            from(Scenes.ConfigurePreview, to = Scenes.FullLockPreview) {
+                previewConfigToFullPreviewTransitionSpec()
+            }
+            from(Scenes.ConfigurePreview, to = Scenes.FullHomePreview) {
+                previewConfigToFullPreviewTransitionSpec()
+            }
+            if (isFoldable) {
+                from(Scenes.ConfigurePreview, to = Scenes.FullLockUnfoldedPreview) {
+                    previewConfigToFullPreviewTransitionSpec()
+                }
+                from(Scenes.ConfigurePreview, to = Scenes.FullHomeUnfoldedPreview) {
+                    previewConfigToFullPreviewTransitionSpec()
+                }
+            }
         }
     }
 
@@ -770,6 +799,19 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         timestampRange(endMillis = 150) {
             fade(Elements.SmallPreviewTopToolbar)
             fade(Elements.SmallPreviewBottomActionBar)
+        }
+        timestampRange(startMillis = 200) {
+            fade(Elements.FullPreviewTopToolbar)
+            fade(Elements.FullPreviewBackground)
+        }
+        timestampRange(startMillis = 350) { fade(Elements.FullPreviewTooltip) }
+    }
+
+    private fun TransitionBuilder.previewConfigToFullPreviewTransitionSpec() {
+        spec = tween(durationMillis = 350)
+        timestampRange(endMillis = 150) {
+            fade(Elements.PreviewConfigTopToolbar)
+            fade(Elements.PreviewConfigFloatingSheet)
         }
         timestampRange(startMillis = 200) {
             fade(Elements.FullPreviewTopToolbar)
