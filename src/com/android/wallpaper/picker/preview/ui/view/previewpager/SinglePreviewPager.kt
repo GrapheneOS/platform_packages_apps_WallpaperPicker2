@@ -134,13 +134,19 @@ fun ContentScope.SinglePreviewPager(
                 if (page == 0) SharedElements.LockScreen else SharedElements.HomeScreen
             val preview = if (page == 0) lockScreenPreview else homeScreenPreview
 
-            val onClick by
-                viewModel
-                    .onSmallPreviewClicked(previewTarget.screen, previewTarget.deviceDisplayType) {
-                        moveSurfaceViewToTop(previewTarget.screen)
-                        sceneState.setTargetScene(targetScene, animationScope = coroutineScope)
-                    }
-                    .collectAsStateWithLifecycle(null)
+            // We have to remember the onClick flow since the function onSmallPreviewClicked() will
+            // create a new flow every time when it is called. If we don't remember the flow, this
+            // will potentially cause infinite recompositions.
+            val onClickFlow = remember {
+                viewModel.onSmallPreviewClicked(
+                    previewTarget.screen,
+                    previewTarget.deviceDisplayType,
+                ) {
+                    moveSurfaceViewToTop(previewTarget.screen)
+                    sceneState.setTargetScene(targetScene, animationScope = coroutineScope)
+                }
+            }
+            val onClick by onClickFlow.collectAsStateWithLifecycle(null)
 
             val interactionSource = remember { MutableInteractionSource() }
             val focusInteraction = remember { mutableStateOf<FocusInteraction.Focus?>(null) }
