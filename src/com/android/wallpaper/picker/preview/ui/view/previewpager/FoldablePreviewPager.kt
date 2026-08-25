@@ -73,6 +73,7 @@ import com.android.wallpaper.picker.preview.ui.view.rememberPreviewIndication
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -266,7 +267,9 @@ fun ContentScope.FoldablePreviewPager(
                             ) {
                                 if (pagerState.currentPage != page) {
                                     coroutineScope.launch {
-                                        delay(50)
+                                        // We introduce a small delay to allow the layout and focus
+                                        // pass to settle before initiating the scroll animation.
+                                        delay(50.milliseconds)
                                         if (pagerState.currentPage != page) {
                                             try {
                                                 pagerState.animateScrollToPage(page)
@@ -306,7 +309,7 @@ fun ContentScope.FoldablePreviewPager(
                     // and focus pass to settle before initiating the scroll animation.
                     if (hasFocus && pagerState.currentPage != page) {
                         coroutineScope.launch {
-                            delay(50)
+                            delay(50.milliseconds)
                             if (pagerState.currentPage != page) {
                                 try {
                                     pagerState.animateScrollToPage(page)
@@ -335,7 +338,7 @@ fun ContentScope.FoldablePreviewPager(
                     // and focus pass to settle before initiating the scroll animation.
                     if (hasFocus && pagerState.currentPage != page) {
                         coroutineScope.launch {
-                            delay(50)
+                            delay(50.milliseconds)
                             if (pagerState.currentPage != page) {
                                 try {
                                     pagerState.animateScrollToPage(page)
@@ -361,11 +364,19 @@ fun ContentScope.FoldablePreviewPager(
                 onDispose {
                     foldedPreview.accessibilityDelegate = null
                     foldedPreview.setOnClickListener(null)
+                    // The shared preview is only clickable in this pager
+                    foldedPreview.isClickable = false
                     foldedPreview.onFocusChangeListener = null
+                    // Keep the shared preview focusable so that accessibility can pick up
+                    foldedPreview.isFocusable = true
 
                     unfoldedPreview.accessibilityDelegate = null
                     unfoldedPreview.setOnClickListener(null)
+                    // The shared preview is only clickable in this pager
+                    unfoldedPreview.isClickable = false
                     unfoldedPreview.onFocusChangeListener = null
+                    // Keep the shared preview focusable so that accessibility can pick up
+                    unfoldedPreview.isFocusable = true
                 }
             }
 
