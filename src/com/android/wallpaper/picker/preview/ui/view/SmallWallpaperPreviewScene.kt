@@ -74,7 +74,6 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
-import com.android.compose.modifiers.height
 import com.android.systemui.shared.Flags
 import com.android.wallpaper.R
 import com.android.wallpaper.model.Screen

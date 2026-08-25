@@ -39,7 +39,6 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MovableElementKey
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
@@ -127,24 +126,21 @@ fun ContentScope.SinglePreviewPager(
                 if (page == 0) SharedElements.LockScreen else SharedElements.HomeScreen
             val preview = if (page == 0) lockScreenPreview else homeScreenPreview
 
-            // We have to remember the onClick flow since the function onSmallPreviewClicked() will
-            // create a new flow every time when it is called. If we don't remember the flow, this
-            // will potentially cause infinite recompositions.
-            val onClickFlow = remember {
-                viewModel.onSmallPreviewClicked(
-                    previewTarget.screen,
-                    previewTarget.deviceDisplayType,
-                ) {
-                    moveSurfaceViewToTop(previewTarget.screen)
-                    sceneState.setTargetScene(targetScene, animationScope = coroutineScope)
-                }
-            }
-            val onClick by onClickFlow.collectAsStateWithLifecycle(null)
             val onClicked: () -> Unit = {
                 if (pagerState.currentPage != page) {
                     coroutineScope.launch { pagerState.animateScrollToPage(page) }
                 }
-                onClick?.invoke()
+                viewModel.onPreviewClicked(
+                    screen = previewTarget.screen,
+                    deviceDisplayType = previewTarget.deviceDisplayType,
+                    navigate = {
+                        moveSurfaceViewToTop(previewTarget.screen)
+                        sceneState.setTargetScene(
+                            targetScene = targetScene,
+                            animationScope = coroutineScope,
+                        )
+                    },
+                )
             }
             MovableElement(key = elementKey, modifier = Modifier.size(pageWidth, pageHeight)) {
                 content {

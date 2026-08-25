@@ -522,6 +522,133 @@ class WallpaperPreviewViewModelTest {
     }
 
     @Test
+    fun onPreviewClicked_isSelectedPreview_invokesNavigateAndDismissesTooltip() =
+        testScope.runTest {
+            wallpaperPreferences.setHasSmallPreviewTooltipBeenShown(false)
+            wallpaperPreviewViewModel.setSmallPreviewSelectedTab(Screen.HOME_SCREEN)
+            var navigated = false
+
+            wallpaperPreviewViewModel.onPreviewClicked(
+                Screen.HOME_SCREEN,
+                DeviceDisplayType.UNFOLDED,
+            ) {
+                navigated = true
+            }
+
+            assertThat(navigated).isTrue()
+            assertThat(wallpaperPreferences.getHasSmallPreviewTooltipBeenShown()).isTrue()
+        }
+
+    @Test
+    fun onPreviewClicked_isSelectedPreview_setsHasClickedOnSmallPreview() = testScope.runTest {
+        val hasClickedOnSmallPreview =
+            collectLastValue(wallpaperPreviewViewModel.hasClickedOnSmallPreview)
+        wallpaperPreviewViewModel.setSmallPreviewSelectedTab(Screen.LOCK_SCREEN)
+
+        assertThat(hasClickedOnSmallPreview()).isFalse()
+
+        wallpaperPreviewViewModel.onPreviewClicked(Screen.LOCK_SCREEN, DeviceDisplayType.SINGLE) {}
+
+        assertThat(hasClickedOnSmallPreview()).isTrue()
+    }
+
+    @Test
+    fun onPreviewClicked_isSelectedPreview_updatesFullWorkspacePreviewConfig() = testScope.runTest {
+        wallpaperPreviewViewModel.setSmallPreviewSelectedTab(Screen.HOME_SCREEN)
+
+        wallpaperPreviewViewModel.onPreviewClicked(
+            Screen.HOME_SCREEN,
+            DeviceDisplayType.UNFOLDED,
+        ) {}
+
+        val config =
+            collectLastValue(wallpaperPreviewViewModel.fullWorkspacePreviewConfigViewModel)()
+        assertThat(config?.deviceDisplayType).isEqualTo(DeviceDisplayType.UNFOLDED)
+        assertThat(config?.previewUtils).isEqualTo(homePreviewUtils)
+    }
+
+    @Test
+    fun onPreviewClicked_isSelectedPreview_updatesFullWallpaperPreviewConfig() = testScope.runTest {
+        val model = WallpaperModelTestUtils.getStaticWallpaperModel("testId", "testCollection")
+        updateFullWallpaperFlow(model, WhichPreview.PREVIEW_CURRENT, listOf(HANDHELD))
+        runCurrent()
+        wallpaperPreviewViewModel.setSmallPreviewSelectedTab(Screen.LOCK_SCREEN)
+
+        wallpaperPreviewViewModel.onPreviewClicked(Screen.LOCK_SCREEN, DeviceDisplayType.SINGLE) {}
+
+        val fullWallpaper = collectLastValue(wallpaperPreviewViewModel.fullWallpaper)()
+        assertThat(fullWallpaper).isNotNull()
+        fullWallpaper?.run {
+            assertThat(config.deviceDisplayType).isEqualTo(DeviceDisplayType.SINGLE)
+            assertThat(config.screen).isEqualTo(Screen.LOCK_SCREEN)
+            assertThat(wallpaper).isEqualTo(model)
+            assertThat(displaySize).isEqualTo(HANDHELD.displaySize)
+            assertThat(allowUserCropping).isTrue()
+            assertThat(whichPreview).isEqualTo(WhichPreview.PREVIEW_CURRENT)
+        }
+    }
+
+    @Test
+    fun onPreviewClicked_isNotSelectedPreview_doesNotUpdateFullWorkspacePreviewConfigOrNavigate() =
+        testScope.runTest {
+            wallpaperPreviewViewModel.setSmallPreviewSelectedTab(Screen.LOCK_SCREEN)
+            var navigated = false
+
+            wallpaperPreviewViewModel.onPreviewClicked(
+                Screen.HOME_SCREEN,
+                DeviceDisplayType.UNFOLDED,
+            ) {
+                navigated = true
+            }
+
+            val config =
+                collectLastValue(wallpaperPreviewViewModel.fullWorkspacePreviewConfigViewModel)()
+            assertThat(config).isNull()
+            assertThat(navigated).isFalse()
+        }
+
+    @Test
+    fun onPreviewClicked_whenClickingANotSelectedTab_updatesSelectedTab() = testScope.runTest {
+        wallpaperPreviewViewModel.setSmallPreviewSelectedTab(Screen.LOCK_SCREEN)
+        val selectedTab = collectLastValue(wallpaperPreviewViewModel.smallPreviewSelectedTab)
+
+        wallpaperPreviewViewModel.onPreviewClicked(
+            Screen.HOME_SCREEN,
+            DeviceDisplayType.UNFOLDED,
+        ) {}
+
+        assertThat(selectedTab()).isEqualTo(Screen.HOME_SCREEN)
+    }
+
+    @Test
+    fun onPreviewClicked_whenEffectInProgress_doesNotNavigateOrUpdateSelectedTab() =
+        testScope.runTest {
+            imageEffectsRepository.imageEffectsModel.value =
+                ImageEffectsModel(EffectStatus.EFFECT_APPLY_IN_PROGRESS)
+            runCurrent()
+            wallpaperPreviewViewModel.setSmallPreviewSelectedTab(Screen.LOCK_SCREEN)
+            val selectedTab = collectLastValue(wallpaperPreviewViewModel.smallPreviewSelectedTab)
+            var navigated = false
+
+            wallpaperPreviewViewModel.onPreviewClicked(
+                Screen.LOCK_SCREEN,
+                DeviceDisplayType.SINGLE,
+            ) {
+                navigated = true
+            }
+            val config =
+                collectLastValue(wallpaperPreviewViewModel.fullWorkspacePreviewConfigViewModel)()
+            assertThat(navigated).isFalse()
+            assertThat(config).isNull()
+
+            wallpaperPreviewViewModel.onPreviewClicked(
+                Screen.HOME_SCREEN,
+                DeviceDisplayType.UNFOLDED,
+            ) {}
+            assertThat(selectedTab()).isEqualTo(Screen.LOCK_SCREEN)
+        }
+
+    @Test
     fun clickCropButton_updatesCropHintsInfo() = testScope.runTest {
         val newCropRect = Rect(10, 10, 10, 10)
         val model =

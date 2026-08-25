@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -52,7 +51,6 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
 import com.android.wallpaper.R
@@ -183,47 +181,6 @@ fun ContentScope.FoldablePreviewPager(
                     LOCK_SCREEN -> PreviewTarget(LOCK_SCREEN, UNFOLDED)
                     HOME_SCREEN -> PreviewTarget(HOME_SCREEN, UNFOLDED)
                 }
-            // We have to remember the onClick flow since the function onSmallPreviewClicked() will
-            // create a new flow every time when it is called. If we don't remember the flow, this
-            // will potentially cause infinite recompositions.
-            val onClickFlow = remember {
-                viewModel.onSmallPreviewClicked(
-                    previewTarget.screen,
-                    previewTarget.deviceDisplayType,
-                ) {
-                    if (enableNavToFullPreview) {
-                        moveSurfaceViewToTop(previewTarget)
-                        sceneState.setTargetScene(
-                            targetScene =
-                                when (screen) {
-                                    LOCK_SCREEN -> Scenes.FullLockPreview
-                                    HOME_SCREEN -> Scenes.FullHomePreview
-                                },
-                            animationScope = coroutineScope,
-                        )
-                    }
-                }
-            }
-            val onClickUnfoldedFlow = remember {
-                viewModel.onSmallPreviewClicked(
-                    screen = previewTargetUnfolded.screen,
-                    deviceDisplayType = previewTargetUnfolded.deviceDisplayType,
-                ) {
-                    if (enableNavToFullPreview) {
-                        moveSurfaceViewToTop(previewTargetUnfolded)
-                        sceneState.setTargetScene(
-                            targetScene =
-                                when (screen) {
-                                    LOCK_SCREEN -> Scenes.FullLockUnfoldedPreview
-                                    HOME_SCREEN -> Scenes.FullHomeUnfoldedPreview
-                                },
-                            animationScope = coroutineScope,
-                        )
-                    }
-                }
-            }
-            val onClick: (() -> Unit)? by onClickFlow.collectAsStateWithLifecycle(null)
-            val onClickUnfolded by onClickUnfoldedFlow.collectAsStateWithLifecycle(null)
 
             Column(
                 modifier =
@@ -249,7 +206,23 @@ fun ContentScope.FoldablePreviewPager(
                                 if (pagerState.currentPage != page) {
                                     coroutineScope.launch { pagerState.animateScrollToPage(page) }
                                 }
-                                onClick?.invoke()
+                                viewModel.onPreviewClicked(
+                                    screen = previewTarget.screen,
+                                    deviceDisplayType = previewTarget.deviceDisplayType,
+                                    navigate = {
+                                        if (enableNavToFullPreview) {
+                                            moveSurfaceViewToTop(previewTarget)
+                                            sceneState.setTargetScene(
+                                                targetScene =
+                                                    when (screen) {
+                                                        LOCK_SCREEN -> Scenes.FullLockPreview
+                                                        HOME_SCREEN -> Scenes.FullHomePreview
+                                                    },
+                                                animationScope = coroutineScope,
+                                            )
+                                        }
+                                    },
+                                )
                             }
                             val description = getPreviewDescription(previewTarget)
                             val interactionSource = remember { MutableInteractionSource() }
@@ -301,7 +274,25 @@ fun ContentScope.FoldablePreviewPager(
                                 if (pagerState.currentPage != page) {
                                     coroutineScope.launch { pagerState.animateScrollToPage(page) }
                                 }
-                                onClickUnfolded?.invoke()
+                                viewModel.onPreviewClicked(
+                                    screen = previewTargetUnfolded.screen,
+                                    deviceDisplayType = previewTargetUnfolded.deviceDisplayType,
+                                    navigate = {
+                                        if (enableNavToFullPreview) {
+                                            moveSurfaceViewToTop(previewTargetUnfolded)
+                                            sceneState.setTargetScene(
+                                                targetScene =
+                                                    when (screen) {
+                                                        LOCK_SCREEN ->
+                                                            Scenes.FullLockUnfoldedPreview
+                                                        HOME_SCREEN ->
+                                                            Scenes.FullHomeUnfoldedPreview
+                                                    },
+                                                animationScope = coroutineScope,
+                                            )
+                                        }
+                                    },
+                                )
                             }
                             val description = getPreviewDescription(previewTargetUnfolded)
                             val interactionSource = remember { MutableInteractionSource() }
