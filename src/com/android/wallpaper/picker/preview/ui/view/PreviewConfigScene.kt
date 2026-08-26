@@ -67,6 +67,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -396,7 +398,11 @@ private fun PreviewConfigTopToolbar(
         Spacer(modifier = Modifier.width(12.dp))
 
         Text(
-            modifier = Modifier.weight(1f),
+            modifier =
+                Modifier.weight(1f).semantics {
+                    paneTitle = title
+                    heading()
+                },
             text = title,
             fontSize = 20.sp,
             color = colorScheme.onSurface,

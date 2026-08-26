@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
@@ -74,7 +75,6 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
-import com.android.compose.modifiers.height
 import com.android.systemui.shared.Flags
 import com.android.wallpaper.R
 import com.android.wallpaper.model.Screen
@@ -445,9 +445,14 @@ private fun SmallPreviewTopToolbar(
 
         Spacer(modifier = Modifier.width(12.dp))
 
+        val title = stringResource(R.string.preview)
         Text(
-            modifier = Modifier.weight(1f).semantics { heading() },
-            text = stringResource(R.string.preview),
+            modifier =
+                Modifier.weight(1f).semantics {
+                    paneTitle = title
+                    heading()
+                },
+            text = title,
             fontSize = 20.sp,
             color = colorScheme.onSurface,
         )
