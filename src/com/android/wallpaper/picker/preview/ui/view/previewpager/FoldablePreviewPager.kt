@@ -73,6 +73,7 @@ import com.android.wallpaper.picker.preview.ui.view.rememberPreviewIndication
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -85,6 +86,7 @@ private val CHECKBOX_MIN_HEIGHT = 48.dp
 private val CHECKBOX_TOP_SPACING = 8.dp
 
 data class PagerCheckBoxViewModel(
+    val disableApplyWallpaperSelectionCheckBox: Boolean,
     val isLockScreenChecked: Boolean,
     val isHomeScreenChecked: Boolean,
     val onCheckChanged: ((screen: Screen) -> Unit),
@@ -180,44 +182,47 @@ fun ContentScope.FoldablePreviewPager(
                     LOCK_SCREEN -> PreviewTarget(LOCK_SCREEN, UNFOLDED)
                     HOME_SCREEN -> PreviewTarget(HOME_SCREEN, UNFOLDED)
                 }
-            val onClick: (() -> Unit)? by
-                viewModel
-                    .onSmallPreviewClicked(
-                        screen = previewTarget.screen,
-                        deviceDisplayType = previewTarget.deviceDisplayType,
-                    ) {
-                        if (enableNavToFullPreview) {
-                            moveSurfaceViewToTop(previewTarget)
-                            sceneState.setTargetScene(
-                                targetScene =
-                                    when (screen) {
-                                        LOCK_SCREEN -> Scenes.FullLockPreview
-                                        HOME_SCREEN -> Scenes.FullHomePreview
-                                    },
-                                animationScope = coroutineScope,
-                            )
-                        }
+            // We have to remember the onClick flow since the function onSmallPreviewClicked() will
+            // create a new flow every time when it is called. If we don't remember the flow, this
+            // will potentially cause infinite recompositions.
+            val onClickFlow = remember {
+                viewModel.onSmallPreviewClicked(
+                    previewTarget.screen,
+                    previewTarget.deviceDisplayType,
+                ) {
+                    if (enableNavToFullPreview) {
+                        moveSurfaceViewToTop(previewTarget)
+                        sceneState.setTargetScene(
+                            targetScene =
+                                when (screen) {
+                                    LOCK_SCREEN -> Scenes.FullLockPreview
+                                    HOME_SCREEN -> Scenes.FullHomePreview
+                                },
+                            animationScope = coroutineScope,
+                        )
                     }
-                    .collectAsStateWithLifecycle(null)
-            val onClickUnfolded by
-                viewModel
-                    .onSmallPreviewClicked(
-                        screen = previewTargetUnfolded.screen,
-                        deviceDisplayType = previewTargetUnfolded.deviceDisplayType,
-                    ) {
-                        if (enableNavToFullPreview) {
-                            moveSurfaceViewToTop(previewTargetUnfolded)
-                            sceneState.setTargetScene(
-                                targetScene =
-                                    when (screen) {
-                                        LOCK_SCREEN -> Scenes.FullLockUnfoldedPreview
-                                        HOME_SCREEN -> Scenes.FullHomeUnfoldedPreview
-                                    },
-                                animationScope = coroutineScope,
-                            )
-                        }
+                }
+            }
+            val onClickUnfoldedFlow = remember {
+                viewModel.onSmallPreviewClicked(
+                    screen = previewTargetUnfolded.screen,
+                    deviceDisplayType = previewTargetUnfolded.deviceDisplayType,
+                ) {
+                    if (enableNavToFullPreview) {
+                        moveSurfaceViewToTop(previewTargetUnfolded)
+                        sceneState.setTargetScene(
+                            targetScene =
+                                when (screen) {
+                                    LOCK_SCREEN -> Scenes.FullLockUnfoldedPreview
+                                    HOME_SCREEN -> Scenes.FullHomeUnfoldedPreview
+                                },
+                            animationScope = coroutineScope,
+                        )
                     }
-                    .collectAsStateWithLifecycle(null)
+                }
+            }
+            val onClick: (() -> Unit)? by onClickFlow.collectAsStateWithLifecycle(null)
+            val onClickUnfolded by onClickUnfoldedFlow.collectAsStateWithLifecycle(null)
 
             val foldedPreview = if (page == 0) lockScreenPreview else homeScreenPreview
             val unfoldedPreview =
@@ -263,7 +268,9 @@ fun ContentScope.FoldablePreviewPager(
                             ) {
                                 if (pagerState.currentPage != page) {
                                     coroutineScope.launch {
-                                        delay(50)
+                                        // We introduce a small delay to allow the layout and focus
+                                        // pass to settle before initiating the scroll animation.
+                                        delay(50.milliseconds)
                                         if (pagerState.currentPage != page) {
                                             try {
                                                 pagerState.animateScrollToPage(page)
@@ -303,7 +310,7 @@ fun ContentScope.FoldablePreviewPager(
                     // and focus pass to settle before initiating the scroll animation.
                     if (hasFocus && pagerState.currentPage != page) {
                         coroutineScope.launch {
-                            delay(50)
+                            delay(50.milliseconds)
                             if (pagerState.currentPage != page) {
                                 try {
                                     pagerState.animateScrollToPage(page)
@@ -332,7 +339,7 @@ fun ContentScope.FoldablePreviewPager(
                     // and focus pass to settle before initiating the scroll animation.
                     if (hasFocus && pagerState.currentPage != page) {
                         coroutineScope.launch {
-                            delay(50)
+                            delay(50.milliseconds)
                             if (pagerState.currentPage != page) {
                                 try {
                                     pagerState.animateScrollToPage(page)
@@ -358,11 +365,19 @@ fun ContentScope.FoldablePreviewPager(
                 onDispose {
                     foldedPreview.accessibilityDelegate = null
                     foldedPreview.setOnClickListener(null)
+                    // The shared preview is only clickable in this pager
+                    foldedPreview.isClickable = false
                     foldedPreview.onFocusChangeListener = null
+                    // Keep the shared preview focusable so that accessibility can pick up
+                    foldedPreview.isFocusable = true
 
                     unfoldedPreview.accessibilityDelegate = null
                     unfoldedPreview.setOnClickListener(null)
+                    // The shared preview is only clickable in this pager
+                    unfoldedPreview.isClickable = false
                     unfoldedPreview.onFocusChangeListener = null
+                    // Keep the shared preview focusable so that accessibility can pick up
+                    unfoldedPreview.isFocusable = true
                 }
             }
 
@@ -435,6 +450,7 @@ fun ContentScope.FoldablePreviewPager(
                                 )
                                 .heightIn(min = CHECKBOX_MIN_HEIGHT)
                                 .wrapContentHeight(),
+                        enabled = !pagerCheckBoxViewModel.disableApplyWallpaperSelectionCheckBox,
                         isChecked =
                             when (screen) {
                                 LOCK_SCREEN -> pagerCheckBoxViewModel.isLockScreenChecked

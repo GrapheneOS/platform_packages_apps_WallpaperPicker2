@@ -53,6 +53,7 @@ private val ROW_PADDING_VERTICAL = 4.dp
 /** A checkbox with a label. */
 @Composable
 fun LabelCheckbox(
+    enabled: Boolean,
     isChecked: Boolean,
     onCheckedChange: () -> Unit,
     text: String,
@@ -75,6 +76,7 @@ fun LabelCheckbox(
             modifier
                 .indication(focusOnlyInteractionSource, customIndication)
                 .toggleable(
+                    enabled = enabled,
                     value = isChecked,
                     interactionSource = interactionSource,
                     indication = null,
@@ -95,7 +97,11 @@ fun LabelCheckbox(
                     .size(CHECKBOX_SIZE)
                     .then(
                         if (isChecked) {
-                            Modifier.background(colorScheme.primary, CircleShape)
+                            Modifier.background(
+                                if (enabled) colorScheme.primary
+                                else colorScheme.primary.copy(alpha = 0.38f),
+                                CircleShape,
+                            )
                         } else {
                             Modifier.border(
                                 width = CHECKBOX_BORDER_SIZE,

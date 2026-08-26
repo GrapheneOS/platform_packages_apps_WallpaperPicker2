@@ -36,7 +36,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.scrollBy
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -62,6 +61,7 @@ import com.android.wallpaper.picker.preview.ui.view.rememberPreviewIndication
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -134,13 +134,19 @@ fun ContentScope.SinglePreviewPager(
                 if (page == 0) SharedElements.LockScreen else SharedElements.HomeScreen
             val preview = if (page == 0) lockScreenPreview else homeScreenPreview
 
-            val onClick by
-                viewModel
-                    .onSmallPreviewClicked(previewTarget.screen, previewTarget.deviceDisplayType) {
-                        moveSurfaceViewToTop(previewTarget.screen)
-                        sceneState.setTargetScene(targetScene, animationScope = coroutineScope)
-                    }
-                    .collectAsStateWithLifecycle(null)
+            // We have to remember the onClick flow since the function onSmallPreviewClicked() will
+            // create a new flow every time when it is called. If we don't remember the flow, this
+            // will potentially cause infinite recompositions.
+            val onClickFlow = remember {
+                viewModel.onSmallPreviewClicked(
+                    previewTarget.screen,
+                    previewTarget.deviceDisplayType,
+                ) {
+                    moveSurfaceViewToTop(previewTarget.screen)
+                    sceneState.setTargetScene(targetScene, animationScope = coroutineScope)
+                }
+            }
+            val onClick by onClickFlow.collectAsStateWithLifecycle(null)
 
             val interactionSource = remember { MutableInteractionSource() }
             val focusInteraction = remember { mutableStateOf<FocusInteraction.Focus?>(null) }
@@ -167,12 +173,14 @@ fun ContentScope.SinglePreviewPager(
                                         .ACTION_ACCESSIBILITY_FOCUS
                             ) {
                                 if (pagerState.currentPage != page) {
+                                    // We introduce a small delay to allow the layout and focus pass
+                                    // to settle before initiating the scroll animation.
                                     coroutineScope.launch {
-                                        delay(50)
+                                        delay(50.milliseconds)
                                         if (pagerState.currentPage != page) {
                                             try {
                                                 pagerState.animateScrollToPage(page)
-                                            } catch (e: Exception) {
+                                            } catch (_: Exception) {
                                                 // Silent fail
                                             }
                                         }
@@ -197,7 +205,7 @@ fun ContentScope.SinglePreviewPager(
                     // and focus pass to settle before initiating the scroll animation.
                     if (hasFocus && pagerState.currentPage != page) {
                         coroutineScope.launch {
-                            delay(50)
+                            delay(50.milliseconds)
                             if (pagerState.currentPage != page) {
                                 try {
                                     pagerState.animateScrollToPage(page)
@@ -224,7 +232,11 @@ fun ContentScope.SinglePreviewPager(
                 onDispose {
                     preview.accessibilityDelegate = null
                     preview.setOnClickListener(null)
+                    // The shared preview is only clickable in this pager
+                    preview.isClickable = false
                     preview.onFocusChangeListener = null
+                    // Keep the shared preview focusable so that accessibility can pick up
+                    preview.isFocusable = true
                 }
             }
 

@@ -22,6 +22,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -49,6 +51,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,11 +60,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -70,7 +76,6 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
-import com.android.compose.theme.LocalAndroidColorScheme
 import com.android.wallpaper.R
 import com.android.wallpaper.picker.preview.shared.model.PreviewConfigModel.Option
 import com.android.wallpaper.picker.preview.shared.model.PreviewConfigModel.OptionGroup
@@ -281,28 +286,43 @@ private fun OptionButton(
     modifier: Modifier = Modifier,
 ) {
     val colorScheme: ColorScheme = MaterialTheme.colorScheme
+    val buttonShape = RoundedCornerShape(size = if (selected) 24.dp else 360.dp)
+    val selectedStateDescription = stringResource(R.string.selected_state_description)
+    // When option is not selected, make sure both click action and selection states are announced.
+    // When option is selected, make sure only selection state is announced.
+    val selectionModifier =
+        if (!selected) {
+            modifier
+                .selectable(
+                    selected = selected,
+                    onClick = onClick,
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(focusRingShape = buttonShape, enablePressIndication = false),
+                )
+                .semantics(mergeDescendants = true) {}
+        } else {
+            modifier.semantics(mergeDescendants = true) {
+                this.stateDescription = selectedStateDescription
+            }
+        }
+
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Top),
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.width(64.dp),
+        modifier = selectionModifier.width(64.dp),
     ) {
         val iconColor = if (selected) colorScheme.onPrimaryFixed else colorScheme.onSurfaceVariant
-        Button(
-            modifier = modifier.height(56.dp),
-            onClick = { onClick.invoke() },
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor =
-                        if (selected) LocalAndroidColorScheme.current.primaryFixedDim
-                        else colorScheme.surfaceContainerHigh,
-                    contentColor = iconColor,
-                ),
-            shape = RoundedCornerShape(size = if (selected) 24.dp else 360.dp),
+        val buttonColor =
+            if (selected) colorScheme.primaryFixedDim else colorScheme.surfaceContainerHigh
+        Box(
+            modifier =
+                Modifier.height(64.dp).fillMaxWidth().clip(buttonShape).background(buttonColor),
+            contentAlignment = Alignment.Center,
         ) {
-            Image(
+            Icon(
                 bitmap = option.drawable.toBitmap().asImageBitmap(),
                 contentDescription = null, // Handled by the button label
-                colorFilter = ColorFilter.tint(iconColor),
+                tint = iconColor,
             )
         }
         Text(
