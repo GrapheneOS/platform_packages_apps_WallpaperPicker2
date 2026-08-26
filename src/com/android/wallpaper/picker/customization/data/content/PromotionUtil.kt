@@ -16,6 +16,7 @@
 
 package com.android.wallpaper.picker.customization.data.content
 
+import android.graphics.drawable.Drawable
 import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
 
 /** Util for getting the promotional tiles shown in the carousel on the main screen. */
@@ -24,4 +25,6 @@ interface PromotionUtil {
     fun getPromotionTileViewModelList(): List<TileViewModel>
 
     fun getPackThemePromotionTile(onTileClicked: () -> Unit): TileViewModel?
+
+    fun getIntentCreativePromotionTileDrawable(): Drawable?
 }

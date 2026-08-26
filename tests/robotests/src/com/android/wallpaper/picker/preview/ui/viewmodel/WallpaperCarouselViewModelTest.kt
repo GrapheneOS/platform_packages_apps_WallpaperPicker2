@@ -17,6 +17,7 @@
 package com.android.wallpaper.picker.preview.ui.viewmodel
 
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.os.Looper
 import android.stats.style.StyleEnums
 import com.android.customization.packtheme.domain.interactor.PackThemeInteractor
@@ -279,6 +280,10 @@ class WallpaperCarouselViewModelTest {
                 override fun getPackThemePromotionTile(onTileClicked: () -> Unit): TileViewModel {
                     return packThemeTile.copy(onClicked = onTileClicked)
                 }
+
+                override fun getIntentCreativePromotionTileDrawable(): Drawable? {
+                    return null
+                }
             }
 
         val fakePackThemeInteractor =
@@ -348,6 +353,10 @@ class WallpaperCarouselViewModelTest {
                                 onTileClicked()
                             },
                         )
+                    }
+
+                    override fun getIntentCreativePromotionTileDrawable(): Drawable? {
+                        return null
                     }
                 }
 
@@ -434,6 +443,10 @@ class WallpaperCarouselViewModelTest {
                     override fun getPackThemePromotionTile(
                         onTileClicked: () -> Unit
                     ): TileViewModel? = null
+
+                    override fun getIntentCreativePromotionTileDrawable(): Drawable? {
+                        return null
+                    }
                 }
 
             underTest =
