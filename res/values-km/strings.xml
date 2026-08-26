@@ -100,6 +100,8 @@
     <string name="wallpaper_description_pane_title_with_two_subtitles" msgid="1468521799039641044">"ការពណ៌នាអំពីផ្ទាំង​រូបភាព។ %1$s។ %2$s។ %3$s"</string>
     <string name="wallpaper_description_pane_title_without_subtitle" msgid="4406520869020710550">"ការពណ៌នាអំពីផ្ទាំង​រូបភាព។ %1$s"</string>
     <string name="close" msgid="6078060765140260619">"បិទ"</string>
+    <!-- no translation found for selected_state_description (4586275793199548773) -->
+    <skip />
     <string name="tab_customize" msgid="2533745409174959960">"ប្ដូរ​តាម​បំណង"</string>
     <string name="tab_effects" msgid="3213606157589233901">"បែបផែន"</string>
     <string name="tab_share" msgid="6676269624804601227">"ចែករំលែក"</string>
