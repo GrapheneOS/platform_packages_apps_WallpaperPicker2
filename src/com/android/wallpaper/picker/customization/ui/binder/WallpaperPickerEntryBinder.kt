@@ -226,7 +226,7 @@ object WallpaperPickerEntryBinder {
             }
         }
 
-        if (!isPromoUi) {
+        if (!isPromoUi || shouldShowDesktopUi) {
             view.suggestedPhotosText?.let { suggestedPhotosText ->
                 ColorUpdateBinder.bind(
                     setColor = { color -> suggestedPhotosText.setTextColor(color) },
@@ -391,6 +391,7 @@ object WallpaperPickerEntryBinder {
         curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
         userEventLogger: UserEventLogger,
     ) {
+        val isPromoUi = BaseFlags.get(wallpaperPickerEntryView.context).isPromoUi()
         val wallpaperCarouselDesktop: ComposeView =
             wallpaperPickerEntryView.wallpaperCarouselDesktop ?: return
 
@@ -399,6 +400,9 @@ object WallpaperPickerEntryBinder {
                 launch {
                     viewModel.wallpaperCarouselItems.collect { items ->
                         if (items.isNotEmpty()) {
+                            if (isPromoUi) {
+                                wallpaperPickerEntryView.isVisible = true
+                            }
                             wallpaperPickerEntryView.setExpandable(expandable = true)
                             wallpaperCarouselDesktop.setContent {
                                 val isWallpaperApplying by
@@ -412,7 +416,11 @@ object WallpaperPickerEntryBinder {
                             }
                         } else {
                             wallpaperPickerEntryView.post {
-                                wallpaperPickerEntryView.setExpandable(expandable = false)
+                                if (isPromoUi) {
+                                    wallpaperPickerEntryView.isVisible = false
+                                } else {
+                                    wallpaperPickerEntryView.setExpandable(expandable = false)
+                                }
                             }
                         }
                     }
