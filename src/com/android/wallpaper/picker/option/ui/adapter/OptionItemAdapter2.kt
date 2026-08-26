@@ -51,6 +51,10 @@ class OptionItemAdapter2<T>(
     private val items = mutableListOf<OptionItemViewModel2<T>>()
     private var setItemsJob: Job? = null
 
+    fun getItem(position: Int): OptionItemViewModel2<T>? {
+        return items.getOrNull(position)
+    }
+
     init {
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
