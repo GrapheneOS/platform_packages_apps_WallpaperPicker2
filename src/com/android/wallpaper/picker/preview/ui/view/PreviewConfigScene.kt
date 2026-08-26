@@ -22,6 +22,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,10 +42,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -66,8 +66,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -184,7 +184,8 @@ fun GroupSet(
                     color = MaterialTheme.colorScheme.surfaceBright,
                     shape = RoundedCornerShape(size = 360.dp),
                 )
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -208,16 +209,28 @@ private fun GroupButton(
     modifier: Modifier = Modifier,
 ) {
     val colorScheme: ColorScheme = MaterialTheme.colorScheme
+    val buttonShape = RoundedCornerShape(size = 360.dp)
+    val buttonColor = if (selected) colorScheme.secondaryContainer else colorScheme.surfaceBright
+    val interactionSource = remember { MutableInteractionSource() }
+    val indication = ripple(focusRingShape = buttonShape, enablePressIndication = false)
 
-    Button(
-        modifier = modifier.height(48.dp).padding(vertical = 4.dp),
-        onClick = { onClick.invoke() },
-        colors =
-            ButtonDefaults.buttonColors(
-                containerColor =
-                    if (selected) colorScheme.secondaryContainer else colorScheme.surfaceBright
-            ),
-        shape = RoundedCornerShape(size = 360.dp),
+    Box(
+        modifier =
+            modifier
+                .height(48.dp)
+                .padding(vertical = 4.dp) // outer padding
+                .clip(buttonShape)
+                .background(buttonColor)
+                .selectable(
+                    selected = selected,
+                    onClick = onClick,
+                    interactionSource = interactionSource,
+                    indication = indication,
+                    role = Role.Tab,
+                )
+                .semantics(mergeDescendants = true) {}
+                .padding(horizontal = 16.dp, vertical = 10.dp), // inner padding
+        contentAlignment = Alignment.Center,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -259,7 +272,7 @@ fun OptionSet(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().selectableGroup(),
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
@@ -287,36 +300,34 @@ private fun OptionButton(
 ) {
     val colorScheme: ColorScheme = MaterialTheme.colorScheme
     val buttonShape = RoundedCornerShape(size = if (selected) 24.dp else 360.dp)
-    val selectedStateDescription = stringResource(R.string.selected_state_description)
-    // When option is not selected, make sure both click action and selection states are announced.
-    // When option is selected, make sure only selection state is announced.
-    val selectionModifier =
-        if (!selected) {
-            modifier
-                .selectable(
-                    selected = selected,
-                    onClick = onClick,
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(focusRingShape = buttonShape, enablePressIndication = false),
-                )
-                .semantics(mergeDescendants = true) {}
-        } else {
-            modifier.semantics(mergeDescendants = true) {
-                this.stateDescription = selectedStateDescription
-            }
-        }
+    val interactionSource = remember { MutableInteractionSource() }
+    val indication = ripple(focusRingShape = buttonShape, enablePressIndication = false)
 
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Top),
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = selectionModifier.width(64.dp),
+        modifier =
+            modifier
+                .width(64.dp)
+                .selectable(
+                    selected = selected,
+                    onClick = onClick,
+                    interactionSource = interactionSource,
+                    indication = null,
+                    role = Role.RadioButton,
+                )
+                .semantics(mergeDescendants = true) {},
     ) {
         val iconColor = if (selected) colorScheme.onPrimaryFixed else colorScheme.onSurfaceVariant
         val buttonColor =
             if (selected) colorScheme.primaryFixedDim else colorScheme.surfaceContainerHigh
         Box(
             modifier =
-                Modifier.height(64.dp).fillMaxWidth().clip(buttonShape).background(buttonColor),
+                Modifier.height(64.dp)
+                    .fillMaxWidth()
+                    .clip(buttonShape)
+                    .background(buttonColor)
+                    .indication(interactionSource, indication),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
