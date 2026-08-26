@@ -27,6 +27,9 @@ import android.widget.ImageView
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,6 +67,7 @@ import androidx.compose.material3.LocalRippleThemeConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleDefaults.InsetFocusRingRippleThemeConfiguration
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -71,6 +75,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -81,6 +86,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
@@ -370,16 +376,34 @@ fun CategoryTile(
             RoundedCornerShape(dimensionResource(id = R.dimen.grid_item_all_radius_small))
         }
 
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val rippleIndication =
+        remember(shape) { ripple(focusRingShape = shape, enableFocusIndication = true) }
+
+    Column(
+        modifier =
+            modifier.testTag(THUMBNAIL_TEST_TAG).clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = tile.onClicked != null,
+                role = Role.Button,
+            ) {
+                tile.onClicked?.invoke()
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Card(
-            onClick = { tile.onClicked?.invoke() },
             modifier =
                 (if (isFeatured) {
                         Modifier.fillMaxWidth().height(sizeDp.height)
                     } else {
                         Modifier.size(sizeDp)
                     })
-                    .testTag(THUMBNAIL_TEST_TAG),
+                    .clip(shape)
+                    .indication(
+                        interactionSource = interactionSource,
+                        indication = rippleIndication,
+                    ),
             shape = shape,
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
