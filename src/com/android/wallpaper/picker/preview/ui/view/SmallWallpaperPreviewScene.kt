@@ -24,6 +24,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -290,6 +291,7 @@ fun ContentScope.SmallWallpaperPreviewScene(
                                 onClick = {
                                     editButtonIntent?.let { onNavigateToEditScreen.invoke(it) }
                                 },
+                                modifier = Modifier.weight(1f),
                             )
                         }
                     } else {
@@ -341,6 +343,7 @@ fun ContentScope.SmallWallpaperPreviewScene(
                                     animationScope = coroutineScope,
                                 )
                             },
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
@@ -549,14 +552,19 @@ private fun ActionButtonWithLabel(
         contentPadding = PaddingValues(horizontal = 20.dp),
     ) {
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
             Icon(
                 imageVector = ImageVector.vectorResource(iconDrawableRes),
                 contentDescription = null, // Handled by the button label
             )
-            Text(text = stringResource(labelRes))
+            Text(
+                text = stringResource(labelRes),
+                maxLines = 1,
+                modifier = Modifier.weight(1f, fill = false).basicMarquee(),
+            )
         }
     }
 }
@@ -582,15 +590,20 @@ private fun ActionButtonWithLabel(
         contentPadding = PaddingValues(horizontal = 20.dp),
     ) {
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
             Image(
                 bitmap = drawable.toBitmap().asImageBitmap(),
                 contentDescription = null, // Handled by the button label
                 colorFilter = ColorFilter.tint(colorScheme.primary),
             )
-            Text(text = label)
+            Text(
+                text = label,
+                maxLines = 1,
+                modifier = Modifier.weight(1f, fill = false).basicMarquee(),
+            )
         }
     }
 }
