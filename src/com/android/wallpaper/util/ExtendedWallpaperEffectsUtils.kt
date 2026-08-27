@@ -149,6 +149,12 @@ object ExtendedWallpaperEffectsUtils {
         ) {}
     }
 
+    /**
+     * Register ExtendedWallpaperEffectsActivity.
+     *
+     * @param navigateResultOk Navigates after Activity result ok
+     * @param navigateResultCancel Navigates after Activity result cancel
+     */
     fun registerExtendedWallpaperEffectsActivityLauncher2(
         activity: FragmentActivity,
         getApplicationContext: () -> Context?,
@@ -156,7 +162,8 @@ object ExtendedWallpaperEffectsUtils {
         wallpaperPreviewViewModel: WallpaperPreviewViewModel,
         exitActivityOnCancel: Boolean = false,
         liveWallpaperConnectionUtils: LiveWallpaperConnectionUtils,
-        cleanWallpaperPreview: () -> Unit,
+        navigateResultOk: (() -> Unit),
+        navigateResultCancel: (() -> Unit),
     ): ActivityResultLauncher<Intent> {
         return activity.activityResultRegistry.register(
             PREVIEW_EFFECTS_RESULT_REGISTRY,
@@ -174,10 +181,6 @@ object ExtendedWallpaperEffectsUtils {
                 override fun parseResult(resultCode: Int, intent: Intent?): Int {
                     if (resultCode == RESULT_OK) {
                         this.exitActivityOnCancel = false
-                        // RESULT_OK means we are updating the preview. We should clean wallpaper
-                        // preview since the old wallpaper can no longer show.
-                        cleanWallpaperPreview()
-
                         handleSuccessfulResult(
                             intent,
                             activity,
@@ -185,26 +188,12 @@ object ExtendedWallpaperEffectsUtils {
                             wallpaperPreviewViewModel,
                             liveWallpaperConnectionUtils,
                         )
+                        navigateResultOk.invoke()
                     } else {
-                        if (this.exitActivityOnCancel) {
-                            if (
-                                getApplicationContext()?.let { appContext ->
-                                    BaseFlags.get(appContext).enableMagicFlow()
-                                } == true
-                            ) {
-                                activity.window.decorView.post {
-                                    activity.onBackPressedDispatcher.onBackPressed()
-                                }
-                            } else {
-                                activity.finishAfterTransition()
-                            }
-                        } else if (
-                            wallpaperPreviewViewModel.wallpaper.value is LiveWallpaperModel
-                        ) {
-                            // clear the preview bindings before reconnecting the live wallpapers
-                            cleanWallpaperPreview()
+                        if (wallpaperPreviewViewModel.wallpaper.value is LiveWallpaperModel) {
                             wallpaperPreviewViewModel.reEmitWallpaperModel()
                         }
+                        navigateResultCancel.invoke()
                     }
                     return resultCode
                 }
