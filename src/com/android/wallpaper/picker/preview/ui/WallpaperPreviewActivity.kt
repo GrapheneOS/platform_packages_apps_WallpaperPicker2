@@ -101,6 +101,8 @@ class WallpaperPreviewActivity :
         window.requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS)
         super.onCreate(savedInstanceState)
 
+        title = getString(R.string.preview)
+
         wallpaperPreviewViewModel.isNewTask = intent.getBooleanExtra(IS_NEW_TASK, false)
         val baseFlags = BaseFlags.get(this)
         if (wallpaperPreviewViewModel.isNewTask && !baseFlags.enableMagicFlow()) {
