@@ -18,6 +18,7 @@ package com.android.wallpaper.picker.preview.ui.view
 
 import android.graphics.Bitmap
 import android.view.View
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Indication
@@ -41,12 +42,18 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
+import com.android.wallpaper.model.Screen.HOME_SCREEN
+import com.android.wallpaper.model.Screen.LOCK_SCREEN
 import com.android.wallpaper.model.wallpaper.DeviceDisplayType
+import com.android.wallpaper.model.wallpaper.DeviceDisplayType.FOLDED
+import com.android.wallpaper.model.wallpaper.DeviceDisplayType.SINGLE
+import com.android.wallpaper.model.wallpaper.DeviceDisplayType.UNFOLDED
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
 
@@ -67,14 +74,8 @@ fun PreviewScreen(
     val shouldShowTooltip by
         viewModel.smallTooltipViewModel.shouldShowTooltip.collectAsStateWithLifecycle(false)
 
-    Box(
-        modifier =
-            if (applyRoundedCorner) {
-                modifier.clip(previewTarget.deviceDisplayType.getRoundedCornerShape())
-            } else {
-                modifier
-            }
-    ) {
+    // Suppress semantics by clearAndSetSemantics with an empty body
+    Box(modifier = modifier.clip(previewTarget.deviceDisplayType.getRoundedCornerShape())) {
         AndroidView(modifier = Modifier.fillMaxSize(), factory = { preview })
 
         PreviewShade(
@@ -136,6 +137,39 @@ fun rememberPreviewIndication(shape: Shape): Indication {
         ripple(focusRingShape = shape, enableFocusIndication = true)
     } else {
         LocalIndication.current
+    }
+}
+
+/** Gets preview's content description for accessibility based on [PreviewTarget] */
+@Composable
+fun getPreviewDescription(previewTarget: PreviewTarget): String {
+    return if (previewTarget.deviceDisplayType == SINGLE) {
+        @StringRes
+        val stringRes =
+            when (previewTarget.screen) {
+                LOCK_SCREEN -> R.string.lock_wallpaper_preview_card_content_description
+                HOME_SCREEN -> R.string.home_wallpaper_preview_card_content_description
+            }
+        stringResource(stringRes)
+    } else {
+        @StringRes
+        val screenRes =
+            when (previewTarget.screen) {
+                LOCK_SCREEN -> R.string.lock_screen_message
+                HOME_SCREEN -> R.string.home_screen_message
+            }
+        @StringRes
+        val stateRes =
+            when (previewTarget.deviceDisplayType) {
+                SINGLE,
+                FOLDED -> R.string.folded_device_state_description
+                UNFOLDED -> R.string.unfolded_device_state_description
+            }
+        stringResource(
+            id = R.string.wallpaper_preview_card_content_description_non_editable,
+            stringResource(screenRes),
+            stringResource(stateRes),
+        )
     }
 }
 
