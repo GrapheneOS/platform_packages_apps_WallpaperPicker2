@@ -282,7 +282,9 @@ constructor(
                 .mapNotNull { category ->
                     category.collectionCategoryData?.wallpaperModels?.firstOrNull()?.let { model ->
                         TileViewModel(
-                            defaultDrawable = category.commonCategoryData.thumbnailDrawable,
+                            defaultDrawable =
+                                promotionUtil.get().getIntentCreativePromotionTileDrawable()
+                                    ?: category.commonCategoryData.thumbnailDrawable,
                             thumbnailAsset = null,
                             overlayIcon = category.commonCategoryData.overlayIcon,
                             text = category.commonCategoryData.title,

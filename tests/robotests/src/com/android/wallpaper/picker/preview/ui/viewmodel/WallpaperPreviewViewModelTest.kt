@@ -100,6 +100,7 @@ import org.robolectric.shadows.ShadowWallpaperManager
 class WallpaperPreviewViewModelTest {
     @get:Rule var hiltRule = HiltAndroidRule(this)
 
+    private lateinit var componentName: ComponentName
     private lateinit var scenario: ActivityScenario<PreviewTestActivity>
     private lateinit var wallpaperPreviewViewModel: WallpaperPreviewViewModel
     private lateinit var staticWallpapaperPreviewViewModel: StaticWallpaperPreviewViewModel
@@ -124,6 +125,7 @@ class WallpaperPreviewViewModelTest {
     @Before
     fun setUp() {
         hiltRule.inject()
+        componentName = ComponentName(appContext, WallpaperPreviewViewModelTest::class.java)
 
         InjectorProvider.setInjector(testInjector)
         Dispatchers.setMain(testDispatcher)
@@ -649,32 +651,31 @@ class WallpaperPreviewViewModelTest {
                     componentName = ComponentName(appContext.packageName, "TestWallpaperService"),
                 )
             val groupOption =
-                PreviewConfig.Option("group1", R.drawable.cancel_icon, R.string.app_name, null)
+                PreviewConfig.Option.Builder(componentName, appContext)
+                    .setIconId(R.drawable.cancel_icon)
+                    .setLabelId(R.string.app_name)
+                    .build()
             val childOption1 =
-                PreviewConfig.Option(
-                    "option1",
-                    R.drawable.cancel_icon,
-                    R.string.app_name,
-                    PersistableBundle().apply { putString("key", "val1") },
-                )
+                PreviewConfig.Option.Builder(componentName, appContext)
+                    .setIconId(R.drawable.cancel_icon)
+                    .setLabelId(R.string.app_name)
+                    .setContent(PersistableBundle().apply { putString("key", "val1") })
+                    .build()
             val childOption2 =
-                PreviewConfig.Option(
-                    "option2",
-                    R.drawable.cancel_icon,
-                    R.string.app_name,
-                    PersistableBundle().apply { putString("key", "val2") },
-                )
+                PreviewConfig.Option.Builder(componentName, appContext)
+                    .setIconId(R.drawable.cancel_icon)
+                    .setLabelId(R.string.app_name)
+                    .setContent(PersistableBundle().apply { putString("key", "val2") })
+                    .build()
             val optionGroup =
                 PreviewConfig.OptionGroup(groupOption, listOf(childOption1, childOption2)).apply {
                     selectedIndex = 0
                 }
             val optionsButton =
-                PreviewConfig.Option(
-                    "optionsButton",
-                    R.drawable.cancel_icon,
-                    R.string.app_name,
-                    null,
-                )
+                PreviewConfig.Option.Builder(componentName, appContext)
+                    .setIconId(R.drawable.cancel_icon)
+                    .setLabelId(R.string.app_name)
+                    .build()
             val previewConfig =
                 PreviewConfig.Builder()
                     .setOptionsButton(optionsButton)

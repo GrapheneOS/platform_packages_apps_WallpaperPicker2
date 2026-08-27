@@ -16,6 +16,7 @@
 
 package com.android.wallpaper.picker.customization.data.content
 
+import android.graphics.drawable.Drawable
 import com.android.wallpaper.picker.category.ui.viewmodel.TileViewModel
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,6 +29,10 @@ class DefaultPromotionUtil @Inject constructor() : PromotionUtil {
     }
 
     override fun getPackThemePromotionTile(onTileClicked: () -> Unit): TileViewModel? {
+        return null
+    }
+
+    override fun getIntentCreativePromotionTileDrawable(): Drawable? {
         return null
     }
 }

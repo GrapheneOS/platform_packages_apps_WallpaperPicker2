@@ -25,6 +25,7 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.os.PersistableBundle
 import androidx.test.core.app.ApplicationProvider
+import com.android.wallpaper.R
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.preview.shared.model.PreviewConfigModel.Option
 import com.android.wallpaper.picker.preview.shared.model.PreviewConfigModel.OptionGroup
@@ -42,11 +43,13 @@ import org.robolectric.annotation.Config
 @Config(shadows = [ShadowWallpaperInfo::class])
 class PreviewConfigViewModelTest {
 
+    private lateinit var componentName: ComponentName
     private lateinit var context: Context
 
     @Before
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
+        componentName = ComponentName(context, PreviewConfigViewModelTest::class.java)
     }
 
     @Test
@@ -221,9 +224,18 @@ class PreviewConfigViewModelTest {
         val group1 =
             createOptionGroup("Group 1", listOf(option1, option2, option3), selectedIndex = 0)
 
-        val frameworkOpt1 = PreviewConfig.Option("opt1", 1, 1, null)
-        val frameworkOpt2 = PreviewConfig.Option("opt2", 2, 2, null)
-        val frameworkOpt3 = PreviewConfig.Option("opt3", 3, 3, null)
+        val frameworkOpt1 =
+            PreviewConfig.Option.Builder(componentName, context)
+                .setLabelId(R.string.wallpaper_app_name)
+                .build()
+        val frameworkOpt2 =
+            PreviewConfig.Option.Builder(componentName, context)
+                .setLabelId(R.string.wallpaper_app_name)
+                .build()
+        val frameworkOpt3 =
+            PreviewConfig.Option.Builder(componentName, context)
+                .setLabelId(R.string.wallpaper_app_name)
+                .build()
         val frameworkGroup =
             PreviewConfig.OptionGroup(
                     frameworkOpt1,
@@ -273,8 +285,14 @@ class PreviewConfigViewModelTest {
         val option2 = createOption("Option 2")
         val group1 = createOptionGroup("Group 1", listOf(option1, option2), selectedIndex = 0)
 
-        val frameworkOpt1 = PreviewConfig.Option("opt1", 1, 1, null)
-        val frameworkOpt2 = PreviewConfig.Option("opt2", 2, 2, null)
+        val frameworkOpt1 =
+            PreviewConfig.Option.Builder(componentName, context)
+                .setLabelId(R.string.wallpaper_app_name)
+                .build()
+        val frameworkOpt2 =
+            PreviewConfig.Option.Builder(componentName, context)
+                .setLabelId(R.string.wallpaper_app_name)
+                .build()
         val frameworkGroup =
             PreviewConfig.OptionGroup(frameworkOpt1, listOf(frameworkOpt1, frameworkOpt2)).apply {
                 selectedIndex = 0

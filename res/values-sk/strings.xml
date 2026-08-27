@@ -100,6 +100,8 @@
     <string name="wallpaper_description_pane_title_with_two_subtitles" msgid="1468521799039641044">"Opis tapety. %1$s. %2$s. %3$s"</string>
     <string name="wallpaper_description_pane_title_without_subtitle" msgid="4406520869020710550">"Opis tapety. %1$s"</string>
     <string name="close" msgid="6078060765140260619">"Zavrieť"</string>
+    <!-- no translation found for selected_state_description (4586275793199548773) -->
+    <skip />
     <string name="tab_customize" msgid="2533745409174959960">"Prispôsobenie"</string>
     <string name="tab_effects" msgid="3213606157589233901">"Efekty"</string>
     <string name="tab_share" msgid="6676269624804601227">"Zdieľanie"</string>

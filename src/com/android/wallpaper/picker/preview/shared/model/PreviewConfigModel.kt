@@ -19,11 +19,9 @@ package com.android.wallpaper.picker.preview.shared.model
 import android.app.wallpaper.PreviewConfig
 import android.app.wallpaper.WallpaperDescription
 import android.content.Context
-import android.content.res.Resources
 import android.graphics.drawable.Drawable
 import android.os.PersistableBundle
 import android.util.Log
-import androidx.core.content.res.ResourcesCompat
 
 private const val TAG = "PreviewConfigModel"
 
@@ -49,49 +47,43 @@ data class PreviewConfigModel(
 fun WallpaperDescription.toPreviewConfigModel(context: Context): PreviewConfigModel? {
     val config = previewConfig ?: return null
     val component = component ?: return null
-    val res = context.packageManager.getResourcesForApplication(component.packageName)
     return PreviewConfigModel(
-        effects = toConfigOption(res, context, config.effectsButton),
-        option = toConfigOption(res, context, config.optionsButton),
-        options =
-            config.optionGroups.mapNotNull { group -> toConfigOptionGroup(res, context, group) },
+        effects = toConfigOption(context, config.effectsButton),
+        option = toConfigOption(context, config.optionsButton),
+        options = config.optionGroups.mapNotNull { group -> toConfigOptionGroup(context, group) },
     )
 }
 
 private fun toConfigOption(
-    res: Resources,
     context: Context,
     option: PreviewConfig.Option?,
 ): PreviewConfigModel.Option? {
     option ?: return null
-    val drawable = ResourcesCompat.getDrawable(res, option.iconId, context.theme)
+    val drawable = option.getIcon(context)
     if (drawable == null) {
         Log.e(TAG, "Cannot find requested drawable")
         return null
     }
-    val label =
-        try {
-            res.getString(option.labelId)
-        } catch (e: Resources.NotFoundException) {
-            Log.e(TAG, "Cannot find requested label")
-            return null
-        }
+    val label = option.getLabel(context)
+    if (label == null) {
+        Log.e(TAG, "Cannot find requested label")
+        return null
+    }
     return PreviewConfigModel.Option(
         drawable = drawable,
-        label = label,
+        label = label.toString(),
         contentDiff = option.content,
     )
 }
 
 private fun toConfigOptionGroup(
-    res: Resources,
     context: Context,
     group: PreviewConfig.OptionGroup,
 ): PreviewConfigModel.OptionGroup? {
-    return toConfigOption(res, context, group.groupOption)?.let { groupOption ->
+    return toConfigOption(context, group.groupOption)?.let { groupOption ->
         PreviewConfigModel.OptionGroup(
             groupOption = groupOption,
-            options = group.options.mapNotNull { option -> toConfigOption(res, context, option) },
+            options = group.options.mapNotNull { option -> toConfigOption(context, option) },
             selectedIndex = group.getSelectedIndex(),
         )
     }
