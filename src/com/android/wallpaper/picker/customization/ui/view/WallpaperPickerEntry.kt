@@ -24,12 +24,14 @@ import android.graphics.Path
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.Gravity
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.compose.ui.platform.ComposeView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.doOnLayout
 import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
@@ -92,6 +94,9 @@ constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context
             requireViewById(R.id.customization_option_entry_wallpaper_collapsed_button)
         if (!isPromoUi) {
             moreWallpapersButton = requireViewById(R.id.more_wallpapers_button)
+            suggestedPhotosText = requireViewById(R.id.wallpaper_picker_entry_title)
+        } else if (shouldShowDesktopUi) {
+            findViewById<View>(R.id.more_wallpapers_button)?.isVisible = false
             suggestedPhotosText = requireViewById(R.id.wallpaper_picker_entry_title)
         }
         wallpaperCarousel =
