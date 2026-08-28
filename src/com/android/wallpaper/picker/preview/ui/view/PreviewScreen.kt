@@ -20,6 +20,8 @@ import android.graphics.Bitmap
 import android.view.View
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.LocalIndication
@@ -111,7 +113,12 @@ fun PreviewShade(
 
     val shadeAlpha: Float by
         viewModel.previewShadeAlpha(previewTarget).collectAsStateWithLifecycle()
-    val shadeAnimateAlpha: Float by animateFloatAsState(shadeAlpha)
+    val shadeAnimateAlpha: Float by
+        animateFloatAsState(
+            targetValue = shadeAlpha,
+            animationSpec = if (shadeAlpha == 1f) snap() else tween(durationMillis = 300),
+            label = PREVIEW_SHADE_ALPHA_LABEL,
+        )
 
     Box(modifier = modifier.alpha(shadeAnimateAlpha).background(colorScheme.surfaceContainer)) {
         lowResBitmap?.let {
@@ -186,3 +193,4 @@ fun DeviceDisplayType.getRoundedCornerShape(): Shape {
 
 internal const val DEFAULT_PREVIEW_CORNER_RADIUS_PERCENT = 10
 internal const val DEFAULT_PREVIEW_CORNER_RADIUS_UNFOLDED_PERCENT = 5
+internal const val PREVIEW_SHADE_ALPHA_LABEL = "previewShadeAlpha"

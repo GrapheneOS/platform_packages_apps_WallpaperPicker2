@@ -55,6 +55,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +63,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -74,6 +76,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.findNavController
+import androidx.navigation.fragment.findNavController
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
 import com.android.systemui.shared.Flags
@@ -101,7 +105,9 @@ import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewMod
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
 import com.android.wallpaper.picker.preview.ui.viewmodel.floatingSheet.PreviewFloatingSheetViewModel
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -123,13 +129,14 @@ fun ContentScope.SmallWallpaperPreviewScene(
     onFinishActivity: () -> Unit,
     onNavigateToEditScreen: (Intent) -> Unit,
     onStartShareActivity: (Intent) -> Unit,
-    extendedWallpaperEffectActivityLauncher: ActivityResultLauncher<Intent>,
     editorActivityLauncher: ActivityResultLauncher<Intent>,
     topBarActionButton: @Composable (Modifier) -> Unit = { modifier ->
         NextButton(viewModel, sceneState, modifier)
     },
 ) {
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
+    val view = LocalView.current
+    val navController = remember(view) { view.findNavController() }
     val systemBarPadding: PaddingValues = WindowInsets.systemBars.asPaddingValues()
 
     // Sync view model's smallPreviewSelectedTab with the pager state
@@ -148,8 +155,6 @@ fun ContentScope.SmallWallpaperPreviewScene(
         actionsViewModel.onEffectsClicked2.collectAsStateWithLifecycle(null)
     val isExtendedEffectButtonVisible: Boolean by
         actionsViewModel.isExtendedEffectVisible.collectAsStateWithLifecycle(false)
-    val onExtendedEffectButtonClicked: ((launcher: ActivityResultLauncher<Intent>) -> Unit)? by
-        actionsViewModel.onExtendedEffectClicked.collectAsStateWithLifecycle(null)
     /** [INFORMATION] */
     val isInformationButtonVisible: Boolean by
         actionsViewModel.isInformationVisible.collectAsStateWithLifecycle(false)
@@ -257,9 +262,15 @@ fun ContentScope.SmallWallpaperPreviewScene(
                             labelRes = R.string.tab_effects,
                             onClick = {
                                 resetPreviewReady()
-                                onExtendedEffectButtonClicked?.invoke(
-                                    extendedWallpaperEffectActivityLauncher
-                                )
+                                coroutineScope.launch {
+                                    // Give a short delay to make sure the previews are properly
+                                    // shaded before the fragment transition.
+                                    delay(100.milliseconds)
+                                    navController.navigate(
+                                        R.id
+                                            .action_wallpaperPreviewFragment_to_effectsEditPreviewFragment
+                                    )
+                                }
                             },
                         )
                     }

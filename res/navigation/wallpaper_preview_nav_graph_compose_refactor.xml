@@ -24,12 +24,26 @@
         <action
             android:id="@+id/action_wallpaperPreviewFragment_to_creativeEditPreviewFragment"
             app:destination="@+id/creativeEditPreviewFragment" />
+        <action
+            android:id="@+id/action_wallpaperPreviewFragment_to_effectsEditPreviewFragment"
+            app:destination="@+id/effectsEditPreviewFragment"
+            app:enterAnim="@null"
+            app:exitAnim="@null"
+            app:popEnterAnim="@null"
+            app:popExitAnim="@null" />
     </fragment>
     <fragment
         android:id="@+id/creativeEditPreviewFragment"
         android:name="com.android.wallpaper.picker.preview.ui.fragment.CreativeEditPreviewFragment2">
         <action
             android:id="@+id/action_creativeEditPreviewFragment_to_wallpaperPreviewFragment"
+            app:destination="@+id/wallpaperPreviewFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/effectsEditPreviewFragment"
+        android:name="com.android.wallpaper.picker.preview.ui.fragment.EffectsEditPreviewFragment">
+        <action
+            android:id="@+id/action_effectsEditPreviewFragment_to_wallpaperPreviewFragment"
             app:destination="@+id/wallpaperPreviewFragment" />
     </fragment>
 </navigation>

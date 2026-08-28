@@ -42,7 +42,6 @@ import com.android.wallpaper.picker.AppbarFragment
 import com.android.wallpaper.picker.BasePreviewActivity
 import com.android.wallpaper.picker.category.ui.viewmodel.CategoriesViewModel
 import com.android.wallpaper.picker.common.preview.data.repository.PersistentWallpaperModelRepository
-import com.android.wallpaper.picker.customization.ui.CustomizationPickerActivity
 import com.android.wallpaper.picker.data.WallpaperModel
 import com.android.wallpaper.picker.di.modules.MainDispatcher
 import com.android.wallpaper.picker.preview.data.repository.CreativeEffectsRepository
@@ -50,6 +49,7 @@ import com.android.wallpaper.picker.preview.data.repository.ImageEffectsReposito
 import com.android.wallpaper.picker.preview.data.repository.WallpaperPreviewRepository
 import com.android.wallpaper.picker.preview.data.util.LiveWallpaperDownloader
 import com.android.wallpaper.picker.preview.ui.fragment.SmallPreviewFragment
+import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewActionsViewModel.Companion.EXTRA_KEY_IS_CREATE_NEW
 import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewActionsViewModel.Companion.getEditActivityIntent
 import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewActionsViewModel.Companion.isNewCreativeWallpaper
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
@@ -167,12 +167,19 @@ class WallpaperPreviewActivity :
         val startDestinationArgs: Bundle =
             Bundle().apply {
                 if (navigateToExtendedWallpaperEffects == true) {
+                    // This means we enter the screen
+                    // Set isCreateNew to true for EffectsEditPreviewFragment
+                    putBoolean(EXTRA_KEY_IS_CREATE_NEW, true)
+
                     putBoolean(SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS, true)
                     // SmallPreviewFragment is the starting fragment. Hide its surfaces when
                     // entering and exiting to remove activity transition jank.
                     putBoolean(HIDE_SURFACES_FOR_ENTER_TRANSITION, true)
                     putBoolean(HIDE_SURFACES_FOR_EXIT_TRANSITION, true)
                     putString(DEFAULT_EFFECT_TYPE, intent.getStringExtra(DEFAULT_EFFECT_TYPE))
+                    // For a new effects wallpaper, replace the default start destination with
+                    // EffectsEditPreviewFragment.
+                    graph.setStartDestination(R.id.effectsEditPreviewFragment)
                 } else if (
                     wallpaper is WallpaperModel.LiveWallpaperModel &&
                         wallpaper.isNewCreativeWallpaper(this@WallpaperPreviewActivity)
@@ -193,41 +200,6 @@ class WallpaperPreviewActivity :
         // Fits screen to navbar and statusbar
         WindowCompat.setDecorFitsSystemWindows(window, ActivityUtils.isSUWMode(this))
         val isAssetIdPresent = intent.getBooleanExtra(IS_ASSET_ID_PRESENT, false)
-
-        if (baseFlags.enableMagicFlow() && wallpaperPreviewViewModel.isNewTask) {
-            val sourceTaskId =
-                intent.getIntExtra(
-                    CustomizationPickerActivity.CUSTOMIZATION_PICKER_ACTIVITY_TASK_ID,
-                    -1,
-                )
-            if (sourceTaskId != -1) {
-                onBackPressedDispatcher.addCallback(
-                    this,
-                    object : androidx.activity.OnBackPressedCallback(true) {
-                        override fun handleOnBackPressed() {
-                            val activityManager =
-                                getSystemService(Context.ACTIVITY_SERVICE)
-                                    as android.app.ActivityManager
-                            // Get the top 2 tasks
-                            val runningTasks = activityManager.getRunningTasks(2)
-                            val shouldMoveTaskToFront =
-                                if (runningTasks.size >= 2) {
-                                    // index 0 is the current task, index 1 is the task immediately
-                                    // below it
-                                    val taskBelow = runningTasks[1]
-                                    taskBelow.taskId != sourceTaskId
-                                } else {
-                                    true
-                                }
-                            if (shouldMoveTaskToFront) {
-                                activityManager.moveTaskToFront(sourceTaskId, 0)
-                            }
-                            finishAndRemoveTask()
-                        }
-                    },
-                )
-            }
-        }
 
         wallpaperPreviewViewModel.setWallpaperEntryPointValue(
             intent.getIntExtra(
@@ -590,13 +562,10 @@ class WallpaperPreviewActivity :
             }
         }
 
-        private fun WallpaperModel.LiveWallpaperModel.getNewCreativeWallpaperArgs() =
-            Bundle().apply {
-                putParcelable(
-                    SmallPreviewFragment.ARG_EDIT_INTENT,
-                    liveWallpaperData.getEditActivityIntent(true),
-                )
-            }
+        private fun WallpaperModel.LiveWallpaperModel.getNewCreativeWallpaperArgs(): Bundle {
+            val intent = liveWallpaperData.getEditActivityIntent(true)
+            return Bundle().apply { putParcelable(SmallPreviewFragment.ARG_EDIT_INTENT, intent) }
+        }
     }
 
     /**
