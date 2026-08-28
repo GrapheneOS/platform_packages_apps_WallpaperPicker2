@@ -896,9 +896,9 @@ constructor(
     }
 
     val isSmallPreviewClickable =
-        actionsInteractor.imageEffectsModel.map {
-            (it.status != ImageEffectsRepository.EffectStatus.EFFECT_APPLY_IN_PROGRESS)
-        }
+        actionsInteractor.imageEffectsModel
+            .map { (it.status != ImageEffectsRepository.EffectStatus.EFFECT_APPLY_IN_PROGRESS) }
+            .stateIn(scope = viewModelScope, started = SharingStarted.Eagerly, initialValue = false)
 
     fun onSmallPreviewClicked(
         screen: Screen,
@@ -924,6 +924,29 @@ constructor(
                 null
             }
         }
+
+    /** On preview clicked. This is called in the small wallpaper preview scene. */
+    fun onPreviewClicked(
+        screen: Screen,
+        deviceDisplayType: DeviceDisplayType,
+        navigate: () -> Unit,
+    ) {
+        val isClickable = isSmallPreviewClickable.value
+        val selectedTab = smallPreviewSelectedTab.value
+        if (isClickable) {
+            if (selectedTab == screen) {
+                // If the selected preview matches the selected tab, navigate to full preview.
+                smallTooltipViewModel.dismissTooltip()
+                _hasClickedOnSmallPreview.value = true
+                _fullPreviewConfigViewModel.value =
+                    FullPreviewConfigViewModel(screen, deviceDisplayType)
+                navigate()
+            } else {
+                // If the selected preview doesn't match the selected tab, switch tab to match.
+                setSmallPreviewSelectedTab(screen)
+            }
+        }
+    }
 
     fun setDefaultFullPreviewConfigViewModel(deviceDisplayType: DeviceDisplayType) {
         _fullPreviewConfigViewModel.value =

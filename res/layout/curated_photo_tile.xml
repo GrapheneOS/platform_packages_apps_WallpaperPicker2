@@ -19,7 +19,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/carousel_item_container"
     android:layout_width="@dimen/curated_photo_tile_width"
-    android:layout_marginHorizontal="@dimen/curated_photo_horizontal_margin"
+    android:layout_marginStart="@dimen/curated_photo_horizontal_margin"
+    android:layout_marginEnd="@dimen/curated_photo_horizontal_margin"
     android:layout_height="match_parent"
     android:foreground="?attr/selectableItemBackground"
     app:shapeAppearance="@style/ShapeAppearance.Wallpaper.Corner.ExtraLarge">
@@ -30,28 +31,17 @@
         android:layout_height="match_parent"
         android:scaleType="centerCrop"/>
 
-    <LinearLayout
-        android:orientation="horizontal"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginHorizontal="14dp"
-        android:layout_marginVertical="10dp">
-        <TextView
-            android:id="@+id/carousel_text_view"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_gravity="bottom"
-            android:textColor="@color/white"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:background="@android:color/transparent"/>
+    <TextView
+        android:id="@+id/carousel_text_view"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="10dp"
+        android:layout_marginBottom="10dp"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:background="@android:color/transparent"
+        android:padding="4dp"/>
 
-        <ImageView
-            android:id="@+id/carousel_overlay_icon"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_gravity="bottom"
-            android:visibility="gone"/>
-    </LinearLayout>
 </com.google.android.material.carousel.MaskableFrameLayout>

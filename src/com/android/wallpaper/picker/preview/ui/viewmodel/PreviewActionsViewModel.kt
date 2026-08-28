@@ -615,27 +615,6 @@ constructor(
             }
         }
 
-    val onExtendedEffectClicked: Flow<((ActivityResultLauncher<Intent>) -> Unit)?> =
-        combine(isExtendedEffectVisible, previewActionsInteractor.wallpaperModel.filterNotNull()) {
-            isVisible,
-            wallpaper ->
-            if (isVisible) {
-                // Could be static wallpaper with uri or actual extended effect wallpaper
-                { launcher ->
-                    mainScope.launch {
-                        ExtendedWallpaperEffectsUtils.startExtendedWallpaperEffects2(
-                            wallpaper,
-                            launcher,
-                            context,
-                            liveWallpaperConnectionUtils.get(),
-                        )
-                    }
-                }
-            } else {
-                null
-            }
-        }
-
     val effectDownloadFailureToastText: Flow<String> =
         previewActionsInteractor.imageEffectsModel
             .map { if (it.status == EFFECT_DOWNLOAD_FAILED) it.errorMessage else null }

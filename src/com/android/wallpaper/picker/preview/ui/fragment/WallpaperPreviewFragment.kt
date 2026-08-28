@@ -29,6 +29,7 @@ import android.view.SurfaceView
 import android.view.View
 import android.view.View.OnAttachStateChangeListener
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.tween
@@ -52,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.android.compose.animation.scene.Back
 import com.android.compose.animation.scene.DefaultElementContentPicker
@@ -87,6 +89,7 @@ import com.android.wallpaper.picker.preview.ui.view.ApplyWallpaperScene
 import com.android.wallpaper.picker.preview.ui.view.DesktopPreviewScene
 import com.android.wallpaper.picker.preview.ui.view.FullWallpaperPreviewScene
 import com.android.wallpaper.picker.preview.ui.view.PreviewConfigScene
+import com.android.wallpaper.picker.preview.ui.view.ScrollToPageOnAccessibilityFocus
 import com.android.wallpaper.picker.preview.ui.view.SmallWallpaperPreviewScene
 import com.android.wallpaper.picker.preview.ui.viewmodel.PreviewActionsViewModel.Companion.getEditActivityIntent
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
@@ -100,8 +103,10 @@ import com.android.wallpaper.util.LaunchSourceUtils.WALLPAPER_LAUNCH_SOURCE
 import com.android.wallpaper.util.wallpaperconnection.LiveWallpaperConnectionUtils
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -378,17 +383,6 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
             )
         }
 
-        val extendedWallpaperEffectActivityLauncher: ActivityResultLauncher<Intent> =
-            ExtendedWallpaperEffectsUtils.registerExtendedWallpaperEffectsActivityLauncher2(
-                activity = requireActivity(),
-                getApplicationContext = { context?.applicationContext },
-                lifecycleOwner = viewLifecycleOwner,
-                wallpaperPreviewViewModel = wallpaperPreviewViewModel,
-                exitActivityOnCancel = wallpaperPreviewViewModel.launchedForWallpaperEffects,
-                liveWallpaperConnectionUtils = liveWallpaperConnectionUtils,
-                cleanWallpaperPreview = { previewBindings?.forEach { it.cleanWallpaperPreview() } },
-            )
-
         val editorActivityLauncher =
             ExtendedWallpaperEffectsUtils.registerIntentLauncher(
                 activity = requireActivity(),
@@ -399,27 +393,7 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 exitActivityOnCancel = wallpaperPreviewViewModel.launchSettingsOnStart,
             )
 
-        // We allow launching the effects Activity only once when entering the wallpaper preview
-        // screen with the intent flag of launchedForWallpaperEffects true.
-        // This can prevent the effect Activity unexpected being started with Activity config
-        // changes, e.g. orientation change and fold/unfold.
-        if (
-            wallpaperPreviewViewModel.launchedForWallpaperEffects &&
-                !wallpaperPreviewViewModel.wallpaperEffectsLaunched
-        ) {
-            wallpaperPreviewViewModel.wallpaperEffectsLaunched = true
-            wallpaperPreviewViewModel.wallpaper.value?.let { wallpaper ->
-                launchExtendedEffectWallpaperJob = mainScope.launch {
-                    ExtendedWallpaperEffectsUtils.startExtendedWallpaperEffects2(
-                        wallpaper,
-                        extendedWallpaperEffectActivityLauncher,
-                        requireActivity().applicationContext,
-                        liveWallpaperConnectionUtils,
-                        defaultSelectedEffect = wallpaperPreviewViewModel.defaultSelectedEffect,
-                    )
-                }
-            }
-        } else if (wallpaperPreviewViewModel.launchSettingsOnStart) {
+        if (wallpaperPreviewViewModel.launchSettingsOnStart) {
             (wallpaperPreviewViewModel.wallpaper.value as? LiveWallpaperModel)
                 ?.liveWallpaperData
                 ?.getEditActivityIntent(isCreateNew = false)
@@ -456,13 +430,51 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                             homeScreenPreview = homeScreenPreview,
                             homeScreenUnfoldedPreview = homeScreenUnfoldedPreview,
                             displaySizes = displaySizes,
-                            extendedWallpaperEffectActivityLauncher =
-                                extendedWallpaperEffectActivityLauncher,
                             editorActivityLauncher = editorActivityLauncher,
                         )
                     }
                 }
             }
+        }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        if (findNavController().previousBackStackEntry != null) {
+            // There is a fragment before WallpaperPreviewFragment. It can be
+            // EffectsEditPreviewFragment or CreativeEditPreviewFragment. Back gesture will trigger
+            // a navigation back to the previous fragment.
+            // Fragment transition makes surface views janky especially the destination fragment
+            // also hosts a surface view.
+            // We should shade the current previews before navigating to the destination.
+            requireActivity()
+                .onBackPressedDispatcher
+                .addCallback(
+                    viewLifecycleOwner,
+                    object : OnBackPressedCallback(true) {
+                        override fun handleOnBackPressed() {
+                            Screen.entries.forEach { screen ->
+                                DeviceDisplayType.entries.forEach { deviceDisplayType ->
+                                    wallpaperPreviewViewModel.setPreviewReady2(
+                                        PreviewTarget(screen, deviceDisplayType),
+                                        false,
+                                    )
+                                }
+                            }
+                            lifecycleScope.launch {
+                                // Give a short delay to make sure the previews are properly shaded
+                                // before
+                                // the fragment transition.
+                                delay(100.milliseconds)
+                                // Disable this callback so the system handles the actual back
+                                // navigation
+                                isEnabled = false
+                                requireActivity().onBackPressedDispatcher.onBackPressed()
+                            }
+                        }
+                    },
+                )
         }
     }
 
@@ -492,7 +504,6 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         homeScreenPreview: SurfaceView,
         homeScreenUnfoldedPreview: SurfaceView?,
         displaySizes: DisplaySizes,
-        extendedWallpaperEffectActivityLauncher: ActivityResultLauncher<Intent>,
         editorActivityLauncher: ActivityResultLauncher<Intent>,
         modifier: Modifier = Modifier,
     ) {
@@ -545,6 +556,15 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 null
             }
 
+        // Observes TalkBack accessibility focus events on Compose virtual nodes and scrolls the
+        // pager to the corresponding page so the focused preview card is fully visible.
+        ScrollToPageOnAccessibilityFocus(
+            sceneState = sceneState,
+            smallPreviewPagerState = smallPreviewPagerState,
+            previewConfigPagerState = previewConfigPagerState,
+            applyWallpaperPagerState = applyWallpaperScenePagerState,
+        )
+
         val fullLockPreviewOnDispatchTouchEvent: ((event: MotionEvent) -> Unit)? by
             fullLockPreviewOnDispatchTouchEventFlow.collectAsStateWithLifecycle(null)
         val fullLockUnfoldedPreviewOnDispatchTouchEvent: ((event: MotionEvent) -> Unit)? by
@@ -573,8 +593,6 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                         onStartShareActivity = { intent ->
                             shareActivityResultLauncher.launch(intent)
                         },
-                        extendedWallpaperEffectActivityLauncher =
-                            extendedWallpaperEffectActivityLauncher,
                         editorActivityLauncher = editorActivityLauncher,
                         onWallpaperApplied = ::onWallpaperApplied,
                     )
@@ -597,8 +615,6 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                         onStartShareActivity = { intent ->
                             shareActivityResultLauncher.launch(intent)
                         },
-                        extendedWallpaperEffectActivityLauncher =
-                            extendedWallpaperEffectActivityLauncher,
                         editorActivityLauncher = editorActivityLauncher,
                     )
                 }
@@ -951,6 +967,11 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         fun SurfaceView.init() {
             compositionOrder = SURFACE_VIEW_ORDER_FRONT
             isVisible = false
+            // Disables click and focus to avoid accessibility. We should implement accessibility
+            // directly on the Compose component, rather than the tranditioncal Android view.
+            isClickable = false
+            isFocusable = false
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
 
         // Bring the surface view to the composition order of -1

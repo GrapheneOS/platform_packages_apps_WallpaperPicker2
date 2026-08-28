@@ -17,8 +17,7 @@
 package com.android.wallpaper.picker.preview.ui.view.previewpager
 
 import android.view.SurfaceView
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.FocusInteraction
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -37,18 +36,21 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
 import com.android.wallpaper.R
@@ -66,16 +68,16 @@ import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment
 import com.android.wallpaper.picker.preview.ui.fragment.WallpaperPreviewFragment.SharedElements
 import com.android.wallpaper.picker.preview.ui.view.ApplyWallpaperScene
 import com.android.wallpaper.picker.preview.ui.view.LabelCheckbox
+import com.android.wallpaper.picker.preview.ui.view.PreviewPagerPageId
 import com.android.wallpaper.picker.preview.ui.view.PreviewScreen
 import com.android.wallpaper.picker.preview.ui.view.SmallWallpaperPreviewScene
+import com.android.wallpaper.picker.preview.ui.view.getPreviewDescription
 import com.android.wallpaper.picker.preview.ui.view.getRoundedCornerShape
 import com.android.wallpaper.picker.preview.ui.view.rememberPreviewIndication
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.DisplaySizes
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.PreviewTarget
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val MIN_HORIZONTAL_PADDING = 48.dp
@@ -114,9 +116,6 @@ fun ContentScope.FoldablePreviewPager(
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
-    val customIndication = rememberPreviewIndication(shape = FOLDED.getRoundedCornerShape())
-    val customIndicationUnfolded =
-        rememberPreviewIndication(shape = UNFOLDED.getRoundedCornerShape())
 
     val foldedRatio: Float = displaySizes.folded.x.toFloat() / displaySizes.folded.y.toFloat()
     val unfoldedRatio: Float = displaySizes.unfolded.x.toFloat() / displaySizes.unfolded.y.toFloat()
@@ -182,207 +181,10 @@ fun ContentScope.FoldablePreviewPager(
                     LOCK_SCREEN -> PreviewTarget(LOCK_SCREEN, UNFOLDED)
                     HOME_SCREEN -> PreviewTarget(HOME_SCREEN, UNFOLDED)
                 }
-            // We have to remember the onClick flow since the function onSmallPreviewClicked() will
-            // create a new flow every time when it is called. If we don't remember the flow, this
-            // will potentially cause infinite recompositions.
-            val onClickFlow = remember {
-                viewModel.onSmallPreviewClicked(
-                    previewTarget.screen,
-                    previewTarget.deviceDisplayType,
-                ) {
-                    if (enableNavToFullPreview) {
-                        moveSurfaceViewToTop(previewTarget)
-                        sceneState.setTargetScene(
-                            targetScene =
-                                when (screen) {
-                                    LOCK_SCREEN -> Scenes.FullLockPreview
-                                    HOME_SCREEN -> Scenes.FullHomePreview
-                                },
-                            animationScope = coroutineScope,
-                        )
-                    }
-                }
-            }
-            val onClickUnfoldedFlow = remember {
-                viewModel.onSmallPreviewClicked(
-                    screen = previewTargetUnfolded.screen,
-                    deviceDisplayType = previewTargetUnfolded.deviceDisplayType,
-                ) {
-                    if (enableNavToFullPreview) {
-                        moveSurfaceViewToTop(previewTargetUnfolded)
-                        sceneState.setTargetScene(
-                            targetScene =
-                                when (screen) {
-                                    LOCK_SCREEN -> Scenes.FullLockUnfoldedPreview
-                                    HOME_SCREEN -> Scenes.FullHomeUnfoldedPreview
-                                },
-                            animationScope = coroutineScope,
-                        )
-                    }
-                }
-            }
-            val onClick: (() -> Unit)? by onClickFlow.collectAsStateWithLifecycle(null)
-            val onClickUnfolded by onClickUnfoldedFlow.collectAsStateWithLifecycle(null)
-
-            val foldedPreview = if (page == 0) lockScreenPreview else homeScreenPreview
-            val unfoldedPreview =
-                if (page == 0) lockScreenUnfoldedPreview else homeScreenUnfoldedPreview
-
-            val interactionSource = remember { MutableInteractionSource() }
-            val interactionSourceUnfolded = remember { MutableInteractionSource() }
-            val focusInteraction = remember { mutableStateOf<FocusInteraction.Focus?>(null) }
-            val focusInteractionUnfolded = remember {
-                mutableStateOf<FocusInteraction.Focus?>(null)
-            }
-
-            val screenName =
-                stringResource(
-                    when (screen) {
-                        LOCK_SCREEN -> R.string.lock_screen_message
-                        HOME_SCREEN -> R.string.home_screen_message
-                    }
-                )
-            val foldedState = stringResource(R.string.folded_device_state_description)
-            val unfoldedState = stringResource(R.string.unfolded_device_state_description)
-            val descriptionFormat =
-                stringResource(R.string.wallpaper_preview_card_content_description_non_editable)
-
-            // Set accessibility, click, and focus listeners on the legacy Views
-            DisposableEffect(foldedPreview, unfoldedPreview, onClick, onClickUnfolded, page) {
-                foldedPreview.contentDescription =
-                    String.format(descriptionFormat, screenName, foldedState)
-                unfoldedPreview.contentDescription =
-                    String.format(descriptionFormat, screenName, unfoldedState)
-
-                val delegate =
-                    object : android.view.View.AccessibilityDelegate() {
-                        override fun performAccessibilityAction(
-                            host: android.view.View,
-                            action: Int,
-                            args: android.os.Bundle?,
-                        ): Boolean {
-                            if (
-                                action ==
-                                    android.view.accessibility.AccessibilityNodeInfo
-                                        .ACTION_ACCESSIBILITY_FOCUS
-                            ) {
-                                if (pagerState.currentPage != page) {
-                                    coroutineScope.launch {
-                                        // We introduce a small delay to allow the layout and focus
-                                        // pass to settle before initiating the scroll animation.
-                                        delay(50.milliseconds)
-                                        if (pagerState.currentPage != page) {
-                                            try {
-                                                pagerState.animateScrollToPage(page)
-                                            } catch (e: Exception) {
-                                                // Silent fail
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            return super.performAccessibilityAction(host, action, args)
-                        }
-                    }
-
-                foldedPreview.accessibilityDelegate = delegate
-                unfoldedPreview.accessibilityDelegate = delegate
-
-                // Folded Click
-                foldedPreview.setOnClickListener {
-                    if (pagerState.currentPage != page) {
-                        coroutineScope.launch { pagerState.animateScrollToPage(page) }
-                    }
-                    onClick?.invoke()
-                }
-
-                // Unfolded Click
-                unfoldedPreview.setOnClickListener {
-                    if (pagerState.currentPage != page) {
-                        coroutineScope.launch { pagerState.animateScrollToPage(page) }
-                    }
-                    onClickUnfolded?.invoke()
-                }
-
-                // Folded Focus (Keyboard)
-                foldedPreview.setOnFocusChangeListener { _, hasFocus ->
-                    // Trigger scroll on focus. We introduce a small delay to allow the layout
-                    // and focus pass to settle before initiating the scroll animation.
-                    if (hasFocus && pagerState.currentPage != page) {
-                        coroutineScope.launch {
-                            delay(50.milliseconds)
-                            if (pagerState.currentPage != page) {
-                                try {
-                                    pagerState.animateScrollToPage(page)
-                                } catch (e: Exception) {
-                                    // Silent fail
-                                }
-                            }
-                        }
-                    }
-                    coroutineScope.launch {
-                        if (hasFocus) {
-                            focusInteraction.value =
-                                FocusInteraction.Focus().also { interactionSource.emit(it) }
-                        } else {
-                            focusInteraction.value?.let {
-                                interactionSource.emit(FocusInteraction.Unfocus(it))
-                                focusInteraction.value = null
-                            }
-                        }
-                    }
-                }
-
-                // Unfolded Focus (Keyboard)
-                unfoldedPreview.setOnFocusChangeListener { _, hasFocus ->
-                    // Trigger scroll on focus. We introduce a small delay to allow the layout
-                    // and focus pass to settle before initiating the scroll animation.
-                    if (hasFocus && pagerState.currentPage != page) {
-                        coroutineScope.launch {
-                            delay(50.milliseconds)
-                            if (pagerState.currentPage != page) {
-                                try {
-                                    pagerState.animateScrollToPage(page)
-                                } catch (e: Exception) {
-                                    // Silent fail
-                                }
-                            }
-                        }
-                    }
-                    coroutineScope.launch {
-                        if (hasFocus) {
-                            focusInteractionUnfolded.value =
-                                FocusInteraction.Focus().also { interactionSourceUnfolded.emit(it) }
-                        } else {
-                            focusInteractionUnfolded.value?.let {
-                                interactionSourceUnfolded.emit(FocusInteraction.Unfocus(it))
-                                focusInteractionUnfolded.value = null
-                            }
-                        }
-                    }
-                }
-
-                onDispose {
-                    foldedPreview.accessibilityDelegate = null
-                    foldedPreview.setOnClickListener(null)
-                    // The shared preview is only clickable in this pager
-                    foldedPreview.isClickable = false
-                    foldedPreview.onFocusChangeListener = null
-                    // Keep the shared preview focusable so that accessibility can pick up
-                    foldedPreview.isFocusable = true
-
-                    unfoldedPreview.accessibilityDelegate = null
-                    unfoldedPreview.setOnClickListener(null)
-                    // The shared preview is only clickable in this pager
-                    unfoldedPreview.isClickable = false
-                    unfoldedPreview.onFocusChangeListener = null
-                    // Keep the shared preview focusable so that accessibility can pick up
-                    unfoldedPreview.isFocusable = true
-                }
-            }
 
             Column(
-                modifier = Modifier.size(pageWidth, pageHeight),
+                modifier =
+                    Modifier.size(pageWidth, pageHeight).semantics { isTraversalGroup = true },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Row(
@@ -400,14 +202,61 @@ fun ContentScope.FoldablePreviewPager(
                         modifier = Modifier.fillMaxHeight().aspectRatio(foldedRatio),
                     ) {
                         content {
+                            val onClicked: () -> Unit = {
+                                if (pagerState.currentPage != page) {
+                                    coroutineScope.launch { pagerState.animateScrollToPage(page) }
+                                }
+                                viewModel.onPreviewClicked(
+                                    screen = previewTarget.screen,
+                                    deviceDisplayType = previewTarget.deviceDisplayType,
+                                    navigate = {
+                                        if (enableNavToFullPreview) {
+                                            moveSurfaceViewToTop(previewTarget)
+                                            sceneState.setTargetScene(
+                                                targetScene =
+                                                    when (screen) {
+                                                        LOCK_SCREEN -> Scenes.FullLockPreview
+                                                        HOME_SCREEN -> Scenes.FullHomePreview
+                                                    },
+                                                animationScope = coroutineScope,
+                                            )
+                                        }
+                                    },
+                                )
+                            }
+                            val description = getPreviewDescription(previewTarget)
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val customIndication =
+                                rememberPreviewIndication(shape = FOLDED.getRoundedCornerShape())
                             PreviewScreen(
-                                preview = foldedPreview,
+                                preview =
+                                    when (screen) {
+                                        LOCK_SCREEN -> lockScreenPreview
+                                        HOME_SCREEN -> homeScreenPreview
+                                    },
                                 viewModel = viewModel,
                                 previewTarget = previewTarget,
                                 modifier =
                                     Modifier.fillMaxSize()
                                         .clip(FOLDED.getRoundedCornerShape())
-                                        .indication(interactionSource, customIndication),
+                                        .clearAndSetSemantics {
+                                            testTagsAsResourceId = true
+                                            testTag = PreviewPagerPageId.getPageId(page)
+                                            contentDescription = description
+                                            // Talkback no longer need "double tap to activate"
+                                            // when enableNavToFullPreview is false.
+                                            if (enableNavToFullPreview) {
+                                                onClick {
+                                                    onClicked.invoke()
+                                                    true
+                                                }
+                                            }
+                                        }
+                                        .clickable(
+                                            interactionSource = interactionSource,
+                                            indication = customIndication,
+                                            onClick = onClicked,
+                                        ),
                             )
                         }
                     }
@@ -421,16 +270,62 @@ fun ContentScope.FoldablePreviewPager(
                         modifier = Modifier.fillMaxHeight().aspectRatio(unfoldedRatio),
                     ) {
                         content {
+                            val onClicked: () -> Unit = {
+                                if (pagerState.currentPage != page) {
+                                    coroutineScope.launch { pagerState.animateScrollToPage(page) }
+                                }
+                                viewModel.onPreviewClicked(
+                                    screen = previewTargetUnfolded.screen,
+                                    deviceDisplayType = previewTargetUnfolded.deviceDisplayType,
+                                    navigate = {
+                                        if (enableNavToFullPreview) {
+                                            moveSurfaceViewToTop(previewTargetUnfolded)
+                                            sceneState.setTargetScene(
+                                                targetScene =
+                                                    when (screen) {
+                                                        LOCK_SCREEN ->
+                                                            Scenes.FullLockUnfoldedPreview
+                                                        HOME_SCREEN ->
+                                                            Scenes.FullHomeUnfoldedPreview
+                                                    },
+                                                animationScope = coroutineScope,
+                                            )
+                                        }
+                                    },
+                                )
+                            }
+                            val description = getPreviewDescription(previewTargetUnfolded)
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val customIndication =
+                                rememberPreviewIndication(shape = UNFOLDED.getRoundedCornerShape())
                             PreviewScreen(
-                                preview = unfoldedPreview,
+                                preview =
+                                    when (screen) {
+                                        LOCK_SCREEN -> lockScreenUnfoldedPreview
+                                        HOME_SCREEN -> homeScreenUnfoldedPreview
+                                    },
                                 viewModel = viewModel,
                                 previewTarget = previewTargetUnfolded,
                                 modifier =
                                     Modifier.fillMaxSize()
                                         .clip(UNFOLDED.getRoundedCornerShape())
-                                        .indication(
-                                            interactionSourceUnfolded,
-                                            customIndicationUnfolded,
+                                        .clearAndSetSemantics {
+                                            testTagsAsResourceId = true
+                                            testTag = PreviewPagerPageId.getPageId(page)
+                                            contentDescription = description
+                                            // Talkback no longer need "double tap to activate"
+                                            // when enableNavToFullPreview is false.
+                                            if (enableNavToFullPreview) {
+                                                onClick {
+                                                    onClicked.invoke()
+                                                    true
+                                                }
+                                            }
+                                        }
+                                        .clickable(
+                                            interactionSource = interactionSource,
+                                            indication = customIndication,
+                                            onClick = onClicked,
                                         ),
                             )
                         }

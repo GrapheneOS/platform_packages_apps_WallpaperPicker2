@@ -57,6 +57,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -173,11 +175,15 @@ fun ContentScope.FullWallpaperPreviewScene(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 content {
+                    val description = getPreviewDescription(previewTarget)
                     PreviewScreen(
                         preview = preview,
                         viewModel = viewModel,
                         previewTarget = previewTarget,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier =
+                            Modifier.fillMaxSize().clearAndSetSemantics {
+                                contentDescription = description
+                            },
                         applyRoundedCorner = !viewModel.isDesktopUi,
                     )
                 }
