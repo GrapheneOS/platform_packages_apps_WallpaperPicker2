@@ -51,7 +51,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextAlign
@@ -61,7 +64,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.MutableSceneTransitionLayoutState
-import com.android.compose.modifiers.padding
 import com.android.wallpaper.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.Screen.HOME_SCREEN
@@ -235,7 +237,8 @@ fun ContentScope.ApplyWallpaperScene(
                             contentAlignment = Alignment.CenterEnd,
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxHeight(),
+                                modifier =
+                                    Modifier.fillMaxHeight().semantics { isTraversalGroup = true },
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement =
                                     Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
@@ -247,11 +250,16 @@ fun ContentScope.ApplyWallpaperScene(
                                             .aspectRatio(phoneAspectRatio),
                                 ) {
                                     content {
+                                        val previewTarget = PreviewTarget(LOCK_SCREEN, SINGLE)
+                                        val description = getPreviewDescription(previewTarget)
                                         PreviewScreen(
                                             preview = lockScreenPreview,
                                             viewModel = viewModel,
-                                            previewTarget = PreviewTarget(LOCK_SCREEN, SINGLE),
-                                            modifier = Modifier.fillMaxSize(),
+                                            previewTarget = previewTarget,
+                                            modifier =
+                                                Modifier.fillMaxSize().clearAndSetSemantics {
+                                                    this.contentDescription = description
+                                                },
                                         )
                                     }
                                 }
@@ -275,7 +283,8 @@ fun ContentScope.ApplyWallpaperScene(
                             contentAlignment = Alignment.CenterStart,
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxHeight(),
+                                modifier =
+                                    Modifier.fillMaxHeight().semantics { isTraversalGroup = true },
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement =
                                     Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
@@ -287,11 +296,16 @@ fun ContentScope.ApplyWallpaperScene(
                                             .aspectRatio(phoneAspectRatio),
                                 ) {
                                     content {
+                                        val previewTarget = PreviewTarget(HOME_SCREEN, SINGLE)
+                                        val description = getPreviewDescription(previewTarget)
                                         PreviewScreen(
                                             preview = homeScreenPreview,
                                             viewModel = viewModel,
-                                            previewTarget = PreviewTarget(HOME_SCREEN, SINGLE),
-                                            modifier = Modifier.fillMaxSize(),
+                                            previewTarget = previewTarget,
+                                            modifier =
+                                                Modifier.fillMaxSize().clearAndSetSemantics {
+                                                    this.contentDescription = description
+                                                },
                                         )
                                     }
                                 }
