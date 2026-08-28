@@ -28,39 +28,61 @@ import com.android.wallpaper.util.CuratedPhotosTimeUtil
 
 /** Custom adaptor for curated photos carousel in the categories page. */
 class CuratedPhotosAdapter(
-    val items: List<TileViewModel>,
+    val initialItems: List<TileViewModel>,
     val curatedPhotosTimeUtil: CuratedPhotosTimeUtil,
     val userEventLogger: UserEventLogger,
     private val onInvalidPhoto: (TileViewModel) -> Unit,
-) : RecyclerView.Adapter<CuratedPhotoHolder>() {
-    private var visiblePosition = -1 // Track the position of the visible TextView
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CuratedPhotoHolder {
-        return createIndividualHolder(parent)
+    var items: List<TileViewModel> = initialItems
+        private set
+
+    init {
+        setHasStableIds(true)
+    }
+
+    private var visiblePosition = 0
+
+    override fun getItemViewType(position: Int): Int {
+        return if (position < items.size) TYPE_ITEM else TYPE_PLACEHOLDER
     }
 
     override fun getItemCount(): Int {
-        return items.size
+        return if (items.isNotEmpty()) items.size + PLACEHOLDER_COUNT else 0
     }
 
-    override fun onBindViewHolder(holder: CuratedPhotoHolder, position: Int) {
-        val tile: TileViewModel = items[position]
-        (holder as CuratedPhotoHolder?)?.bind(
-            tile,
-            holder.itemView.context,
-            this.visiblePosition == position,
-            onInvalidPhoto,
-        )
+    override fun getItemId(position: Int): Long {
+        return if (position < items.size) {
+            items[position].text.hashCode().toLong()
+        } else {
+            -1L - (position - items.size)
+        }
     }
 
-    private fun createIndividualHolder(parent: ViewGroup): CuratedPhotoHolder {
-        val layoutInflater = LayoutInflater.from(parent.context)
-        val view: View = layoutInflater.inflate(R.layout.curated_photo_tile, parent, false)
-        return CuratedPhotoHolder(view, curatedPhotosTimeUtil, userEventLogger)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return if (viewType == TYPE_ITEM) {
+            createIndividualHolder(parent)
+        } else {
+            // Simple placeholder holder using a blank invisible view
+            createPlaceholderHolder(parent)
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        // Only bind real data to CuratedPhotoHolder; skip placeholders completely
+        if (holder is CuratedPhotoHolder && position < items.size) {
+            val tile: TileViewModel = items[position]
+            holder.bind(
+                tile,
+                holder.itemView.context,
+                this.visiblePosition == position,
+                onInvalidPhoto,
+            )
+        }
     }
 
     override fun onBindViewHolder(
-        holder: CuratedPhotoHolder,
+        holder: RecyclerView.ViewHolder,
         position: Int,
         payloads: MutableList<Any>,
     ) {
@@ -68,7 +90,7 @@ class CuratedPhotosAdapter(
             super.onBindViewHolder(holder, position, payloads)
         } else {
             val payload = payloads[0]
-            if (payload == UPDATE_TITLE) {
+            if (payload == UPDATE_TITLE && holder is CuratedPhotoHolder && position < items.size) {
                 holder.updateTitleVisibility(
                     items[position],
                     holder.itemView.context,
@@ -78,19 +100,53 @@ class CuratedPhotosAdapter(
         }
     }
 
+    private fun createIndividualHolder(parent: ViewGroup): CuratedPhotoHolder {
+        val layoutInflater = LayoutInflater.from(parent.context)
+        val view: View = layoutInflater.inflate(R.layout.curated_photo_tile, parent, false)
+        return CuratedPhotoHolder(view, curatedPhotosTimeUtil, userEventLogger)
+    }
+
+    private fun createPlaceholderHolder(parent: ViewGroup): EmptyViewHolder {
+        // Inflate the base tile layout so dimensions match CarouselLayoutManager keylines,
+        // but mark the view invisible and non-focusable
+        val layoutInflater = LayoutInflater.from(parent.context)
+        val view: View = layoutInflater.inflate(R.layout.curated_photo_tile, parent, false)
+        view.visibility = View.INVISIBLE
+        view.isClickable = false
+        view.isFocusable = false
+        return EmptyViewHolder(view)
+    }
+
+    /** Updates the visible item position in the carousel to show its title. */
     fun setVisiblePosition(position: Int) {
+        if (position < 0 || position >= items.size) return
         val previousPosition = this.visiblePosition
+        if (previousPosition == position) return
         this.visiblePosition = position
-        // only need to refresh list items if they have visible titles
+
         if (items[position].showTitle) {
-            if (previousPosition != -1) {
+            if (previousPosition in items.indices) {
                 notifyItemChanged(previousPosition, UPDATE_TITLE)
             }
             notifyItemChanged(position, UPDATE_TITLE)
         }
     }
 
+    private class EmptyViewHolder(view: View) : RecyclerView.ViewHolder(view)
+
+
+    fun updateItems(newItems: List<TileViewModel>) {
+        if (this.items != newItems) {
+            this.items = newItems
+            notifyDataSetChanged()
+        }
+    }
+
     companion object {
         const val UPDATE_TITLE = "update_title"
+        private const val TYPE_ITEM = 0
+        private const val TYPE_PLACEHOLDER = 1
+        // 2 placeholder items at the tail allow the last items to scroll into full focus
+        private const val PLACEHOLDER_COUNT = 2
     }
 }
