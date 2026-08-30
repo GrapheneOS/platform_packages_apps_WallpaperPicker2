@@ -46,11 +46,15 @@ class WallpaperTitleScrollListener : RecyclerView.OnScrollListener() {
         }
     }
 
-    private fun updateCarouselTitle(recyclerView: RecyclerView) {
-        // Get the LayoutManager
-        val layoutManager = recyclerView.layoutManager as CarouselLayoutManager
+    fun reset() {
+        lastScrollState = RecyclerView.NO_POSITION
+    }
 
-        // Find the first completely visible item position
+    private fun updateCarouselTitle(recyclerView: RecyclerView) {
+        val layoutManager = recyclerView.layoutManager as? CarouselLayoutManager ?: return
+        val adapter = recyclerView.adapter as? CuratedPhotosAdapter ?: return
+        val itemCount = adapter.items.size
+
         var firstVisiblePosition = RecyclerView.NO_POSITION
 
         for (i in 0 until layoutManager.childCount) {
@@ -59,6 +63,7 @@ class WallpaperTitleScrollListener : RecyclerView.OnScrollListener() {
                 val position = recyclerView.getChildAdapterPosition(child)
                 if (
                     position != RecyclerView.NO_POSITION &&
+                        position < itemCount &&
                         layoutManager.isViewPartiallyVisible(child, true, true)
                 ) {
                     if (
@@ -71,13 +76,8 @@ class WallpaperTitleScrollListener : RecyclerView.OnScrollListener() {
             }
         }
 
-        // Update the adapter with the new visible position
         if (firstVisiblePosition != RecyclerView.NO_POSITION) {
-            recyclerView.post {
-                (recyclerView.adapter as CuratedPhotosAdapter).setVisiblePosition(
-                    firstVisiblePosition
-                )
-            }
+            recyclerView.post { adapter.setVisiblePosition(firstVisiblePosition) }
         }
     }
 }

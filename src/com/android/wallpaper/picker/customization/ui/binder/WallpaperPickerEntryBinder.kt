@@ -243,6 +243,10 @@ object WallpaperPickerEntryBinder {
      * whether the application is in desktop mode.
      */
     private fun setupWallpaperCarouselRecyclerView(recyclerView: RecyclerView) {
+        if (recyclerView.layoutManager is CustomScrollableCarouselLayoutManager) {
+            return
+        }
+
         // Mobile/Tablet mode: Use CustomScrollableCarouselLayoutManager to enable carousel
         // experience.
         recyclerView.layoutManager = CustomScrollableCarouselLayoutManager()
@@ -328,6 +332,7 @@ object WallpaperPickerEntryBinder {
     ) {
         val isPromoUi = BaseFlags.get(wallpaperPickerEntryView.context).isPromoUi()
         val wallpaperCarousel: RecyclerView = wallpaperPickerEntryView.wallpaperCarousel ?: return
+
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
@@ -338,6 +343,7 @@ object WallpaperPickerEntryBinder {
                         } else {
                             viewModel.wallpaperCarouselItems
                         }
+
                     if (!isPromoUi) {
                         // When promo UI, there is no wait time to fetch the local promo thumbnails.
                         wallpaperCarousel.adapter =
@@ -353,27 +359,61 @@ object WallpaperPickerEntryBinder {
                     itemsFlow.collect { items ->
                         if (items.isNotEmpty()) {
                             wallpaperPickerEntryView.setExpandable(expandable = true)
-                            wallpaperCarousel.swapAdapter(
-                                CuratedPhotosAdapter(
-                                    items = items,
-                                    curatedPhotosTimeUtil = curatedPhotosTimeUtil,
-                                    userEventLogger = userEventLogger,
-                                    onInvalidPhoto = { viewModel.refreshCuratedPhotos() },
-                                ),
-                                /** removeAndRecycleExistingViews= */
-                                false,
-                            )
 
-                            // Enable scrolling for the carousel only for mobile/tablet mode.
-                            if (items.first().showTitle) {
-                                wallpaperCarousel.addOnScrollListener(
-                                    WallpaperTitleScrollListener()
-                                )
+                            // Only swap adapters if list contents actually differ to prevent
+                            // jumpiness
+                            val existingAdapter = wallpaperCarousel.adapter as? CuratedPhotosAdapter
+                            if (existingAdapter != null) {
+                                if (existingAdapter.items != items) {
+                                    existingAdapter.updateItems(items)
+                                    existingAdapter.notifyDataSetChanged()
+                                }
+                            } else {
+                                val adapter =
+                                    CuratedPhotosAdapter(
+                                        initialItems = items,
+                                        curatedPhotosTimeUtil = curatedPhotosTimeUtil,
+                                        userEventLogger = userEventLogger,
+                                        onInvalidPhoto = { viewModel.refreshCuratedPhotos() },
+                                    )
+                                wallpaperCarousel.swapAdapter(adapter, false)
                             }
+
+                            // handle scroll listeners using view tags
+                            val tagId = R.id.wallpaper_carousel
+                            var scrollListener =
+                                wallpaperCarousel.getTag(tagId) as? WallpaperTitleScrollListener
+                            if (scrollListener == null) {
+                                scrollListener = WallpaperTitleScrollListener()
+                                wallpaperCarousel.setTag(tagId, scrollListener)
+                            } else {
+                                wallpaperCarousel.removeOnScrollListener(scrollListener)
+                            }
+
+                            if (items.first().showTitle) {
+                                scrollListener.reset()
+                                wallpaperCarousel.addOnScrollListener(scrollListener)
+                                wallpaperCarousel.post {
+                                    scrollListener.onScrolled(wallpaperCarousel, 0, 0)
+                                }
+                            }
+
                             (wallpaperCarousel.layoutManager
                                     as? CustomScrollableCarouselLayoutManager)
                                 ?.setIsScrollable(true)
                         } else {
+                            if (wallpaperCarousel.adapter !is CuratedPhotosAdapter && !isPromoUi) {
+                                val loadingAnimationAdapter =
+                                    LoadingAnimationAdapter(
+                                        size = 3,
+                                        colorUpdateViewModel = colorUpdateViewModel,
+                                        shouldAnimateColor = shouldAnimateColor,
+                                        lifecycleOwner = lifecycleOwner,
+                                        curatedPhotosTimeUtil = curatedPhotosTimeUtil,
+                                        userEventLogger = userEventLogger,
+                                    )
+                                wallpaperCarousel.adapter = loadingAnimationAdapter
+                            }
                             wallpaperPickerEntryView.post {
                                 wallpaperPickerEntryView.setExpandable(expandable = false)
                             }
