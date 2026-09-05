@@ -302,7 +302,7 @@ fun ContentScope.SmallWallpaperPreviewScene(
                                 onClick = {
                                     editButtonIntent?.let { onNavigateToEditScreen.invoke(it) }
                                 },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f, fill = false),
                             )
                         }
                     } else {
@@ -354,7 +354,7 @@ fun ContentScope.SmallWallpaperPreviewScene(
                                     animationScope = coroutineScope,
                                 )
                             },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
                 }
@@ -568,7 +568,6 @@ private fun ActionButtonWithLabel(
         contentPadding = PaddingValues(horizontal = 20.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
@@ -606,7 +605,6 @@ private fun ActionButtonWithLabel(
         contentPadding = PaddingValues(horizontal = 20.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
