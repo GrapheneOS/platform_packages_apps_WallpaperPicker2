@@ -403,7 +403,8 @@ fun CategoryTile(
                     .indication(
                         interactionSource = interactionSource,
                         indication = rippleIndication,
-                    ),
+                    )
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             shape = shape,
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
