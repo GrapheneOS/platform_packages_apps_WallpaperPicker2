@@ -46,6 +46,7 @@ import com.android.wallpaper.picker.preview.data.repository.ImageEffectsReposito
 import com.android.wallpaper.picker.preview.data.repository.WallpaperPreviewRepository
 import com.android.wallpaper.picker.preview.shared.model.FullPreviewCropModel
 import com.android.wallpaper.picker.preview.shared.model.ImageEffectsModel
+import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity.Companion.LAUNCH_SETTINGS_ACTIVITY
 import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel.Companion.PreviewScreen
 import com.android.wallpaper.testing.FakeContentProvider
 import com.android.wallpaper.testing.FakeDisplaysProvider
@@ -310,6 +311,20 @@ class WallpaperPreviewViewModelTest {
         startActivityForTesting(isViewAsHome = true)
 
         assertThat(wallpaperPreviewViewModel.isViewAsHome).isTrue()
+    }
+
+    @Test
+    fun startActivity_withLaunchSettings_setsToViewModel() {
+        startActivityForTesting(launchSettingsActivity = true)
+
+        assertThat(wallpaperPreviewViewModel.launchedWithSettings).isTrue()
+    }
+
+    @Test
+    fun startActivity_withoutLaunchSettings_defaultsToFalseInViewModel() {
+        startActivityForTesting()
+
+        assertThat(wallpaperPreviewViewModel.launchedWithSettings).isFalse()
     }
 
     @Test
@@ -950,6 +965,7 @@ class WallpaperPreviewViewModelTest {
         isViewAsHome: Boolean? = null,
         isAssetIdPresent: Boolean? = null,
         isNewTask: Boolean? = null,
+        launchSettingsActivity: Boolean? = null,
     ) {
         scenario =
             ActivityScenario.launch(
@@ -958,6 +974,7 @@ class WallpaperPreviewViewModelTest {
                     isViewAsHome?.let { putExtra(EXTRA_VIEW_AS_HOME, it) }
                     isAssetIdPresent?.let { putExtra(IS_ASSET_ID_PRESENT, it) }
                     isNewTask?.let { putExtra(IS_NEW_TASK, it) }
+                    launchSettingsActivity?.let { putExtra(LAUNCH_SETTINGS_ACTIVITY, it) }
                 }
             )
         scenario.onActivity { setEverything(it) }

@@ -54,6 +54,7 @@ import com.android.wallpaper.picker.preview.shared.model.FullPreviewCropModel
 import com.android.wallpaper.picker.preview.shared.model.toPreviewConfigModel
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity.Companion.DEFAULT_EFFECT_TYPE
+import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity.Companion.LAUNCH_SETTINGS_ACTIVITY
 import com.android.wallpaper.picker.preview.ui.WallpaperPreviewActivity.Companion.SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS
 import com.android.wallpaper.picker.preview.ui.binder.ApplyWallpaperOptionsProvider
 import com.android.wallpaper.picker.preview.ui.binder.PreviewTooltipBinder
@@ -170,8 +171,6 @@ constructor(
 
     var isNewTask = false
 
-    var launchSettingsOnStart = false
-
     val isViewAsHome = savedStateHandle.get<Boolean>(EXTRA_VIEW_AS_HOME) ?: false
 
     val launchedForWallpaperEffects =
@@ -182,6 +181,13 @@ constructor(
     // We allow launching the effects Activity only once when entering the wallpaper preview screen
     // with the intent flag of launchedForWallpaperEffects true.
     var wallpaperEffectsLaunched = false
+
+    val launchedWithSettings: Boolean =
+        savedStateHandle.get<Boolean>(LAUNCH_SETTINGS_ACTIVITY) ?: false
+
+    // We allow launching the settings Activity only once when entering the wallpaper preview screen
+    // with the intent flag of launchedWithSettings true.
+    var settingsActivityLaunched = false
 
     private fun getWallpaperPreviewSource(): Screen = if (isViewAsHome) HOME_SCREEN else LOCK_SCREEN
 

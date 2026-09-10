@@ -262,7 +262,6 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         MutableStateFlow<((event: MotionEvent) -> Unit)?> =
         MutableStateFlow(null)
     private var launchExtendedEffectWallpaperJob: Job? = null
-    private var startIntentOnLaunchJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -390,18 +389,19 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
                 context = requireContext(),
                 wallpaperPreviewViewModel = wallpaperPreviewViewModel,
                 liveWallpaperConnectionUtils = liveWallpaperConnectionUtils,
-                exitActivityOnCancel = wallpaperPreviewViewModel.launchSettingsOnStart,
+                exitActivityOnCancel = wallpaperPreviewViewModel.launchedWithSettings,
             )
 
-        if (wallpaperPreviewViewModel.launchSettingsOnStart) {
+        if (
+            wallpaperPreviewViewModel.launchedWithSettings &&
+                !wallpaperPreviewViewModel.settingsActivityLaunched
+        ) {
             (wallpaperPreviewViewModel.wallpaper.value as? LiveWallpaperModel)
                 ?.liveWallpaperData
                 ?.getEditActivityIntent(isCreateNew = false)
                 ?.let { editIntent ->
-                    wallpaperPreviewViewModel.launchSettingsOnStart = false
-                    startIntentOnLaunchJob = mainScope.launch {
-                        navigateToEditScreen(editIntent, editorActivityLauncher)
-                    }
+                    wallpaperPreviewViewModel.settingsActivityLaunched = true
+                    navigateToEditScreen(editIntent, editorActivityLauncher)
                 }
         }
 
@@ -491,8 +491,6 @@ class WallpaperPreviewFragment : Hilt_WallpaperPreviewFragment() {
         }
         launchExtendedEffectWallpaperJob?.cancel()
         launchExtendedEffectWallpaperJob = null
-        startIntentOnLaunchJob?.cancel()
-        startIntentOnLaunchJob = null
         super.onDestroyView()
     }
 
