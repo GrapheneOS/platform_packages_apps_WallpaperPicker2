@@ -114,9 +114,6 @@ class WallpaperPreviewActivity :
             currentTask?.setExcludeFromRecents(true)
         }
 
-        wallpaperPreviewViewModel.launchSettingsOnStart =
-            isFirstRun && intent.getBooleanExtra(LAUNCH_SETTINGS_ACTIVITY, false)
-
         isRefactorWallpaperPreviewScreenEnabled =
             baseFlags.isRefactorWallpaperPreviewScreenEnabled()
         enforcePortraitForHandheldAndFoldedDisplay()
@@ -413,7 +410,7 @@ class WallpaperPreviewActivity :
         const val SHOULD_NAVIGATE_TO_EXTENDED_WALLPAPER_EFFECTS =
             "should_navigate_to_extended_wallpaper_effects"
         const val DEFAULT_EFFECT_TYPE = "DEFAULT_EFFECT_TYPE"
-        private const val LAUNCH_SETTINGS_ACTIVITY = "launch_settings_activity"
+        const val LAUNCH_SETTINGS_ACTIVITY = "launch_settings_activity"
         private const val HIDE_INFO_SHEET = "hide_info_sheet"
 
         private const val TAG = "WallpaperPreviewActivity"

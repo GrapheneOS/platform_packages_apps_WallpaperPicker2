@@ -16,6 +16,7 @@
 package com.android.wallpaper.picker.preview.ui
 
 import android.content.Context
+import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.NavHostFragment
 import androidx.test.core.app.ActivityScenario
@@ -24,6 +25,7 @@ import com.android.wallpaper.model.WallpaperInfo
 import com.android.wallpaper.module.InjectorProvider
 import com.android.wallpaper.picker.common.preview.data.repository.PersistentWallpaperModelRepository
 import com.android.wallpaper.picker.preview.data.repository.WallpaperPreviewRepository
+import com.android.wallpaper.picker.preview.ui.viewmodel.WallpaperPreviewViewModel
 import com.android.wallpaper.testing.TestInjector
 import com.android.wallpaper.testing.TestStaticWallpaperInfo
 import com.android.wallpaper.testing.WallpaperModelTestUtils
@@ -164,6 +166,34 @@ class WallpaperPreviewActivityTest {
             actualModel ?: return@onActivity
             assertThat(actualModel.commonWallpaperData.id.wallpaperId)
                 .isEqualTo(requestedModel.commonWallpaperData.id.wallpaperId)
+        }
+    }
+
+    @Test
+    fun launchedWithSettings_preservedAfterRecreate() {
+        val requestedModel =
+            WallpaperModelTestUtils.getStaticWallpaperModel(
+                wallpaperId = "wallpaperId",
+                collectionId = "collectionId",
+            )
+        persistentRepository.setWallpaperModel(requestedModel)
+        val startIntent =
+            WallpaperPreviewActivity.intentBuilder(context, false)
+                .showWallpaperSettingsOnLaunch(true)
+                .build()
+        val scenario: ActivityScenario<WallpaperPreviewActivity> =
+            ActivityScenario.launch(startIntent)
+
+        scenario.onActivity { activity ->
+            val viewModel = activity.viewModels<WallpaperPreviewViewModel>().value
+            assertThat(viewModel.launchedWithSettings).isTrue()
+        }
+
+        scenario.recreate()
+
+        scenario.onActivity { activity ->
+            val viewModel = activity.viewModels<WallpaperPreviewViewModel>().value
+            assertThat(viewModel.launchedWithSettings).isTrue()
         }
     }
 
