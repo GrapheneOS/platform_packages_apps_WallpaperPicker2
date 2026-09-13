@@ -57,6 +57,11 @@ class CategoryAdapter(
         )
     }
 
+    override fun onViewRecycled(viewHolder: RecyclerView.ViewHolder) {
+        super.onViewRecycled(viewHolder)
+        (viewHolder as TileViewHolder?)?.destroy()
+    }
+
     private fun createIndividualHolder(parent: ViewGroup): RecyclerView.ViewHolder {
         val layoutInflater = LayoutInflater.from(parent.context)
         val view: View = layoutInflater.inflate(R.layout.category_tile, parent, false)
