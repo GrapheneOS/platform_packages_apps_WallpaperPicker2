@@ -94,7 +94,7 @@
     <string name="center_wallpaper_position" msgid="4166894762352288883">"Center"</string>
     <string name="center_crop_wallpaper_position" msgid="1681980019815343348">"I-crop sa gitna"</string>
     <string name="stretch_wallpaper_position" msgid="5002680983147456935">"I-stretch"</string>
-    <string name="preview" msgid="1774602101743861071">"I-preview"</string>
+    <string name="preview" msgid="1774602101743861071">"Preview"</string>
     <string name="tab_info" msgid="818614080690111416">"Impormasyon"</string>
     <string name="wallpaper_description_pane_title_with_subtitle" msgid="8149496000054817272">"Paglalarawan ng Wallpaper. %1$s. %2$s"</string>
     <string name="wallpaper_description_pane_title_with_two_subtitles" msgid="1468521799039641044">"Paglalarawan ng Wallpaper. %1$s. %2$s. %3$s"</string>

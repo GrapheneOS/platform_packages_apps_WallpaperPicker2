@@ -33,7 +33,7 @@
     <string name="choose_a_wallpaper_section_title" msgid="1009823506890453891">"Duvar kağıdı seçin"</string>
     <string name="choose_a_curated_photo_section_title" msgid="7360675459203465887">"Önerilen fotoğraflar"</string>
     <string name="creative_wallpaper_title" msgid="3581650238648981372">"Duvar kağıdı oluşturun"</string>
-    <string name="wallpaper_studio_title" msgid="4521517442580329214">"Wallpaper Studio"</string>
+    <string name="wallpaper_studio_title" msgid="4521517442580329214">"Duvar Kağıdı Stüdyosu"</string>
     <string name="home_screen_message" msgid="106444102822522813">"Ana ekran"</string>
     <string name="lock_screen_message" msgid="1534506081955058013">"Kilit ekranı"</string>
     <string name="home_and_lock_short_label" msgid="2937922943541927983">"Ana Ekran ve Kilit Ekranı"</string>
@@ -46,7 +46,7 @@
     <string name="permission_needed_explanation_go_to_settings" msgid="3923551582092599609">"Geçerli duvar kağıdını burada görüntülemek için Wallpapers uygulamasının, cihazınızın depolama alanına erişmesi gerekiyor.\n\nBu ayarı değiştirmek için Wallpapers\'ın uygulama bilgisindeki İzinler alanına gidin."</string>
     <string name="permission_needed_allow_access_button_label" msgid="1943133660612924306">"Erişim izni ver"</string>
     <string name="no_backup_image_wallpaper_description" msgid="8303268619408738057">"Değişen duvar kağıtları için animasyonlu duvar kağıdı hizmeti"</string>
-    <string name="more_photos" msgid="2183343115041498453">"Diğer Fotoğraflar"</string>
+    <string name="more_photos" msgid="2183343115041498453">"Diğer fotoğraflar"</string>
     <string name="choose_a_photo" msgid="7641781242539912127">"Fotoğraf seçin"</string>
     <string name="no_photo_picker_app_toast" msgid="5674691000380138316">"Fotoğraf seçmek için uygulama açılamıyor"</string>
     <string name="daily_refresh_tile_title" msgid="3270456074558525091">"Günlük duvar kağıdı"</string>
