@@ -33,7 +33,7 @@
     <string name="choose_a_wallpaper_section_title" msgid="1009823506890453891">"Escolha uma imagem de fundo"</string>
     <string name="choose_a_curated_photo_section_title" msgid="7360675459203465887">"Fotos sugeridas"</string>
     <string name="creative_wallpaper_title" msgid="3581650238648981372">"Criar imagem de fundo"</string>
-    <string name="wallpaper_studio_title" msgid="4521517442580329214">"Wallpaper Studio"</string>
+    <string name="wallpaper_studio_title" msgid="4521517442580329214">"Estúdio de imagens de fundo"</string>
     <string name="home_screen_message" msgid="106444102822522813">"Ecrã principal"</string>
     <string name="lock_screen_message" msgid="1534506081955058013">"Ecrã de bloqueio"</string>
     <string name="home_and_lock_short_label" msgid="2937922943541927983">"Ecrã principal e de bloqueio"</string>
@@ -47,7 +47,7 @@
     <string name="permission_needed_allow_access_button_label" msgid="1943133660612924306">"Permitir acesso"</string>
     <string name="no_backup_image_wallpaper_description" msgid="8303268619408738057">"Serviço de imagem de fundo dinâmica para rotatividade de imagens de fundo"</string>
     <string name="more_photos" msgid="2183343115041498453">"Mais fotos"</string>
-    <string name="choose_a_photo" msgid="7641781242539912127">"Escolha uma foto"</string>
+    <string name="choose_a_photo" msgid="7641781242539912127">"Escolher foto"</string>
     <string name="no_photo_picker_app_toast" msgid="5674691000380138316">"Não é possível abrir a app para escolher fotos"</string>
     <string name="daily_refresh_tile_title" msgid="3270456074558525091">"Imagem de fundo diária"</string>
     <string name="daily_refresh_tile_subtitle" msgid="3976682014885446443">"Toque para ativar."</string>
@@ -94,7 +94,7 @@
     <string name="center_wallpaper_position" msgid="4166894762352288883">"Centrar"</string>
     <string name="center_crop_wallpaper_position" msgid="1681980019815343348">"Recortar e centrar"</string>
     <string name="stretch_wallpaper_position" msgid="5002680983147456935">"Esticar"</string>
-    <string name="preview" msgid="1774602101743861071">"Pré-visualizar"</string>
+    <string name="preview" msgid="1774602101743861071">"Pré-visualização"</string>
     <string name="tab_info" msgid="818614080690111416">"Informações"</string>
     <string name="wallpaper_description_pane_title_with_subtitle" msgid="8149496000054817272">"Descrição da imagem de fundo. %1$s. %2$s"</string>
     <string name="wallpaper_description_pane_title_with_two_subtitles" msgid="1468521799039641044">"Descrição da imagem de fundo. %1$s. %2$s. %3$s"</string>
