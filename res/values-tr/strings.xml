@@ -86,7 +86,7 @@
     <string name="on_device_wallpapers_category_title" msgid="805819102071369004">"Cihazdaki duvar kağıtları"</string>
     <string name="on_device_wallpapers_category_title_desktop" msgid="316919420410065369">"Cihazda"</string>
     <string name="on_device_wallpaper_title" msgid="5262564748034629524">"Android duvar kağıdı"</string>
-    <string name="live_wallpapers_category_title" msgid="1814374812192366349">"Animasyonlu duvar kağıtları"</string>
+    <string name="live_wallpapers_category_title" msgid="1814374812192366349">"Canlı duvar kağıtları"</string>
     <string name="my_photos_category_title" msgid="4294567122144565273">"Fotoğraflarım"</string>
     <string name="my_photos_generic_wallpaper_title" msgid="7002867526154631172">"Fotoğrafım"</string>
     <string name="fallback_wallpaper_title" msgid="6154655421012506001">"Duvar kağıdı"</string>
@@ -157,7 +157,7 @@
     <string name="more_wallpapers" msgid="8116268433411881705">"Diğer duvar kağıtları"</string>
     <string name="view_all_wallpapers" msgid="4480657694212439906">"Tümünü göster"</string>
     <string name="wallpapers" msgid="7133442512006469886">"Duvar kağıtları"</string>
-    <string name="featured" msgid="4849103753187453107">"Öne Çıkanlar"</string>
+    <string name="featured" msgid="4849103753187453107">"Öne çıkanlar"</string>
     <string name="recents_wallpaper_label" msgid="8653165542635660222">"%1$s, %2$d"</string>
     <string name="default_wallpaper_title" msgid="2541071182656978180">"Duvar kağıdı"</string>
     <string name="small_preview_tooltip" msgid="1920430079013352071">"Fotoğrafınızı düzenlemek için dokunun"</string>

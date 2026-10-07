@@ -86,7 +86,7 @@
     <string name="on_device_wallpapers_category_title" msgid="805819102071369004">"Baggrunde på enheden"</string>
     <string name="on_device_wallpapers_category_title_desktop" msgid="316919420410065369">"På enheden"</string>
     <string name="on_device_wallpaper_title" msgid="5262564748034629524">"Android-baggrund"</string>
-    <string name="live_wallpapers_category_title" msgid="1814374812192366349">"Animerede baggrunde"</string>
+    <string name="live_wallpapers_category_title" msgid="1814374812192366349">"Animationer"</string>
     <string name="my_photos_category_title" msgid="4294567122144565273">"Mine billeder"</string>
     <string name="my_photos_generic_wallpaper_title" msgid="7002867526154631172">"Mit billede"</string>
     <string name="fallback_wallpaper_title" msgid="6154655421012506001">"Baggrund"</string>
