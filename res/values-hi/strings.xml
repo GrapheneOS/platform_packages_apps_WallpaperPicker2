@@ -47,7 +47,7 @@
     <string name="permission_needed_allow_access_button_label" msgid="1943133660612924306">"ऐक्सेस दें"</string>
     <string name="no_backup_image_wallpaper_description" msgid="8303268619408738057">"तय समय के बाद बदलने वाले वॉलपेपर के लिए लाइव वॉलपेपर सेवा"</string>
     <string name="more_photos" msgid="2183343115041498453">"और फ़ोटो"</string>
-    <string name="choose_a_photo" msgid="7641781242539912127">"एक फ़ोटो चुनें"</string>
+    <string name="choose_a_photo" msgid="7641781242539912127">"कोई फ़ोटो चुनें"</string>
     <string name="no_photo_picker_app_toast" msgid="5674691000380138316">"फ़ोटो चुनने के लिए ऐप्लिकेशन खोला नहीं जा सका"</string>
     <string name="daily_refresh_tile_title" msgid="3270456074558525091">"रोज़ वॉलपेपर बदलने की सुविधा"</string>
     <string name="daily_refresh_tile_subtitle" msgid="3976682014885446443">"चालू करने के लिए टैप करें"</string>

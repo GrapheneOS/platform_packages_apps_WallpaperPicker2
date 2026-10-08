@@ -86,7 +86,7 @@
     <string name="on_device_wallpapers_category_title" msgid="805819102071369004">"Imazhet e sfondit në pajisje"</string>
     <string name="on_device_wallpapers_category_title_desktop" msgid="316919420410065369">"Në pajisje"</string>
     <string name="on_device_wallpaper_title" msgid="5262564748034629524">"Imazhi i sfondit Android"</string>
-    <string name="live_wallpapers_category_title" msgid="1814374812192366349">"Imazhe sfondi dinamike"</string>
+    <string name="live_wallpapers_category_title" msgid="1814374812192366349">"Imazhe dinamike sfondi"</string>
     <string name="my_photos_category_title" msgid="4294567122144565273">"Fotografitë e mia"</string>
     <string name="my_photos_generic_wallpaper_title" msgid="7002867526154631172">"Fotografia ime"</string>
     <string name="fallback_wallpaper_title" msgid="6154655421012506001">"Imazhi i sfondit"</string>

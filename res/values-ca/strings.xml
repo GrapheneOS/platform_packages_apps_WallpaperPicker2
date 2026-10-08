@@ -86,7 +86,7 @@
     <string name="on_device_wallpapers_category_title" msgid="805819102071369004">"Fons de pantalla del dispositiu"</string>
     <string name="on_device_wallpapers_category_title_desktop" msgid="316919420410065369">"Al dispositiu"</string>
     <string name="on_device_wallpaper_title" msgid="5262564748034629524">"Fons de pantalla d\'Android"</string>
-    <string name="live_wallpapers_category_title" msgid="1814374812192366349">"Fons de pantalla animats"</string>
+    <string name="live_wallpapers_category_title" msgid="1814374812192366349">"Animacions"</string>
     <string name="my_photos_category_title" msgid="4294567122144565273">"Les meves fotos"</string>
     <string name="my_photos_generic_wallpaper_title" msgid="7002867526154631172">"La meva foto"</string>
     <string name="fallback_wallpaper_title" msgid="6154655421012506001">"Fons de pantalla"</string>
